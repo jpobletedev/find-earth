@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Earth</title>
-<meta name="description" content="A short space-flight game: born as a signal in the Big Bang, you pilot a small craft home to Earth, decoding signals and collecting real space photos from NASA, ESA and the Event Horizon Telescope.">
+<meta name="description" content="A space-flight game in 10 stops: born as a signal in the Big Bang, you pilot a small craft home to Earth, decoding signals and collecting real space photos from NASA, ESA, ESO and the Event Horizon Telescope. In English and Spanish.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jpobletedev.github.io/find-earth/">
+<meta property="og:title" content="Find Earth · Encuentra la Tierra">
+<meta property="og:description" content="Born in the Big Bang, fly home to Earth in 10 stops. · Nacida en el Big Bang, vuelve a la Tierra en 10 paradas.">
+<meta property="og:image" content="https://jpobletedev.github.io/find-earth/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jpobletedev.github.io/find-earth/img/og.jpg">
+<link rel="preload" as="image" href="img/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -57,19 +68,43 @@ a{color:var(--cy)}
 .cred li b{display:block;font-size:14px;color:var(--ink)}
 .cred a{overflow-wrap:anywhere}
 .cred p{font-size:12px!important;color:var(--dim)!important}
+/* title card over the cover art */
+#title{padding:0;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 34%,rgba(0,0,0,0) 44%,rgba(0,0,0,.72) 60%,rgba(0,0,0,.93) 76%,#000 100%),url(img/cover.jpg) 50% 0/cover no-repeat,#000}
+@media (min-aspect-ratio:4/5){#title{background-size:auto,auto 100%}}
+#title .langs{margin-bottom:10px}
+#title>.t-wrap{margin:0 auto;max-width:460px;flex:1 0 auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom))}
+#title h1{font:700 clamp(30px,9.2vw,54px)/1.08 Inter,sans-serif;letter-spacing:.12em;margin:2.5vh 0 8px;text-wrap:balance;text-shadow:0 2px 18px #000}
+.t-sub{font-size:clamp(11px,3.1vw,15px);text-wrap:balance;color:var(--cy);letter-spacing:.06em;margin:0!important;text-shadow:0 1px 8px #000}
+.t-art{flex:1 0 22vh}
+.t-bot p{text-shadow:0 1px 8px #000}
+#t-tag{font-size:15px}
+.routes{display:flex;gap:6px;margin:4px 0 12px}
+.routes button{flex:1;min-height:54px;padding:6px 4px;border-radius:12px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.6);border-color:rgba(110,205,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.routes button small{font:400 10.5px/1.2 "JetBrains Mono",monospace;color:var(--dim)}
+.routes button[aria-checked=true]{border-color:var(--cy);background:rgba(110,205,255,.2)}
+.routes button[aria-checked=true] small{color:var(--cy)}
+.routes button:disabled{opacity:.6;cursor:default}
+#go{width:100%;max-width:360px}
 </style>
-<section class="card" id="title"><div>
-  <div class="langs"><button id="l-en" aria-pressed="true">English</button><button id="l-es" aria-pressed="false">Español</button></div>
-  <h1 id="t-h1">FIND EARTH</h1>
-  <p id="t-tag">You are a signal born in the Big Bang.</p>
-  <p class="ctl" id="t-ctl">Tilt your phone or drag on the screen to steer.</p>
-  <button id="go" disabled>Loading…</button>
-  <div class="row"><button class="ghost" id="t-alb" hidden>Album</button><button class="ghost" id="t-cred">Image credits</button></div>
-  <p class="small mono" id="t-mus">Music: J. S. Bach.</p>
+<section class="card" id="title"><div class="t-wrap">
+  <div class="t-top">
+    <div class="langs"><button id="l-en" aria-pressed="true">English</button><button id="l-es" aria-pressed="false">Español</button></div>
+    <h1 id="t-h1">FIND EARTH</h1>
+    <p class="t-sub mono" id="t-sub">13.8 BILLION YEARS TO GET HOME</p>
+  </div>
+  <div class="t-art"></div>
+  <div class="t-bot">
+    <p id="t-tag">You are a signal born in the Big Bang.</p>
+    <div class="routes" role="radiogroup" id="t-routes"><button role="radio" aria-checked="true" id="r-0"><span></span><small></small></button><button role="radio" aria-checked="false" id="r-1" disabled><span></span><small></small></button><button role="radio" aria-checked="false" id="r-2" disabled><span></span><small></small></button></div>
+    <button id="go" disabled>Loading…</button>
+    <div class="row"><button class="ghost" id="t-new" hidden>New game</button><button class="ghost" id="t-alb" hidden>Album</button><button class="ghost" id="t-cred">Credits</button></div>
+    <p class="ctl" id="t-ctl">Tilt your phone or drag on the screen to steer.</p>
+    <p class="small mono" id="t-mus">Music: J. S. Bach.</p>
+  </div>
 </div></section>
 <section class="card" id="end" hidden><div>
   <h1 id="e-h1">You found Earth</h1>
-  <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/6</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/6</b><span id="e-al">album</span></div></div>
+  <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/10</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/10</b><span id="e-al">album</span></div></div>
   <div class="alb" id="e-grid"></div>
   <p id="e-soon">Intermediate and Expert routes: coming soon.</p>
   <div class="row"><button id="share">Share result</button><button id="again">Play again</button></div>
@@ -236,6 +271,20 @@ const CARDS = [
     es: { name: 'Las primeras galaxias', where: 'Primer Campo Profundo del Webb · telescopio James Webb', q: '¿De qué estaban hechas las primeras estrellas?',
       o: ['Casi solo de hidrógeno y helio', 'Sobre todo de hierro y carbono', 'De agua y polvo'],
       f: 'Casi cada mancha de esta imagen del Webb es una galaxia. Las más lejanas se ven como eran menos de mil millones de años después del Big Bang. El carbono, el oxígeno y el hierro llegaron después: se fabricaron dentro de las estrellas.' } },
+  { id: 'sn', img: 'img/sn.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)', lic: 'by', src: 'https://esawebb.org/images/weic2330a/',
+    en: { name: 'Supernova remnant', where: 'Cassiopeia A · James Webb Space Telescope', q: 'Where was the iron in your blood made?',
+      o: ['Inside stars, scattered by their explosions', 'In the Big Bang', 'In the centre of the Earth'],
+      f: 'Cassiopeia A is what is left of a star that exploded. Its light reached Earth about 340 years ago, from 11,000 light-years away. The glowing gas carries elements made inside the star, now spreading out to build new stars and planets. Webb sees infrared light, so the colours are assigned.' },
+    es: { name: 'Restos de una supernova', where: 'Casiopea A · telescopio James Webb', q: '¿Dónde se fabricó el hierro de tu sangre?',
+      o: ['Dentro de las estrellas, y lo esparcieron sus explosiones', 'En el Big Bang', 'En el centro de la Tierra'],
+      f: 'Casiopea A es lo que queda de una estrella que explotó. Su luz llegó a la Tierra hace unos 340 años, desde 11.000 años luz. El gas brillante lleva elementos fabricados dentro de la estrella, que ahora se esparcen para formar nuevas estrellas y planetas. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+  { id: 'bullet', img: 'img/bullet.jpg', fit: 'contain', credit: 'X-ray: NASA/CXC/CfA/M. Markevitch et al.; optical: NASA/STScI, Magellan/U. Arizona/D. Clowe et al.; lensing map: NASA/STScI, ESO WFI, Magellan/U. Arizona/D. Clowe et al.', lic: 'pd', src: 'https://commons.wikimedia.org/wiki/File:1e0657_scale.jpg',
+    en: { name: 'The Bullet Cluster', where: 'Galaxy cluster 1E 0657-56 · Chandra, Hubble and Magellan', q: 'How do we know dark matter exists if we cannot see it?',
+      o: ['Its gravity bends light and moves galaxies', 'It blocks the light of stars', 'It glows in X-rays'],
+      f: 'Two clusters of galaxies crashed into each other. The pink is hot gas seen in X-rays: normal matter. The blue shows where most of the mass is, measured by how much it bends light. They are in different places, so most of the mass is something we cannot see. There is about five times more dark matter than normal matter.' },
+    es: { name: 'El Cúmulo Bala', where: 'Cúmulo de galaxias 1E 0657-56 · Chandra, Hubble y Magallanes', q: '¿Cómo sabemos que existe la materia oscura si no la vemos?',
+      o: ['Su gravedad curva la luz y mueve galaxias', 'Tapa la luz de las estrellas', 'Brilla en rayos X'],
+      f: 'Dos cúmulos de galaxias chocaron entre sí. Lo rosa es gas caliente visto en rayos X: materia normal. Lo azul marca dónde está la mayor parte de la masa, medida por cuánto curva la luz. Están en sitios distintos: casi toda la masa es algo que no vemos. Hay unas cinco veces más materia oscura que materia normal.' } },
   { id: 'm31', img: 'img/andromeda.jpg', fit: 'cover', pan: true, credit: 'NASA, ESA, B. Williams (University of Washington)', lic: 'by', src: 'https://esahubble.org/images/heic2501a/',
     en: { name: 'Andromeda', where: 'Andromeda Galaxy (M31) · Hubble Space Telescope', q: 'Why does Andromeda’s light look bluer?',
       o: ['Because it is moving towards us', 'Because it is younger than the Milky Way', 'Because it is made of ice'],
@@ -257,6 +306,20 @@ const CARDS = [
     es: { name: 'Pilares de la Creación', where: 'Nebulosa del Águila (M16) · telescopio James Webb', q: '¿Qué está pasando dentro de los Pilares de la Creación?',
       o: ['Están naciendo estrellas', 'Está muriendo una galaxia', 'Se está formando un agujero negro'],
       f: 'Columnas de gas y polvo en la Nebulosa del Águila, a 6.500 años luz. Los puntos rojos de los bordes son estrellas recién nacidas, de apenas unos cientos de miles de años. El Sol nació en una nube así hace 4.600 millones de años. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+  { id: 'crab', img: 'img/crab.jpg', fit: 'cover', credit: 'NASA, ESA, J. Hester and A. Loll (Arizona State University); acknowledgement: D. De Martin (ESA/Hubble)', lic: 'by', src: 'https://esahubble.org/images/heic0515a/',
+    en: { name: 'The Crab Nebula', where: 'Messier 1 · Hubble Space Telescope', q: 'What is spinning at the heart of the Crab Nebula?',
+      o: ['A neutron star, about 30 times per second', 'A planet with rings', 'A black hole swallowing the nebula'],
+      f: 'The remains of a supernova seen from Earth in 1054: for weeks it was visible even in daylight. At its centre spins a pulsar, a neutron star about 20 kilometres across. A teaspoon of its matter would weigh billions of tonnes. It lies 6,500 light-years away.' },
+    es: { name: 'La Nebulosa del Cangrejo', where: 'Messier 1 · telescopio Hubble', q: '¿Qué gira en el corazón de la Nebulosa del Cangrejo?',
+      o: ['Una estrella de neutrones, unas 30 veces por segundo', 'Un planeta con anillos', 'Un agujero negro que se traga la nebulosa'],
+      f: 'Los restos de una supernova que se vio desde la Tierra en el año 1054: durante semanas se veía incluso de día. En su centro gira un púlsar, una estrella de neutrones de unos 20 kilómetros. Una cucharadita de su materia pesaría miles de millones de toneladas. Está a 6.500 años luz.' } },
+  { id: 'hltau', img: 'img/hltau.jpg', fit: 'contain', credit: 'ALMA (ESO/NAOJ/NRAO)', lic: 'by', src: 'https://www.eso.org/public/images/eso1436a/',
+    en: { name: 'A solar system being born', where: 'HL Tauri · ALMA observatory', q: 'How did Earth form?',
+      o: ['Dust and rock around the young Sun stuck together', 'It broke off the Sun', 'It arrived from another galaxy'],
+      f: 'HL Tauri is a star less than a million years old, 450 light-years away. The dark rings in its disc are gaps, probably cleared by planets that are forming. Our solar system looked like this 4.6 billion years ago. ALMA sees millimetre-wave light, so the colours are assigned.' },
+    es: { name: 'Un sistema solar naciendo', where: 'HL Tauri · observatorio ALMA', q: '¿Cómo se formó la Tierra?',
+      o: ['Se pegaron polvo y rocas alrededor del Sol joven', 'Se desprendió del Sol', 'Llegó desde otra galaxia'],
+      f: 'HL Tauri es una estrella de menos de un millón de años, a 450 años luz. Los anillos oscuros de su disco son huecos, probablemente abiertos por planetas que se están formando. Nuestro sistema solar era así hace 4.600 millones de años. ALMA ve luz de ondas milimétricas: los colores se asignan para poder verla.' } },
   { id: 'earth', img: 'img/paleblue.jpg', fit: 'cover', poi: [.5, .5], credit: 'NASA/JPL-Caltech', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
     en: { name: 'A pale blue dot', where: 'Earth seen by Voyager 1 · NASA', q: 'How long does sunlight take to reach Earth?',
       o: ['About 8 minutes', 'About 8 seconds', 'About 8 hours'],
@@ -266,17 +329,40 @@ const CARDS = [
       f: 'La Voyager 1 tomó esta foto el 14 de febrero de 1990, a unos 6.000 millones de kilómetros del Sol. La Tierra es el puntito azul dentro del rayo de luz: ocupa más o menos un píxel. Volver a casa era volver a ese punto.' } },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
-CARDS.forEach(c => { const im = new Image(); im.decoding = 'async'; im.src = c.img; c.pre = im; });
+const N = CARDS.length, STOPS = 10, FINAL = 11;
+// the card won at each stop (level index = stop number)
+const LVCARD = [null, 'cmb', 'deep', 'sn', 'bullet', 'm31', 'sgra', 'pillars', 'crab', 'hltau', 'earth'];
+function preCard(id) { const c = CARD[id]; if (!c || c.pre) return; const im = new Image(); im.decoding = 'async'; im.src = c.img; c.pre = im; }
+preCard('cmb');
 let album = {}; try { album = JSON.parse(localStorage.getItem('fe_album') || '{}') || {}; } catch (e) {}
 const saveAlbum = () => { try { localStorage.setItem('fe_album', JSON.stringify(album)); } catch (e) {} };
 const albumCount = () => CARDS.filter(c => album[c.id]).length;
 let runCards = {}, newCards = {};
 const runCount = () => CARDS.filter(c => runCards[c.id]).length;
+// progress: saved on entering each stop, cleared at the end
+let save = null;
+try { save = JSON.parse(localStorage.getItem('fe_save') || 'null'); if (!save || save.v !== 2 || !(save.lvl >= 1 && save.lvl < FINAL)) save = null; } catch (e) { save = null; }
+function clearSave() { save = null; try { localStorage.removeItem('fe_save'); } catch (e) {} }
 
 // ---------------------------------------------------------------- language
 const TX = {
-  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. 13.8 billion years to get home. Decode the signals on the way and collect real space photos.', ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
-    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, EHT. Prototype.',
+  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Ten stops to get home: decode the signals on the way and collect real space photos.',
+    sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route', routes: [['Beginner', '20 min'], ['Intermediate', '40 min · soon'], ['Expert', '90 min · soon']],
+    stop: 'STOP', resume: n => `Continue · stop ${n}/10`, newg: 'New game',
+    osn1: 'A giant first-generation star is dying. Get close to watch', star: 'GIANT STAR', snb: ['Supernova! For a few weeks it outshines a whole galaxy.', 'THE STAR EXPLODES'],
+    osn2: 'Collect the 5 new elements the explosion is scattering',
+    el: { Fe: 'Iron: one day it will be in your blood.', C: 'Carbon: the basis of every living thing.', O: 'Oxygen: what you are breathing right now.', Si: 'Silicon: future rocks and sand.', Ca: 'Calcium: future bones and teeth.' },
+    ocl: 'Something invisible is pulling here. Fly through the 3 rings of bent light', mass: 'MASS', pull: ['You feel its pull, but there is nothing to see.', 'GRAVITY'],
+    m1: ['Nothing visible here, yet its gravity bends the light from behind.', 'MASS 1/3 · INVISIBLE'], m2: ['Bent light makes rings and arcs: gravitational lensing, as Einstein predicted.', 'MASS 2/3 · INVISIBLE'],
+    m3: ['Most of the mass in this cluster cannot be seen: dark matter.', 'MASS 3/3 · DARK MATTER'],
+    ocr: 'Find the pulsar by ear: the ticking gets louder and centred when you face it', ocrh: ['Listen: 30 ticks per second. Turn until they sound loud and centred.', 'PULSAR SIGNAL'],
+    pulsar: 'PULSAR', crh: ['Hint: the marker now shows the pulsar.', 'HELP'], crg: ['Pulsar found: a dead star spinning 30 times per second.', 'NEUTRON STAR'],
+    fb: ['Flashback: 4.6 billion years ago, the Sun is being born.', 'BACK IN TIME'], osun: 'Build Earth: collect 6 rocks inside the frost line', rock: 'ROCK', frost: 'FROST LINE', earthk: 'EARTH',
+    rks: ['Dust and rock stick together, collision after collision.', 'Its gravity now pulls in more rock.', 'Halfway: a world the size of the Moon.', 'Heavy iron sinks to the centre: the core.', 'Almost a planet.', 'A rocky planet: the young Earth.'],
+    ice: ['Beyond the frost line ice survives: giant planets like Jupiter grew there.', 'ICE'], hot: ['Too hot: rock melts this close to the young Sun.', '−20 ENERGY'],
+    now: ['Back to the present. The Sun is 4.6 billion years old.', 'TODAY'], jup: ['Jupiter: more than 300 times the mass of Earth.', 'JUPITER'], sat: ['Saturn: its rings are mostly water ice.', 'SATURN'],
+ ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
+    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
     musk: 'MUSIC', musNote: 'J. S. Bach. Every piece is our own synthesized performance (organ, synths and 8D audio). The compositions are in the public domain.',
     musList: [['Prelude in C major, BWV 846', 'Original arrangement', ''], ['Fugue No. 2 in C minor, BWV 847', 'Score: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
       ['Canon a 2 cancrizans, BWV 1079', 'LilyPond transcription by Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
@@ -296,11 +382,26 @@ const TX = {
     qk: 'SIGNAL INTERCEPTED', qs: 'Pick the right frequency to decode it', got: 'CARD COLLECTED', lost: 'CORRUPTED SIGNAL · CARD LOST', ansk: 'Right answer:', cont: 'Continue', close: 'Close',
     cred: 'Credit', pd: 'public domain', notyet: 'NOT COLLECTED YET', lockedf: 'Answer this stop’s signal correctly to unlock it.', albumk: 'ALBUM', newk: 'NEW',
     fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', cl: 'cards this run', al: 'album', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
-    share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Credits', acount: n => `${n} of 6 space cards collected`,
+    share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Credits', acount: n => `${n} of ${N} space cards collected`,
     credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using NASA images does not imply that NASA endorses this game.',
-    shareT: (t, c) => `I found Earth in ${t}, starting from the Big Bang · ${c}/6 space cards · FIND EARTH` },
-  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. 13.800 millones de años para volver a casa. Descifra las señales del camino y colecciona fotos reales del espacio.', ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
-    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, EHT. Prototipo.',
+    shareT: (t, c) => `I found Earth in ${t}, starting from the Big Bang · ${c}/${N} space cards · FIND EARTH` },
+  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Diez paradas para volver a casa: descifra las señales del camino y colecciona fotos reales del espacio.',
+    sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta', routes: [['Principiante', '20 min'], ['Intermedio', '40 min · pronto'], ['Experto', '90 min · pronto']],
+    stop: 'PARADA', resume: n => `Continuar · parada ${n}/10`, newg: 'Nueva partida',
+    osn1: 'Una estrella gigante de las primeras se muere. Acércate a verla', star: 'ESTRELLA GIGANTE', snb: ['¡Supernova! Durante unas semanas brilla más que una galaxia entera.', 'LA ESTRELLA EXPLOTA'],
+    osn2: 'Recoge los 5 elementos nuevos que esparce la explosión',
+    el: { Fe: 'Hierro: algún día estará en tu sangre.', C: 'Carbono: la base de todos los seres vivos.', O: 'Oxígeno: lo que respiras ahora mismo.', Si: 'Silicio: las futuras rocas y la arena.', Ca: 'Calcio: los futuros huesos y dientes.' },
+    ocl: 'Algo invisible tira de ti. Atraviesa los 3 anillos de luz curvada', mass: 'MASA', pull: ['Notas cómo tira de ti, pero no hay nada que ver.', 'GRAVEDAD'],
+    m1: ['Aquí no se ve nada, pero su gravedad curva la luz de lo que hay detrás.', 'MASA 1/3 · INVISIBLE'], m2: ['La luz curvada forma anillos y arcos: lente gravitacional, como predijo Einstein.', 'MASA 2/3 · INVISIBLE'],
+    m3: ['La mayor parte de la masa de este cúmulo no se ve: materia oscura.', 'MASA 3/3 · MATERIA OSCURA'],
+    ocr: 'Encuentra el púlsar de oído: el tic-tac suena más fuerte y centrado cuando lo tienes delante', ocrh: ['Escucha: 30 tics por segundo. Gira hasta que suenen fuertes y centrados.', 'SEÑAL DEL PÚLSAR'],
+    pulsar: 'PÚLSAR', crh: ['Pista: la marca ya señala el púlsar.', 'AYUDA'], crg: ['Púlsar encontrado: una estrella muerta que gira 30 veces por segundo.', 'ESTRELLA DE NEUTRONES'],
+    fb: ['Viaje al pasado: hace 4.600 millones de años, el Sol está naciendo.', 'ATRÁS EN EL TIEMPO'], osun: 'Construye la Tierra: recoge 6 rocas dentro de la línea de hielo', rock: 'ROCA', frost: 'LÍNEA DE HIELO', earthk: 'TIERRA',
+    rks: ['El polvo y la roca se pegan, choque tras choque.', 'Su gravedad ya atrae más roca.', 'A medio camino: un mundo del tamaño de la Luna.', 'El hierro, más pesado, se hunde al centro: el núcleo.', 'Casi un planeta.', 'Un planeta rocoso: la Tierra joven.'],
+    ice: ['Más allá de la línea de hielo, el hielo sobrevive: allí crecieron gigantes como Júpiter.', 'HIELO'], hot: ['Demasiado calor: la roca se funde tan cerca del Sol joven.', '−20 ENERGÍA'],
+    now: ['De vuelta al presente. El Sol tiene 4.600 millones de años.', 'HOY'], jup: ['Júpiter: más de 300 veces la masa de la Tierra.', 'JÚPITER'], sat: ['Saturno: sus anillos son sobre todo hielo de agua.', 'SATURNO'],
+ ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
+    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
     musk: 'MÚSICA', musNote: 'J. S. Bach. Todas las piezas son interpretaciones sintetizadas propias (órgano, sintes y audio 8D). Las obras son de dominio público.',
     musList: [['Preludio en do mayor, BWV 846', 'Arreglo original', ''], ['Fuga nº 2 en do menor, BWV 847', 'Partitura: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
       ['Canon a 2 cancrizans, BWV 1079', 'Transcripción en LilyPond de Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
@@ -320,21 +421,24 @@ const TX = {
     qk: 'SEÑAL INTERCEPTADA', qs: 'Elige la frecuencia correcta para descifrarla', got: 'CROMO CONSEGUIDO', lost: 'SEÑAL CORRUPTA · CROMO PERDIDO', ansk: 'Respuesta correcta:', cont: 'Continuar', close: 'Cerrar',
     cred: 'Crédito', pd: 'dominio público', notyet: 'AÚN NO CONSEGUIDO', lockedf: 'Responde bien la señal de esta parada para conseguirlo.', albumk: 'ÁLBUM', newk: 'NUEVO',
     fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', cl: 'cromos', al: 'álbum', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
-    share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos', acount: n => `${n} de 6 cromos del espacio conseguidos`,
+    share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos', acount: n => `${n} de ${N} cromos del espacio conseguidos`,
     credNote: 'Imágenes reducidas y, en algún caso, recortadas o giradas para el juego. Usar imágenes de la NASA no significa que la NASA respalde este juego.',
-    shareT: (t, c) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/6 cromos del espacio · ENCUENTRA LA TIERRA` },
+    shareT: (t, c) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/${N} cromos del espacio · ENCUENTRA LA TIERRA` },
 };
 let lang = 'en';
 try { lang = localStorage.getItem('fe_lang') || ((navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
 const T = k => TX[lang][k];
+function goLabel() { $('go').textContent = $('go').disabled ? T('loading') : save ? T('resume')(save.lvl) : T('start'); }
+function stopLabel() { try { if (lvlIdx >= 1 && lvlIdx < FINAL) return `${T('obj')} · ${T('stop')} ${lvlIdx}/${STOPS}`; } catch (e) {} return T('obj'); }
 function applyLang() {
   $('l-en').setAttribute('aria-pressed', lang === 'en'); $('l-es').setAttribute('aria-pressed', lang === 'es');
-  $('t-h1').textContent = T('h1'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
-  $('go').textContent = $('go').disabled ? T('loading') : T('start');
-  $('obj-k').textContent = T('obj'); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
+  $('t-h1').textContent = T('h1'); $('t-sub').textContent = T('sub'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
+  $('t-routes').setAttribute('aria-label', T('route')); T('routes').forEach(([a, b], i) => { const r = $(`r-${i}`); r.firstElementChild.textContent = a; r.lastElementChild.textContent = b; });
+  goLabel(); $('t-new').textContent = T('newg'); $('t-new').hidden = !save;
+  $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
   $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T('soon');
   $('share').textContent = T('share'); $('again').textContent = T('again'); $('e-cred').textContent = $('t-cred').textContent = $('c-h').textContent = T('credits');
-  $('t-alb').textContent = `${T('album')} ${albumCount()}/6`; $('t-alb').hidden = albumCount() === 0;
+  $('t-alb').textContent = `${T('album')} ${albumCount()}/${N}`; $('t-alb').hidden = albumCount() === 0;
   $('a-h').textContent = T('album'); $('a-close').textContent = $('c-close').textContent = T('close');
   document.documentElement.lang = lang;
 }
@@ -386,6 +490,8 @@ const SOFT = glowTex([[0, 'rgba(255,255,255,.55)'], [.5, 'rgba(255,255,255,.18)'
 const glow = (col, s = 1, op = 1, tex = GLOW) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, ...ADD, opacity: op })); sp.scale.setScalar(s); return sp; };
 function label(txt, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '700 40px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillText(txt, 64, 34);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(6, 3, 1); return s; }
+function wlabel(txt, col) { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.font = '700 34px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8; g.fillText(txt, 256, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(28, 3.5, 1); return s; }
 function galTex(spiral) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
   const core = g.createRadialGradient(128, 128, 0, 128, 128, spiral ? 46 : 118); core.addColorStop(0, 'rgba(255,255,255,.95)'); core.addColorStop(.35, 'rgba(255,255,255,.32)'); core.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = core; g.fillRect(0, 0, 256, 256);
   if (spiral) for (let i = 0; i < 4200; i++) { const th = rnd() * 9.5, r = 6 * Math.exp(.3 * th) * (1 + gauss() * .08); if (r > 122) continue; const a = th + (i % 2) * Math.PI + gauss() * .22; g.fillStyle = `rgba(255,255,255,${.28 * (1 - r / 126)})`; g.fillRect(128 + r * Math.cos(a), 128 + r * Math.sin(a), 1.7, 1.7); }
@@ -498,6 +604,17 @@ function sfx(f, dur = .9, type = 'sine', vol = .16, glide = 1) {
 const chime = () => { sfx(1046, 1.2); setTimeout(() => sfx(1568, 1.0, 'sine', .1), 90); };
 const fanfare = () => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => sfx(f, 1.4, 'sine', .11), i * 110)); };
 const glitch = () => { for (let i = 0; i < 6; i++) setTimeout(() => sfx(200 + Math.random() * 1600, .07, 'square', .03), i * 55); };
+// Crab pulsar: one click per turn, 30 turns per second; louder and centred when the ship faces it
+let pulsar = null;
+function pulsarOn() {
+  if (!actx || pulsar) return; const sr = actx.sampleRate, b = actx.createBuffer(1, Math.round(sr / 29.9), sr), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * .0016)) + .6 * Math.sin(i / sr * 6.283 * 1400) * Math.exp(-i / (sr * .003));
+  const s = actx.createBufferSource(); s.buffer = b; s.loop = true; const g = actx.createGain(); g.gain.value = 0; s.connect(g);
+  let p = null; try { p = actx.createStereoPanner(); g.connect(p).connect(actx.destination); } catch (e) { g.connect(actx.destination); }
+  s.start(); pulsar = { s, g, p };
+}
+function pulsarSet(v, pan) { if (!pulsar) return; const n = actx.currentTime; pulsar.g.gain.setTargetAtTime(v, n, .06); if (pulsar.p) pulsar.p.pan.setTargetAtTime(pan, n, .06); }
+function pulsarOff() { if (!pulsar) return; try { pulsar.s.stop(); } catch (e) {} pulsar = null; }
 
 // ---------------------------------------------------------------- HUD helpers
 let toastT = 0;
@@ -555,7 +672,7 @@ function reveal(id, state, mode) {
   const c = CARD[id], q = c[lang]; revealMode = mode;
   const rv = $('reveal'); rv.className = `st-${state} fit-${c.fit}${c.pan ? ' pan' : ''}`;
   const im = $('rv-img'); im.onload = null; im.src = c.img; im.alt = q.name;
-  $('rv-badge').textContent = state === 'got' ? `${T('got')} · ${runCount()}/6` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
+  $('rv-badge').textContent = state === 'got' ? `${T('got')} · ${runCount()}/${N}` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
   $('rv-name').textContent = q.name; $('rv-where').textContent = q.where;
   $('rv-fact').textContent = state === 'locked' ? T('lockedf') : q.f;
   $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
@@ -572,7 +689,7 @@ function afterDecode() {
   const a = decodeAfter; decodeAfter = null; duck(1);
   if (a === 'resume') phase = 'play';
   else if (a === 'warp') { phase = 'play'; startWarp(); }
-  else if (a === 'final') { enter(7); phase = 'final'; }
+  else if (a === 'final') { enter(FINAL); phase = 'final'; }
 }
 function renderAlbum(el) {
   el.innerHTML = '';
@@ -624,7 +741,9 @@ const world = new THREE.Group(); scene.add(world);
 function clearWorld() { while (world.children.length) { const o = world.children.pop(); o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); } }
 function placeShip() { ship.position.set(0, 0, 0); yaw = 0; pitch = 0; speed = 18; for (let i = 0; i < NT; i++) trailPos.set([0, 0, 0], i * 3); }
 // what the cosmic clock does on the way into each level
-const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 13.8e9, warp: 3.2, show: 'age' }, 4: { dist: 26000, warp: 2.2, show: 'dist' }, 5: { dist: 6500, warp: 2, show: 'dist' }, 6: { dist: 1.58e-5, warp: 2.2, show: 'dist' } };
+const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 2.05e8, warp: 1.6, show: 'age' }, 4: { age: 1.01e10, warp: 3, show: 'age' }, 5: { age: 13.8e9, warp: 2.4, show: 'age' },
+  6: { dist: 26000, warp: 2.2, show: 'dist' }, 7: { dist: 6500, warp: 2, show: 'dist' }, 8: { dist: 6500, warp: 1.8, show: 'dist' },
+  9: { age: 9.2e9, hide: true, warp: 3, show: 'age' }, 10: { age: 13.8e9, warp: 2.6, show: 'age' } };
 
 const LEVELS = [
   // 0 prologue: tesseract -> singularity -> bang
@@ -704,7 +823,78 @@ const LEVELS = [
       marker(near ? near.p : null, `H/He ${L.got + 1}/5`);
       if (L.got >= 5) { L.done = true; L.wait = 1.8; }
     } },
-  // 3 galaxies: everything is redshifted except Andromeda, which is coming closer
+  // 3 first supernova: a giant star collapses and scatters the elements it made
+  { build() {
+      const L = { S: V3(12, 8, -240), st: 0, tt: 0, orbs: [], got: 0, hit: false };
+      L.star = glow(0xa8ccff, 80); L.halo = glow(0x6f9cff, 280, .4, SOFT); L.star.position.copy(L.S); L.halo.position.copy(L.S); world.add(L.star, L.halo);
+      const P = [], Cc = [], V = [];
+      for (let i = 0; i < 7000; i++) { const d = runit(); V.push(d.multiplyScalar(.72 + .28 * rnd())); P.push(L.S.x, L.S.y, L.S.z); Cc.push(...[[1, .55, .25], [1, .8, .5], [.6, .8, 1], [1, .35, .35]][(rnd() * 4) | 0]); }
+      L.shell = cloud(P, Cc, 2.4, 1); L.shell.visible = false; L.V = V; world.add(L.shell);
+      L.rem = glow(0xcfe6ff, 5); L.rem.position.copy(L.S); L.rem.visible = false; world.add(L.rem);
+      for (let i = 0; i < 40; i++) { const s = glow(rnd() < .5 ? 0x26305a : 0x3a2550, 90 + 120 * rnd(), .2, SOFT); s.position.set(gauss() * 240, gauss() * 120, -rnd() * 600); world.add(s); }
+      dustMat.uniforms.uC.value.setRGB(.6, .75, 1); dustMat.uniforms.uA.value = .4; skyPts.material.uniforms.uA.value = .5;
+      setObj('osn1'); return L; },
+    update(L, dt, t) {
+      L.tt += dt; const d = L.S.distanceTo(ship.position);
+      if (L.st === 0) {
+        L.star.scale.setScalar(80 + 8 * Math.sin(t * 3)); marker(L.S, T('star'));
+        if (d < 100 || L.tt > 28) { L.st = 1; L.ct = 0; marker(null); sfx(70, 1.4, 'sawtooth', .08, .4); }
+      } else if (L.st === 1) {   // the core collapses for an instant
+        L.ct += dt; L.star.scale.setScalar(lerp(80, 3, eout(L.ct / .9))); L.halo.material.opacity = .35 * (1 - clamp(L.ct / .9));
+        if (L.ct >= .9) {
+          L.st = 2; L.ex = 0; flash = 2.2; shake = 2; L.shell.visible = true; L.star.visible = L.halo.visible = false; L.rem.visible = true;
+          toast(T('snb')); setObj('osn2'); sfx(55, 2.6, 'sawtooth', .12, .3);
+          const toShip = ship.position.clone().sub(L.S).normalize();
+          ['Fe', 'C', 'O', 'Si', 'Ca'].forEach((e, i) => { const g = new THREE.Group(), core = glow(0xffc478, 6), lab = label(e, '#ffd9a0'); lab.position.set(0, 6.5, 0);
+            g.add(glow(0xff9a50, 22, .28, SOFT), core, lab); g.position.copy(L.S); world.add(g);
+            L.orbs.push({ e, g, core, dir: toShip.clone().add(runit().multiplyScalar(.8)).normalize(), r: 24 + 9 * i, got: false }); });
+        }
+      } else {
+        L.ex += dt; const Rr = 30 + 24 * L.ex, a = L.shell.geometry.attributes.position;
+        L.V.forEach((v, i) => a.setXYZ(i, L.S.x + v.x * Rr, L.S.y + v.y * Rr, L.S.z + v.z * Rr)); a.needsUpdate = true;
+        L.shell.material.uniforms.uA.value = Math.max(.22, 1 - L.ex / 16);
+        if (!L.hit && Rr * .9 > d) { L.hit = true; shake = 1.4; flash = Math.max(flash, .4); sfx(80, .8, 'sawtooth', .07, .5); }
+        L.rem.material.opacity = Math.sin(t * 20) > 0 ? 1 : .4;
+        let near = null, nd = 1e9;
+        L.orbs.forEach(o => { if (o.got) { o.g.scale.multiplyScalar(.9); return; }
+          o.r = Math.min(o.r + 5 * dt, 160); o.g.position.copy(L.S).addScaledVector(o.dir, o.r); o.core.scale.setScalar(5.5 + Math.sin(t * 5 + o.r));
+          const dd = o.g.position.distanceTo(ship.position); if (dd < nd) { nd = dd; near = o; }
+          if (dd < 9) { o.got = true; L.got++; energy = Math.min(100, energy + 15); chime(); flash = Math.max(flash, .3); toast([T('el')[o.e], `${o.e} · ${L.got}/5`]); } });
+        if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('sn', 'warp'); return; }
+        marker(near ? near.g.position : null, near ? `${near.e} · ${L.got + 1}/5` : '');
+        if (L.got >= 5) { L.done = true; L.wait = 1.8; }
+      }
+    } },
+  // 4 galaxy cluster: three invisible masses bend the light behind them (dark matter)
+  { build() {
+      const L = { rings: [], idx: 0, pulled: false };
+      const tE = galTex(false), tS = galTex(true);
+      [V3(-150, 20, -340), V3(160, -14, -400)].forEach(c0 => {
+        for (let i = 0; i < 16; i++) { const e = rnd() < .85, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: e ? tE : tS, color: new THREE.Color(1, .82 + .12 * rnd(), .6 + .16 * rnd()), ...ADD, opacity: .9 }));
+          const sz = i === 0 ? 64 : 12 + 22 * rnd(); s.scale.set(sz, sz * (.6 + .3 * rnd()), 1); s.material.rotation = rnd() * 3; s.position.copy(c0); if (i) s.position.add(V3(gauss() * 55, gauss() * 40, gauss() * 55)); world.add(s); }
+        const gas = glow(0xff5ab4, 280, .14, SOFT); gas.position.copy(c0).lerp(V3(0, 0, -370), .5); world.add(gas); });
+      const pts = [V3(0, 0, -120), V3(-36, 14, -235), V3(30, -10, -345)]; let prev = V3(0, 0, 0);
+      pts.forEach(p => { const g = new THREE.Group(), P = [], Cc = [];
+        for (let k = 0; k < 4; k++) { const a0 = k * 1.571 + rnd() * .5, len = .8 + rnd() * .5;
+          for (let i = 0; i < 300; i++) { const u = rnd(), w = Math.sin(u * Math.PI), a = a0 + u * len, r = 9 + gauss() * .18 * w; P.push(r * Math.cos(a), r * Math.sin(a), gauss() * .12); Cc.push(.35 * w + .05, .5 * w + .08, .85 * w + .15); } }
+        const arc = cloud(P, Cc, 1.8, 1); g.add(arc, glow(0x9ec8ff, 30, .08, SOFT));
+        g.position.copy(p); g.lookAt(prev); g.userData = { n: prev.clone().sub(p).normalize(), side: 1, arc }; world.add(g); L.rings.push(g); prev = p; });
+      dustMat.uniforms.uC.value.setRGB(1, .8, .92); dustMat.uniforms.uA.value = .3;
+      setObj('ocl'); return L; },
+    update(L, dt) {
+      L.rings.forEach((g, i) => { g.rotation.z += dt * (i % 2 ? .15 : -.15); g.userData.arc.material.uniforms.uA.value = i < L.idx ? .3 : 1; });
+      if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('bullet', 'warp'); return; }
+      const g = L.rings[L.idx], rel = ship.position.clone().sub(g.position), dist = rel.length(), s = rel.dot(g.userData.n);
+      // an invisible mass: you feel the pull, but there is nothing to see
+      if (dist < 70 && dist > 2) { ship.position.addScaledVector(rel.clone().normalize(), -8 * (1 - dist / 70) * dt); if (!L.pulled) { L.pulled = true; toast(T('pull')); } }
+      if (g.userData.side > 0 && s <= 0) { const lat = rel.clone().addScaledVector(g.userData.n, -s).length();
+        if (lat < 9.5) { L.idx++; chime(); flash = Math.max(flash, .35); toast(T(`m${L.idx}`)); }
+        else { g.position.copy(ship.position).addScaledVector(fwd, 110).add(V3(gauss() * 8, gauss() * 5, 0)); g.lookAt(ship.position); g.userData.n = ship.position.clone().sub(g.position).normalize(); } }
+      const nx = L.rings[L.idx]; if (nx) nx.userData.side = ship.position.clone().sub(nx.position).dot(nx.userData.n) > 0 ? 1 : -1;
+      marker(nx ? nx.position : null, `${T('mass')} ${Math.min(L.idx + 1, 3)}/3`);
+      if (L.idx >= 3) { L.done = true; L.wait = 2.4; }
+    } },
+  // 5 galaxies: everything is redshifted except Andromeda, which is coming closer
   { build() {
       const L = { gals: [], tt: 0, warned: -9, hint: false };
       const tS = galTex(true), tE = galTex(false);
@@ -725,7 +915,7 @@ const LEVELS = [
       marker(L.hint ? L.A : null, T('m31q'));
       if (L.A.distanceTo(ship.position) < 36) { marker(null); decode('m31', 'warp'); }
     } },
-  // 4 Milky Way: gravity assist around Sagittarius A*, then to the Sagittarius Arm
+  // 6 Milky Way: gravity assist around Sagittarius A*, then to the Sagittarius Arm
   { build() {
       const L = { C: V3(0, -30, -120), warned: -9, stage: 0 };
       const P = [], Cc = [], b = .24, r0 = 9;
@@ -754,7 +944,7 @@ const LEVELS = [
       else if (L.stage === 1) { marker(null); L.wait -= dt; if (L.wait <= 0) { L.stage = 2; setObj('o4b'); decode('sgra', 'resume'); } }
       else { marker(L.T, T('pil')); if (L.T.distanceTo(ship.position) < 22) return 'next'; }
     } },
-  // 5 Pillars of Creation: tune the spectrograph to hydrogen and oxygen
+  // 7 Pillars of Creation: tune the spectrograph to hydrogen and oxygen
   { build() {
       const L = { beacon: V3(4, 46, -280), stage: 0, nm: 550, lock: 0, line: 0 };
       const P = [], Cc = [];
@@ -788,24 +978,96 @@ const LEVELS = [
         if (L.wait <= 0) { steer = true; decode('pillars', 'warp'); }
       }
     } },
-  // 6 solar system: find Earth
+  // 8 Crab Nebula: find the pulsar by ear
   { build() {
-      const L = { sunP: V3(0, 0, -320), orbits: [55, 80, 110, 150, 210], ang: [0.4, 1.4, 2.25, 3.4, 4.6] };
+      const L = { P: V3(130, 34, -150), tt: 0, hint: false };
+      const P = [], Cc = [], COL = [[1, .45, .25], [1, .7, .3], [.45, 1, .55], [1, .35, .5]];
+      for (let f = 0; f < 340; f++) { const d = runit(), ax = runit(), col = COL[(rnd() * 4) | 0], step = .006 + rnd() * .006, r0 = 150 + 80 * rnd();
+        for (let i = 0; i < 90; i++) { d.applyAxisAngle(ax, step); const r = r0 * (1 + gauss() * .02), k = .25 + .5 * rnd(); P.push(L.P.x + d.x * r * 1.3, L.P.y + d.y * r * .85, L.P.z + d.z * r); Cc.push(col[0] * k, col[1] * k, col[2] * k); } }
+      world.add(cloud(P, Cc, 2.3, 1));
+      for (let i = 0; i < 55; i++) { const s = glow(rnd() < .6 ? 0x3050ff : 0x5a86ff, 70 + 120 * rnd(), .16, SOFT); s.position.copy(L.P).add(runit().multiplyScalar(30 + 170 * rnd())); world.add(s); }
+      for (let i = 0; i < 26; i++) { const s = glow(0xf4f8ff, 2.5 + 2 * rnd(), .85); s.position.copy(L.P).add(runit().multiplyScalar(70 + 190 * rnd())); world.add(s); }
+      L.puls = glow(0xe0f0ff, 3.4); L.puls.position.copy(L.P); world.add(L.puls);
+      L.spin = new THREE.Group(); L.spin.position.copy(L.P); const tilt = new THREE.Group(); tilt.rotation.z = .55; L.spin.add(tilt);
+      [1, -1].forEach(sg => { const c = new THREE.Mesh(new THREE.ConeGeometry(5, 200, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0xbfe0ff, ...ADD, opacity: .08, side: THREE.DoubleSide })); c.position.y = sg * 100; if (sg > 0) c.rotation.x = Math.PI; tilt.add(c); });
+      world.add(L.spin);
+      dustMat.uniforms.uC.value.setRGB(.7, .8, 1); dustMat.uniforms.uA.value = .3; skyPts.material.uniforms.uA.value = .6;
+      pulsarOn(); duck(.3); toast(T('ocrh'));
+      setObj('ocr'); return L; },
+    update(L, dt, t) {
+      L.tt += dt; L.spin.rotation.y += dt * 2.4; L.puls.material.opacity = Math.sin(t * 187.9) > .2 ? 1 : .15;
+      const to = L.P.clone().sub(ship.position), d = to.length(); to.normalize();
+      const al = (fwd.dot(to) + 1) / 2, right = V3(1, 0, 0).applyQuaternion(ship.quaternion);
+      if (L.done) { pulsarSet(0, 0); L.wait -= dt; if (L.wait <= 0) { pulsarOff(); decode('crab', 'warp'); } return; }
+      pulsarSet(.03 + .6 * Math.pow(al, 6) * (.45 + .55 * clamp(1 - d / 260)), clamp(right.dot(to) * 1.3, -1, 1));
+      if (L.tt > 25 && !L.hint) { L.hint = true; toast(T('crh')); }
+      marker(L.hint ? L.P : null, T('pulsar'));
+      if (d < 16) { L.done = true; L.wait = 2; marker(null); chime(); flash = Math.max(flash, .5); toast(T('crg')); }
+    } },
+  // 9 flashback: the birth of the Sun and the planets
+  { build() {
+      const L = { C: V3(0, -18, -210), rocks: [], ices: [], got: 0, warn: -9, iceSaid: false };
+      cos.dist = -1;
+      L.sun = glow(0xffd7a8, 42); L.sun.position.copy(L.C); const cor = glow(0xff9a50, 140, .4, SOFT); cor.position.copy(L.C); world.add(L.sun, cor);
+      const J = [], Jc = []; for (let i = 0; i < 1600; i++) { const sg = rnd() < .5 ? 1 : -1, h = Math.pow(rnd(), .7) * 170; J.push(gauss() * (1 + h * .03), sg * (8 + h), gauss() * (1 + h * .03)); Jc.push(.5, .7, 1); }
+      const jets = cloud(J, Jc, 2, 1); jets.position.copy(L.C); world.add(jets);
+      const D = [], Dc = [], GAPS = [[62, 4], [90, 3.5], [150, 6], [188, 5]];
+      for (let i = 0; i < 26000; i++) { const r = 24 + 200 * Math.sqrt(rnd()); if (GAPS.some(([g, w]) => Math.abs(r - g) < w)) continue; const a = rnd() * 6.283, hot = clamp(1 - (r - 24) / 150);
+        D.push(r * Math.cos(a), gauss() * (.6 + r * .012), r * Math.sin(a)); Dc.push(lerp(.42, 1, hot), lerp(.36, .62, hot), lerp(.46, .3, hot)); }
+      L.disc = cloud(D, Dc, 2.2, 1); L.disc.position.copy(L.C); world.add(L.disc);
+      // the frost line: inside it only rock and metal survive the heat
+      const F = []; for (let i = 0; i <= 180; i++) { const a = i / 180 * 6.2832; F.push(V3(L.C.x + 110 * Math.cos(a), L.C.y + .6, L.C.z + 110 * Math.sin(a))); }
+      world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(F), new THREE.LineBasicMaterial({ color: 0x8fe0ff, ...ADD, opacity: .6 })));
+      const fl = wlabel(T('frost'), '#9fe6ff'); fl.position.set(L.C.x, L.C.y + 7, L.C.z + 110); world.add(fl);
+      const mk = (col, halo, r, a) => { const g = new THREE.Group(); g.add(glow(halo, 16, .3, SOFT), glow(col, 5.5)); world.add(g); return { g, r, a, h: gauss() * 1.5, w: .025 * Math.pow(60 / r, 1.5), got: false }; };
+      for (let i = 0; i < 9; i++) L.rocks.push(mk(0xd8a878, 0x8a6040, 40 + 58 * rnd(), .25 + i * .33 + gauss() * .08));
+      for (let i = 0; i < 9; i++) L.ices.push(mk(0xdaf4ff, 0x6fb8ff, 126 + 80 * rnd(), .2 + i * .34 + gauss() * .08));
+      L.pe = glow(0xd8a878, 1); L.pe.visible = false; world.add(L.pe);
+      ship.position.set(0, 26, 40); pitch = -.14;
+      dustMat.uniforms.uC.value.setRGB(1, .85, .7); dustMat.uniforms.uA.value = .3;
+      toast(T('fb')); setObj('osun'); return L; },
+    update(L, dt, t) {
+      L.sun.scale.setScalar(42 + 3 * Math.sin(t * 2)); L.disc.rotation.y += dt * .03;
+      const place = o => { o.a += o.w * dt; o.g.position.set(L.C.x + o.r * Math.cos(o.a), L.C.y + o.h, L.C.z + o.r * Math.sin(o.a)); };
+      let near = null, nd = 1e9;
+      L.rocks.forEach(o => { if (o.got) return; place(o); const d = o.g.position.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
+        if (d < 8.5) { o.got = true; o.g.visible = false; L.got++; chime(); flash = Math.max(flash, .3); energy = Math.min(100, energy + 10); toast([T('rks')[L.got - 1], `${T('earthk')} ${L.got}/6`]); } });
+      L.ices.forEach(o => { if (o.got) return; place(o); if (o.g.position.distanceTo(ship.position) < 8.5) { o.got = true; o.g.visible = false; sfx(880, .5, 'sine', .06); if (!L.iceSaid) { L.iceSaid = true; toast(T('ice')); } } });
+      if (L.C.distanceTo(ship.position) < 34) { ship.position.copy(L.C).addScaledVector(ship.position.clone().sub(L.C).normalize(), 40); energy = Math.max(0, energy - 20); shake = 1; flash = Math.max(flash, .3); sfx(100, .6, 'sawtooth', .08, .5); if (t - L.warn > 4) { L.warn = t; toast(T('hot')); } }
+      // the young Earth grows beside the ship with every rock
+      if (L.got) { const rt = V3(1, 0, 0).applyQuaternion(ship.quaternion); L.pe.visible = true; L.pe.position.copy(ship.position).addScaledVector(rt, 2.6).addScaledVector(fwd, -1.5); L.pe.scale.setScalar(1 + L.got * .55); }
+      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('hltau', 'warp'); return; }
+      marker(near ? near.g.position : null, `${T('rock')} ${L.got + 1}/6`);
+      if (L.got >= 6) { L.done = true; L.wait = 2; }
+    } },
+  // 10 solar system today: Jupiter, Saturn, the Moon, and Earth
+  { build() {
+      const L = { sunP: V3(0, 0, -320), orbits: [40, 65, 95, 125, 200, 270], ang: [.5, 2.6, 2.25, .9, 1.75, 1.42], said: {} };
+      if (cos.dist < 0) setDist(1.58e-5);
       const sun = glow(0xfff2d0, 70); sun.position.copy(L.sunP); const cor = glow(0xffb050, 220, .35, SOFT); cor.position.copy(L.sunP); world.add(sun, cor);
-      L.pl = L.orbits.map((r, i) => { const s = i === 2 ? makeEarth(4) : glow([0xd8b088, 0xf0d0a0, 0, 0xff8a60, 0xe0c090][i], 5); world.add(s); return s; });
-      L.earth = L.pl[2];
-      const B = [], Bc = []; for (let i = 0; i < 4000; i++) { const r = 125 + gauss() * 4, a = rnd() * 6.283; B.push(L.sunP.x + r * Math.cos(a), gauss() * 1.5, L.sunP.z + r * Math.sin(a)); Bc.push(.6, .55, .5); } world.add(cloud(B, Bc, 2, 1));
+      const lamp = new THREE.PointLight(0xfff4e0, 1.5, 0); lamp.position.copy(L.sunP); world.add(lamp, new THREE.AmbientLight(0x1a1a24));
+      const bands = cols => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); let y = 0; while (y < 128) { const bh = 3 + rnd() * 10; g.fillStyle = cols[(rnd() * cols.length) | 0]; g.fillRect(0, y, 256, bh + 1); y += bh; } return new THREE.CanvasTexture(c); };
+      const jup = new THREE.Mesh(new THREE.SphereGeometry(13, 40, 20), new THREE.MeshLambertMaterial({ map: bands(['#d8b48c', '#c48d62', '#efe0c4', '#b07a55', '#e6cfa8']) }));
+      const sat = new THREE.Group(); sat.add(new THREE.Mesh(new THREE.SphereGeometry(10.5, 40, 20), new THREE.MeshLambertMaterial({ map: bands(['#e8d8a8', '#d4bf8a', '#f2e6c4', '#c8b07a']) })));
+      { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+        for (let r = 128 * 14 / 25; r < 128; r += .7) { const k = (r / 128 - .56) / .44; g.strokeStyle = `rgba(215,200,160,${k > .62 && k < .68 ? .03 : .16 + .38 * Math.abs(Math.sin(r * 1.7)) * (1 - k * .5)})`; g.beginPath(); g.arc(128, 128, r, 0, 6.2832); g.stroke(); }
+        const ring = new THREE.Mesh(new THREE.RingGeometry(14, 25, 96), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2 + .45; sat.add(ring); }
+      L.pl = L.orbits.map((r, i) => { const s = i === 2 ? makeEarth(4) : i === 4 ? jup : i === 5 ? sat : glow([0xd8b088, 0xf0d0a0, 0, 0xff8a60][i], [4, 5.5, 0, 4.5][i]); world.add(s); return s; });
+      L.earth = L.pl[2]; L.moon = glow(0xd8d8d8, 1.8); world.add(L.moon);
+      const B = [], Bc = []; for (let i = 0; i < 4000; i++) { const r = 160 + gauss() * 5, a = rnd() * 6.283; B.push(L.sunP.x + r * Math.cos(a), gauss() * 1.5, L.sunP.z + r * Math.sin(a)); Bc.push(.6, .55, .5); } world.add(cloud(B, Bc, 2, 1));
       L.orbits.forEach(r => { const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * 6.2832; pts.push(V3(L.sunP.x + r * Math.cos(a), 0, L.sunP.z + r * Math.sin(a))); } world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3c6c96, ...ADD, opacity: .35 }))); });
       ship.position.set(0, 30, 40); pitch = -.08;
       dustMat.uniforms.uC.value.setRGB(1, .9, .75); dustMat.uniforms.uA.value = .3;
-      setObj('o6'); return L; },
+      toast(T('now')); setObj('o6'); return L; },
     update(L, dt, t) {
       L.pl.forEach((p, i) => { const a = L.ang[i] + t * .02 * (110 / L.orbits[i]); p.position.set(L.sunP.x + L.orbits[i] * Math.cos(a), 0, L.sunP.z + L.orbits[i] * Math.sin(a)); });
-      L.earth.rotation.y += dt * .15;
+      L.earth.rotation.y += dt * .15; L.pl[4].rotation.y += dt * .25;
+      L.moon.position.copy(L.earth.position).add(V3(Math.cos(t * .5) * 9, 0, Math.sin(t * .5) * 9));
+      [['jup', 4], ['sat', 5]].forEach(([k, i]) => { if (!L.said[k] && L.pl[i].position.distanceTo(ship.position) < 55) { L.said[k] = true; toast(T(k)); } });
       marker(L.earth.position, T('earth'));
       if (L.earth.position.distanceTo(ship.position) < 16) { marker(null); decode('earth', 'final'); }
     } },
-  // 7 finale: orbit Earth, message, end card
+  // 11 finale: orbit Earth, message, end card
   { build() {
       const L = { t: 0, earth: makeEarth(4) }; L.earth.position.set(0, 0, 0); world.add(L.earth);
       ship.visible = false; dustMat.uniforms.uA.value = 0; marker(null); playFinale(); setDist(0, 4);
@@ -822,20 +1084,23 @@ const LEVELS = [
 let finalTime = 0;
 
 function enter(i) {
-  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec();
-  if (i >= 1 && i <= 6) { $('big').style.opacity = 0; $('obj').style.opacity = 1; }
+  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff();
+  const fly = i >= 1 && i < FINAL;
+  if (fly) { $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
   scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
-  if (i >= 1 && i <= 6) { ship.visible = true; placeShip(); }
-  const MUS = { 1: 'fugue2', 3: 'crab', 4: 'toccata' }; if (MUS[i]) fadeTo(MUS[i]);
-  const WARM = { 1: 'crab', 3: 'toccata', 6: 'quaerendo' }; if (WARM[i]) warmTrack(WARM[i]);
+  if (fly) { ship.visible = true; placeShip(); fadeTo(i < 4 ? 'fugue2' : i < 6 ? 'crab' : 'toccata'); preCard(LVCARD[i]); preCard(LVCARD[i + 1]); }
+  const WARM = { 3: 'crab', 5: 'toccata', 9: 'quaerendo' }; if (WARM[i]) warmTrack(WARM[i]);
   lvl = LEVELS[i].build();
+  if (fly) { save = { v: 2, lvl: i, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
+    try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {} }
 }
 function startWarp() {
   phase = 'warp'; warpT = 0; marker(null); sfx(180, 1.3, 'sawtooth', .05, 4);
   const m = META[lvlIdx + 1] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
   if (m.age) setAge(m.age, warpDur * .9);
-  if (m.dist !== undefined && cos.dist >= 0) setDist(m.dist, warpDur * .9);
+  if (m.hide) cos.dist = -1;   // flashback: the distance home means nothing 4.6 billion years ago
+  else if (m.dist !== undefined && cos.dist >= 0) setDist(m.dist, warpDur * .9);
 }
 // warp transition
 const NWS = 220, wsGeo = new THREE.BufferGeometry(), wsPos = new Float32Array(NWS * 6); wsGeo.setAttribute('position', new THREE.BufferAttribute(wsPos, 3));
@@ -852,7 +1117,7 @@ function frame(now) {
   lvlT += dt;
   const clockT = actx && src && actx.state === 'running' ? actx.currentTime - tStart : lvlT;
   readInput(); tickCos(dt);
-  if (lvlIdx >= 1 && lvlIdx <= 6 && (phase === 'play' || phase === 'decode')) {
+  if (lvlIdx >= 1 && lvlIdx < FINAL && (phase === 'play' || phase === 'decode')) {
     const ctl = phase === 'play', ix = ctl && steer ? inX : 0, iy = ctl && steer ? inY : 0;
     if (ctl) runT += dt;
     const wantBoost = ctl && boosting && energy > 1 && cap > 50;
@@ -906,11 +1171,11 @@ requestAnimationFrame(frame);
 
 function finish() {
   phase = 'end'; $('hud').style.display = 'none'; marker(null); $('big').style.opacity = 0;
-  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/6`; $('e-alb').textContent = `${albumCount()}/6`;
-  renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
+  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/${N}`; $('e-alb').textContent = `${albumCount()}/${N}`;
+  clearSave(); renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
   fadeTo('quaerendo', 3);
 }
-function start() {
+function start(resume) {
   $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
   try { if (actx) actx.resume(); } catch (e) {}
   stopTracks(); if (bus) { bus.gain.cancelScheduledValues(0); bus.gain.value = 1; } unlockTracks(); warmTrack('fugue2');
@@ -918,16 +1183,20 @@ function start() {
   g0 = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
   ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
   cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix();
-  playMusic(); phase = 'prologue'; enter(0);
+  const sv = resume && save;
+  if (sv) {   // continue at the saved stop: skip the prologue
+    runT = sv.runT || 0; runCards = sv.runCards || {}; newCards = sv.newCards || {}; energy = sv.energy == null ? 100 : sv.energy;
+    phase = 'play'; $('hud').style.display = 'block'; enter(sv.lvl); setAge(sv.age); cos.dist = sv.dist; cosShown = '';
+  } else { clearSave(); playMusic(); phase = 'prologue'; enter(0); }
 }
-$('go').onclick = start; $('again').onclick = start;
+$('go').onclick = () => start(true); $('again').onclick = () => start(false); $('t-new').onclick = () => start(false);
 $('share').onclick = () => {
   const txt = T('shareT')(fmt(finalTime), runCount()), url = location.href.split('#')[0];
   if (navigator.share) { navigator.share({ title: T('h1'), text: txt, url }).catch(() => {}); return; }
   try { navigator.clipboard.writeText(`${txt} ${url}`).then(() => { $('share').textContent = T('copied'); }).catch(() => {}); } catch (e) {}
 };
-Promise.all([musicReady, earthReady, document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => { $('go').disabled = false; $('go').textContent = T('start'); });
-setTimeout(() => { if ($('go').disabled) { $('go').disabled = false; $('go').textContent = T('start'); } }, 8000);
+Promise.all([musicReady, earthReady, document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => { $('go').disabled = false; goLabel(); });
+setTimeout(() => { if ($('go').disabled) { $('go').disabled = false; goLabel(); } }, 8000);
 /*DEBUG*/
 }
 </script>
