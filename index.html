@@ -4,23 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Earth</title>
-<meta name="claude:search" content="A short space-flight game prototype: born as a signal in the Big Bang, you pilot a small craft through the plasma, the first stars, the Pillars of Creation and the Milky Way until you find Earth. Steer by tilting your phone or dragging the screen, set to an organ arrangement of a Bach prelude. Dark particle visuals with a sci-fi HUD, in English and Spanish.">
+<meta name="description" content="A short space-flight game: born as a signal in the Big Bang, you pilot a small craft home to Earth, decoding signals and collecting real space photos from NASA, ESA and the Event Horizon Telescope.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cinematic and calm, a little game-like
-   IDEA: a cockpit HUD flying home through cosmic history
-   PICTURE: the live 3D universe filling the screen, a small glowing craft in front
-   COLOUR and TYPE: deep space black, warm white, cyan HUD, amber for goals; Inter + JetBrains Mono
-   LAYOUT: full-bleed canvas, objective top-left, timer top-right, stick bottom-left, boost bottom-right */
-:root{color-scheme:dark;--ink:#fff4e4;--cy:#6ecdff;--am:#ffc478;--dim:#6f9cba}
+   IDEA: a cockpit HUD flying home through cosmic history, collecting real photos as rewards
+   COLOUR and TYPE: deep space black, warm white, cyan HUD, amber for goals; Inter + JetBrains Mono */
+:root{color-scheme:dark;--ink:#fff4e4;--cy:#6ecdff;--am:#ffc478;--dim:#6f9cba;--ok:#5be38a;--bad:#ff6a5a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:16px/1.5 Inter,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 button{font:600 16px/1 Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--cy);background:rgba(110,205,255,.12);color:var(--ink);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
+button.ghost{min-height:44px;font-size:14px;background:transparent;border-color:rgba(110,205,255,.4)}
+a{color:var(--cy)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -28,43 +29,71 @@ button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
 <canvas id="c"></canvas>
 
 <style>
-.card{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 22px 24px;background:radial-gradient(circle at 50% 42%,rgba(20,44,78,.4),rgba(0,0,0,.88) 70%);z-index:6}
-.card[hidden]{display:none}
-.card>div{max-width:430px;width:100%;text-align:center}
-.card h1{font:700 clamp(36px,11vw,52px)/1 Inter,sans-serif;margin:6px 0 12px;letter-spacing:.02em}
+.card{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 42%,rgba(20,44,78,.4),rgba(0,0,0,.9) 70%);z-index:6;touch-action:pan-y}
+.card>div{max-width:440px;width:100%;margin:auto;text-align:center}
+.card h1{font:700 clamp(34px,10.5vw,52px)/1 Inter,sans-serif;margin:6px 0 12px;letter-spacing:.02em}
+.card h2{font:700 26px/1.1 Inter,sans-serif;margin:0 0 6px}
 .card p{margin:0 0 12px;color:#d9e6ef}
 .langs{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
 .langs button{min-height:44px;padding:0 18px;font-size:14px;background:transparent;border-color:rgba(110,205,255,.4)}
 .langs button[aria-pressed=true]{background:rgba(110,205,255,.22);border-color:var(--cy)}
 .ctl{font-size:14px;color:#b9cddd}
 .small{font-size:12px;color:var(--dim);margin-top:16px}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:18px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 4px}
 .stats div{border:1px solid rgba(110,205,255,.25);border-radius:12px;padding:10px 4px}
 .stats b{display:block;font:700 22px/1.1 "JetBrains Mono",monospace;color:var(--am)}
 .stats span{font-size:12px;color:#b9cddd}
-.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.alb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.tile{position:relative;padding:0;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(110,205,255,.35);background:#050a12;display:block}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.locked img{filter:blur(8px) grayscale(1) brightness(.35)}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:600 11px/1.2 Inter,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
+.tile.new{border-color:var(--am);box-shadow:0 0 12px rgba(255,196,120,.45)}
+.tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:700 9px/1 "JetBrains Mono",monospace;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
+.cred{text-align:left!important}
+.cred ul{list-style:none;padding:0;margin:12px 0}
+.cred li{padding:10px 0;border-bottom:1px solid rgba(110,205,255,.18);font-size:13px;color:#d9e6ef}
+.cred li b{display:block;font-size:14px;color:var(--ink)}
+.cred p{font-size:12px!important;color:var(--dim)!important}
 </style>
 <section class="card" id="title"><div>
   <div class="langs"><button id="l-en" aria-pressed="true">English</button><button id="l-es" aria-pressed="false">Español</button></div>
   <h1 id="t-h1">FIND EARTH</h1>
-  <p id="t-tag">You are a signal born in the Big Bang. 13.8 billion years to get home.</p>
-  <p class="ctl" id="t-ctl">Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.</p>
+  <p id="t-tag">You are a signal born in the Big Bang.</p>
+  <p class="ctl" id="t-ctl">Tilt your phone or drag on the screen to steer.</p>
   <button id="go" disabled>Loading…</button>
-  <p class="small mono" id="t-mus">Music: J. S. Bach, Prelude in C major BWV 846, original arrangement. Prototype.</p>
+  <div class="row"><button class="ghost" id="t-alb" hidden>Album</button><button class="ghost" id="t-cred">Image credits</button></div>
+  <p class="small mono" id="t-mus">Music: J. S. Bach.</p>
 </div></section>
 <section class="card" id="end" hidden><div>
   <h1 id="e-h1">You found Earth</h1>
-  <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-stars">0/5</b><span id="e-sl">first stars</span></div><div><b id="e-sig">0/1</b><span id="e-gl">signals</span></div></div>
-  <p id="e-soon">Intermediate (40 min) and Expert (90 min) routes: coming soon.</p>
-  <div class="row"><button id="copy">Copy result</button><button id="again">Play again</button></div>
+  <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/6</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/6</b><span id="e-al">album</span></div></div>
+  <div class="alb" id="e-grid"></div>
+  <p id="e-soon">Intermediate and Expert routes: coming soon.</p>
+  <div class="row"><button id="share">Share result</button><button id="again">Play again</button></div>
+  <div class="row"><button class="ghost" id="e-cred">Image credits</button></div>
+</div></section>
+<section class="card" id="alb" hidden style="background:rgba(0,4,10,.96)"><div>
+  <h2 id="a-h">Album</h2><p id="a-c"></p>
+  <div class="alb" id="a-grid"></div>
+  <button id="a-close">Close</button>
+</div></section>
+<section class="card" id="cred" hidden style="z-index:9;background:rgba(0,4,10,.97)"><div class="cred">
+  <h2 id="c-h">Image credits</h2>
+  <ul id="c-list"></ul>
+  <p id="c-note"></p>
+  <button id="c-close">Close</button>
 </div></section>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}
-#obj{position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));right:110px;font-size:14px;line-height:1.35;text-shadow:0 1px 6px #000}
-#obj b{display:block;color:var(--am);font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+#obj{transition:opacity .4s;position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));right:110px;font-size:14px;line-height:1.35;text-shadow:0 1px 6px #000}
+#obj-k{display:block;color:var(--am);font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+.cos{font-size:10px;color:#8fb6d2;margin-top:7px;letter-spacing:.05em}
+.cos b{display:block;font-size:13px;color:var(--ink);letter-spacing:0}
 #tmr{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));font:700 18px/1 "JetBrains Mono",monospace}
-#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(17px,4.6vw,22px)/1.3 Inter,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
+#toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(16px,4.4vw,21px)/1.3 Inter,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
 #toast small{display:block;font:400 12px/1.4 "JetBrains Mono",monospace;color:var(--cy);margin-top:6px}
 #en{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:120px;height:6px;border-radius:3px;background:rgba(110,205,255,.18);overflow:hidden}
 #en i{display:block;height:100%;width:100%;background:var(--cy)}
@@ -72,15 +101,70 @@ button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(110,205,255,.25);border:1px solid var(--cy)}
 #boost{position:absolute;right:20px;bottom:max(40px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;pointer-events:auto;font:700 13px/1 "JetBrains Mono",monospace;padding:0;border-color:var(--am);background:rgba(255,196,120,.14)}
 #rc{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 30px);pointer-events:auto;min-height:36px;font-size:12px;padding:0 12px}
-#mk{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;font:700 11px/1 "JetBrains Mono",monospace;color:var(--am);text-align:center;width:120px;margin-left:-60px}
+#mk{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;font:700 11px/1 "JetBrains Mono",monospace;color:var(--am);text-align:center;width:140px;margin-left:-70px}
 #mk i{display:block;width:16px;height:16px;margin:0 auto 4px;border:2px solid var(--am);transform:rotate(45deg)}
 #arw{position:fixed;left:0;top:0;width:30px;height:30px;z-index:3;pointer-events:none;display:none}
-#ring{position:fixed;left:50%;top:50%;width:70px;height:70px;margin:-35px;z-index:3;pointer-events:none;display:none}
 #fl{position:fixed;inset:0;background:#fff8ee;opacity:0;pointer-events:none;z-index:4}
 #big{position:fixed;left:0;right:0;top:14%;z-index:4;text-align:center;font:700 clamp(21px,5.8vw,36px)/1.2 Inter,sans-serif;padding:0 20px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 16px #000}
+#big small{display:block;font:700 12px/1.4 "JetBrains Mono",monospace;color:var(--cy);letter-spacing:.08em;margin-bottom:6px}
+#big .num{font-family:"JetBrains Mono",monospace}
+/* spectrograph */
+#spec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(40px,env(safe-area-inset-bottom)) + 124px);width:min(92vw,440px);z-index:5;padding:12px 14px 12px;border:1px solid rgba(110,205,255,.45);border-radius:14px;background:rgba(3,10,22,.86);touch-action:none}
+.sp-h{display:flex;justify-content:space-between;font-size:11px;color:var(--cy);letter-spacing:.06em}
+#sp-t{font:600 15px/1.3 Inter,sans-serif;margin:6px 0 22px}
+#sp-bar{position:relative;height:36px;border-radius:6px;background:linear-gradient(90deg,#5a00b8 0%,#2a2aff 13%,#00c8ff 30%,#00e060 37%,#9cff00 50%,#ffee00 60%,#ff9a00 72%,#ff2a00 85%,#7a0000 100%);touch-action:none;cursor:ew-resize}
+#sp-cur{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px #fff;left:50%}
+#sp-bar em{position:absolute;top:-17px;transform:translateX(-50%);font:700 10px/1 "JetBrains Mono",monospace;font-style:normal;color:#fff;background:rgba(0,0,0,.6);padding:2px 4px;border-radius:3px}
+.sp-s{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:7px}
+#sp-p{height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:8px;overflow:hidden}
+#sp-p i{display:block;height:100%;width:0;background:var(--am)}
+/* signal quiz */
+#quiz{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 50% 45%,rgba(10,30,60,.55),rgba(0,0,0,.84) 70%)}
+#quiz>div{width:min(92vw,440px);border:1px solid rgba(110,205,255,.5);border-radius:16px;padding:16px;background:rgba(2,8,18,.92)}
+#q-k{font-size:12px;color:var(--am);letter-spacing:.08em}
+#q-s{font-size:12px;color:#9fc3dc;margin-top:2px}
+#q-t{font:600 19px/1.3 Inter,sans-serif;margin:12px 0 6px}
+.wave{display:flex;gap:3px;align-items:center;height:18px;margin-top:8px}
+.wave i{flex:1;height:30%;background:var(--cy);border-radius:2px;opacity:.7;animation:wv .9s ease-in-out infinite alternate}
+.wave i:nth-child(3n){animation-delay:-.3s}.wave i:nth-child(3n+1){animation-delay:-.6s}.wave i:nth-child(4n){animation-duration:.6s}
+@keyframes wv{to{height:100%}}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:54px;padding:10px 14px;margin-top:8px;border-radius:12px;line-height:1.3;font-size:15px;background:rgba(110,205,255,.08);border-color:rgba(110,205,255,.4)}
+.opt span{font-size:12px;color:var(--cy);flex:none;width:18px}
+.opt.ok{border-color:var(--ok);background:rgba(91,227,138,.2)}
+.opt.bad{border-color:var(--bad);background:rgba(255,106,90,.2)}
+.opt:disabled{cursor:default;color:var(--ink)}
+/* photo reveal */
+#reveal{position:fixed;inset:0;z-index:8;background:#000;touch-action:pan-y}
+#rv-wrap{position:absolute;left:0;right:0;top:0;height:74%;overflow:hidden}
+#rv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.fit-contain #rv-img{object-fit:contain}
+#reveal.in #rv-wrap{animation:rvz 10s ease-out both}
+@keyframes rvz{0%{transform:scale(1.2);filter:blur(12px) brightness(2)}14%{filter:blur(0) brightness(1)}100%{transform:scale(1)}}
+#reveal.pan #rv-img{object-position:50% 0%}
+#reveal.in.pan #rv-img{animation:rvp 16s ease-in-out .5s both}
+@keyframes rvp{from{object-position:50% 0%}to{object-position:50% 100%}}
+.st-lost #rv-img,.st-locked #rv-img{filter:blur(18px) grayscale(1) brightness(.42)}
+#rv-scan{position:absolute;left:0;right:0;height:2px;top:0;background:rgba(110,205,255,.8);box-shadow:0 0 14px var(--cy);opacity:0}
+#reveal.in #rv-scan{animation:scan 1.6s ease-out both}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+#rv-poi{position:absolute;width:46px;height:46px;margin:-23px;border:2px solid var(--am);border-radius:50%;pointer-events:none;animation:poi 1.6s ease-out infinite}
+@keyframes poi{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+#rv-corrupt{position:absolute;left:0;right:0;top:40%;text-align:center;font:700 13px/1.4 "JetBrains Mono",monospace;color:var(--bad);letter-spacing:.12em}
+#rv-panel{position:absolute;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;padding:30px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 26px,#000 60%);touch-action:pan-y}
+#rv-panel>div{max-width:520px;margin:0 auto}
+#rv-badge{font-size:12px;letter-spacing:.08em;color:var(--am)}
+.st-lost #rv-badge,.st-locked #rv-badge{color:var(--bad)}
+#rv-name{font:700 24px/1.15 Inter,sans-serif;margin:6px 0 2px}
+#rv-where{font-size:11px;color:var(--cy)}
+#rv-fact{font-size:15px;line-height:1.45;color:#e4edf4;margin:10px 0}
+#rv-ans{font-size:14px;color:var(--ok);margin:8px 0}
+#rv-cred{font-size:10.5px;color:var(--dim);margin:8px 0 14px}
 </style>
 <div id="hud">
-  <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t"></span></div>
+  <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t"></span>
+    <div class="cos mono"><span id="age-k">UNIVERSE AGE</span><b id="age-v">—</b></div>
+    <div class="cos mono" id="dist-r" hidden><span id="dist-k">DISTANCE TO EARTH</span><b id="dist-v"></b></div>
+  </div>
   <div id="tmr">0:00</div>
   <button id="rc" class="mono">Recenter</button>
   <div id="toast"></div>
@@ -90,7 +174,32 @@ button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
 </div>
 <div id="mk"><i></i><span id="mk-t"></span></div>
 <svg id="arw" viewBox="0 0 30 30"><path d="M6 6 L26 15 L6 24 L11 15 Z" fill="#ffc478"/></svg>
-<svg id="ring" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,244,228,.4)" stroke-width="2"/><circle id="ring-p" cx="35" cy="35" r="28" fill="none" stroke="#ffc478" stroke-width="4" stroke-dasharray="176" stroke-dashoffset="176" transform="rotate(-90 35 35)"/></svg>
+<div id="spec" hidden>
+  <div class="sp-h mono"><span id="sp-k">SPECTROGRAPH</span><span id="sp-nm">550 nm</span></div>
+  <div id="sp-t"></div>
+  <div id="sp-bar"><i id="sp-cur"></i><em id="sp-m0" hidden>H 656</em><em id="sp-m1" hidden>O 501</em></div>
+  <div class="sp-s mono"><span>400 nm</span><span id="sp-hint"></span><span>700 nm</span></div>
+  <div id="sp-p"><i></i></div>
+</div>
+<div id="quiz" hidden><div>
+  <div class="mono" id="q-k">SIGNAL INTERCEPTED</div>
+  <div id="q-s"></div>
+  <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="q-t"></div>
+  <div id="q-o"></div>
+</div></div>
+<div id="reveal" hidden>
+  <div id="rv-wrap"><img id="rv-img" alt=""><i id="rv-poi" hidden></i><div id="rv-scan"></div><div id="rv-corrupt" hidden></div></div>
+  <div id="rv-panel"><div>
+    <div class="mono" id="rv-badge"></div>
+    <div id="rv-name"></div>
+    <div class="mono" id="rv-where"></div>
+    <div id="rv-ans" hidden></div>
+    <div id="rv-fact"></div>
+    <div class="mono" id="rv-cred"></div>
+    <button id="rv-go">Continue</button>
+  </div></div>
+</div>
 <div id="big"></div>
 <div id="fl"></div>
 
@@ -110,26 +219,99 @@ const gauss = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Mat
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const runit = () => V3(gauss(), gauss(), gauss()).normalize();
 
+// ---------------------------------------------------------------- space cards: real photos, one per stop (option 0 is always the right answer)
+const CARDS = [
+  { id: 'cmb', img: 'img/cmb.jpg', fit: 'contain', credit: 'NASA / WMAP Science Team', lic: 'pd', src: 'https://map.gsfc.nasa.gov/media/121238/index.html',
+    en: { name: 'The first light', where: 'Cosmic microwave background · WMAP satellite', q: 'Why could light travel freely 380,000 years after the Big Bang?',
+      o: ['The universe cooled and the first atoms formed', 'The first stars switched on', 'Gravity stopped working'],
+      f: 'That first light still reaches us from every direction: it is the cosmic microwave background, now just 2.7 degrees above absolute zero. The spots are tiny temperature differences, the seeds of future galaxies.' },
+    es: { name: 'La primera luz', where: 'Fondo cósmico de microondas · satélite WMAP', q: '¿Por qué la luz pudo viajar libre 380.000 años después del Big Bang?',
+      o: ['El universo se enfrió y se formaron los primeros átomos', 'Se encendieron las primeras estrellas', 'La gravedad dejó de funcionar'],
+      f: 'Esa primera luz todavía nos llega desde todas direcciones: es el fondo cósmico de microondas, hoy a solo 2,7 grados sobre el cero absoluto. Las manchas son pequeñísimas diferencias de temperatura, las semillas de las futuras galaxias.' } },
+  { id: 'deep', img: 'img/deepfield.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI', lic: 'by', src: 'https://esawebb.org/images/weic2209a/',
+    en: { name: 'Early galaxies', where: 'Webb’s First Deep Field · James Webb Space Telescope', q: 'What were the first stars made of?',
+      o: ['Almost only hydrogen and helium', 'Mostly iron and carbon', 'Water and dust'],
+      f: 'Almost every smudge in this Webb image is a galaxy. The most distant ones are seen as they were less than a billion years after the Big Bang. Carbon, oxygen and iron came later: they were forged inside stars.' },
+    es: { name: 'Las primeras galaxias', where: 'Primer Campo Profundo del Webb · telescopio James Webb', q: '¿De qué estaban hechas las primeras estrellas?',
+      o: ['Casi solo de hidrógeno y helio', 'Sobre todo de hierro y carbono', 'De agua y polvo'],
+      f: 'Casi cada mancha de esta imagen del Webb es una galaxia. Las más lejanas se ven como eran menos de mil millones de años después del Big Bang. El carbono, el oxígeno y el hierro llegaron después: se fabricaron dentro de las estrellas.' } },
+  { id: 'm31', img: 'img/andromeda.jpg', fit: 'cover', pan: true, credit: 'NASA, ESA, B. Williams (University of Washington)', lic: 'by', src: 'https://esahubble.org/images/heic2501a/',
+    en: { name: 'Andromeda', where: 'Andromeda Galaxy (M31) · Hubble Space Telescope', q: 'Why does Andromeda’s light look bluer?',
+      o: ['Because it is moving towards us', 'Because it is younger than the Milky Way', 'Because it is made of ice'],
+      f: 'Almost every galaxy is moving away from us, so its light is stretched towards red. Andromeda is coming closer, so its light is squeezed towards blue. The change is so small that only instruments can measure it: the game exaggerates it. It lies 2.5 million light-years away and can be seen with the naked eye on dark nights.' },
+    es: { name: 'Andrómeda', where: 'Galaxia de Andrómeda (M31) · telescopio Hubble', q: '¿Por qué la luz de Andrómeda se ve más azul?',
+      o: ['Porque se acerca a nosotros', 'Porque es más joven que la Vía Láctea', 'Porque está hecha de hielo'],
+      f: 'Casi todas las galaxias se alejan de nosotros, y su luz se estira hacia el rojo. Andrómeda se acerca, y su luz se comprime hacia el azul. El cambio es tan pequeño que solo lo miden los instrumentos: en el juego lo exageramos. Está a 2,5 millones de años luz y en noches oscuras se ve a simple vista.' } },
+  { id: 'sgra', img: 'img/sgra.jpg', fit: 'contain', credit: 'EHT Collaboration', lic: 'by', src: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
+    en: { name: 'Sagittarius A*', where: 'Black hole at the centre of the Milky Way · Event Horizon Telescope', q: 'What lies at the centre of our galaxy?',
+      o: ['A black hole of about 4 million suns', 'A giant star that lights everything up', 'Nothing: the centre is empty'],
+      f: 'The first image of Sagittarius A*, unveiled in 2022. The Event Horizon Telescope linked radio observatories across the planet into one virtual telescope the size of Earth. The ring is glowing gas; the dark centre is the shadow of the black hole.' },
+    es: { name: 'Sagitario A*', where: 'Agujero negro del centro de la Vía Láctea · Event Horizon Telescope', q: '¿Qué hay en el centro de nuestra galaxia?',
+      o: ['Un agujero negro de unos 4 millones de soles', 'Una estrella gigante que lo ilumina todo', 'Nada: el centro está vacío'],
+      f: 'La primera imagen de Sagitario A*, presentada en 2022. El Event Horizon Telescope unió radiotelescopios de todo el planeta en un único telescopio virtual del tamaño de la Tierra. El anillo es gas brillante; el centro oscuro, la sombra del agujero negro.' } },
+  { id: 'pillars', img: 'img/pillars.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)', lic: 'by', src: 'https://esawebb.org/images/weic2216b/',
+    en: { name: 'Pillars of Creation', where: 'Eagle Nebula (M16) · James Webb Space Telescope', q: 'What is happening inside the Pillars of Creation?',
+      o: ['New stars are being born', 'A galaxy is dying', 'A black hole is forming'],
+      f: 'Columns of gas and dust in the Eagle Nebula, 6,500 light-years away. The red dots along the edges are newborn stars, only a few hundred thousand years old. The Sun was born in a cloud like this 4.6 billion years ago. Webb sees infrared light, so the colours are assigned to make it visible.' },
+    es: { name: 'Pilares de la Creación', where: 'Nebulosa del Águila (M16) · telescopio James Webb', q: '¿Qué está pasando dentro de los Pilares de la Creación?',
+      o: ['Están naciendo estrellas', 'Está muriendo una galaxia', 'Se está formando un agujero negro'],
+      f: 'Columnas de gas y polvo en la Nebulosa del Águila, a 6.500 años luz. Los puntos rojos de los bordes son estrellas recién nacidas, de apenas unos cientos de miles de años. El Sol nació en una nube así hace 4.600 millones de años. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+  { id: 'earth', img: 'img/paleblue.jpg', fit: 'cover', poi: [.5, .5], credit: 'NASA/JPL-Caltech', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
+    en: { name: 'A pale blue dot', where: 'Earth seen by Voyager 1 · NASA', q: 'How long does sunlight take to reach Earth?',
+      o: ['About 8 minutes', 'About 8 seconds', 'About 8 hours'],
+      f: 'Voyager 1 took this photo on 14 February 1990, about 6 billion kilometres from the Sun. Earth is the tiny blue dot inside the ray of light, about one pixel across. Going home meant coming back to that dot.' },
+    es: { name: 'Un punto azul pálido', where: 'La Tierra vista por la Voyager 1 · NASA', q: '¿Cuánto tarda la luz del Sol en llegar a la Tierra?',
+      o: ['Unos 8 minutos', 'Unos 8 segundos', 'Unas 8 horas'],
+      f: 'La Voyager 1 tomó esta foto el 14 de febrero de 1990, a unos 6.000 millones de kilómetros del Sol. La Tierra es el puntito azul dentro del rayo de luz: ocupa más o menos un píxel. Volver a casa era volver a ese punto.' } },
+];
+const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+CARDS.forEach(c => { const im = new Image(); im.decoding = 'async'; im.src = c.img; c.pre = im; });
+let album = {}; try { album = JSON.parse(localStorage.getItem('fe_album') || '{}') || {}; } catch (e) {}
+const saveAlbum = () => { try { localStorage.setItem('fe_album', JSON.stringify(album)); } catch (e) {} };
+const albumCount = () => CARDS.filter(c => album[c.id]).length;
+let runCards = {}, newCards = {};
+const runCount = () => CARDS.filter(c => runCards[c.id]).length;
+
 // ---------------------------------------------------------------- language
 const TX = {
-  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. 13.8 billion years to get home.', ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
-    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach, Prelude in C major BWV 846, original arrangement. Prototype.', obj: 'OBJECTIVE', rc: 'Recenter',
+  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. 13.8 billion years to get home. Decode the signals on the way and collect real space photos.', ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
+    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach, Prelude in C major BWV 846, original arrangement. Photos: NASA, ESA, CSA, STScI, EHT. Prototype.', obj: 'OBJECTIVE', rc: 'Recenter',
+    age: 'UNIVERSE AGE', dist: 'DISTANCE TO EARTH', home: 'home',
     p1: 'Everything ends in a single point.', p2: 'And everything begins there.',
-    o1: 'Escape the plasma: fly through 3 light gates', o2: 'Ignite the first stars: collect 5', o3: 'Find the hidden signal in the Pillars of Creation', o4: 'Reach the Sun in the Orion Arm. Avoid the black hole', o5: 'Final approach: find Earth',
-    f1: ['380,000 years: the universe becomes transparent.', 'LIGHT IS FREE'], f2: ['The first stars were made almost only of hydrogen and helium.', 'COSMIC DAWN'],
-    f3: ['Pillars of Creation, Eagle Nebula. Stars are still being born here.', 'SIGNAL DECODED // MILKY WAY · ORION ARM'], f4: ['The Sun sits about 26,000 light-years from the galactic centre.', 'SOL LOCATED'],
-    bh: ['Too close to Sagittarius A*: four million suns in one point.', 'GRAVITY WARNING'], gate: 'GATE', star: 'STAR', signal: 'SIGNAL', sun: 'SUN', earth: 'EARTH',
-    fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', sl: 'first stars', gl: 'signals', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
-    copy: 'Copy result', copied: 'Copied', again: 'Play again', share: (t, s) => `I found Earth in ${t}, from the Big Bang · ${s}/5 first stars · FIND EARTH` },
-  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. 13.800 millones de años para volver a casa.', ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
-    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach, Preludio en do mayor BWV 846, arreglo original. Prototipo.', obj: 'OBJETIVO', rc: 'Recentrar',
+    o1: 'Escape the plasma: fly through 3 light gates',
+    g1: ['About 9,000 degrees: a hot soup of particles that traps light.', 'GATE 1/3'], g2: ['About 5,000 degrees: the universe keeps cooling.', 'GATE 2/3'], g3: ['3,000 degrees: the first atoms form and light breaks free.', 'GATE 3/3 · SIGNAL DETECTED'],
+    o2: 'Ignite the first stars: collect 5 hydrogen (H) or helium (He) clouds. Avoid the red elements', ign: 'A star ignites: hydrogen fusing into helium.', metal: ['That element did not exist yet. Stars will forge it later.', '−30 ENERGY'],
+    o3: 'Find the galaxy coming towards you: its light looks blue', red: ['This one is moving away: its light is stretched towards red.', 'REDSHIFT'], hint3: ['Hint: follow the marker to the blue galaxy.', 'HELP'], m31q: 'BLUE GALAXY',
+    o4a: 'Swing close past Sagittarius A* to gain speed, without falling in', sling: ['Gravity assist: the Voyager probes gained speed this way, using planets.', 'SPEED ×3'],
+    bh: ['Too close to Sagittarius A*: four million suns in one point.', 'GRAVITY WARNING'], o4b: 'Head to the Sagittarius Arm: the Pillars are there', pil: 'PILLARS',
+    o5: 'Reach the signal in the Pillars and tune the spectrograph', signal: 'SIGNAL', spk: 'SPECTROGRAPH', spH: 'Find the light of hydrogen (red)', spO: 'Now the light of oxygen (green)', sph: 'tilt or drag',
+    specH: ['Hydrogen glows red, at 656 nanometres.', 'LINE LOCKED'], specO: ['Oxygen glows green, at 501 nanometres.', 'LINE LOCKED'],
+    o6: 'Final approach: find Earth', gate: 'GATE', earth: 'EARTH',
+    qk: 'SIGNAL INTERCEPTED', qs: 'Pick the right frequency to decode it', got: 'CARD COLLECTED', lost: 'CORRUPTED SIGNAL · CARD LOST', ansk: 'Right answer:', cont: 'Continue', close: 'Close',
+    cred: 'Credit', pd: 'public domain', notyet: 'NOT COLLECTED YET', lockedf: 'Answer this stop’s signal correctly to unlock it.', albumk: 'ALBUM', newk: 'NEW',
+    fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', cl: 'cards this run', al: 'album', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
+    share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Image credits', acount: n => `${n} of 6 space cards collected`,
+    credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using NASA images does not imply that NASA endorses this game.',
+    shareT: (t, c) => `I found Earth in ${t}, starting from the Big Bang · ${c}/6 space cards · FIND EARTH` },
+  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. 13.800 millones de años para volver a casa. Descifra las señales del camino y colecciona fotos reales del espacio.', ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
+    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach, Preludio en do mayor BWV 846, arreglo original. Fotos: NASA, ESA, CSA, STScI, EHT. Prototipo.', obj: 'OBJETIVO', rc: 'Recentrar',
+    age: 'EDAD DEL UNIVERSO', dist: 'DISTANCIA A LA TIERRA', home: 'en casa',
     p1: 'Todo termina en un único punto.', p2: 'Y ahí empieza todo.',
-    o1: 'Escapa del plasma: atraviesa 3 puertas de luz', o2: 'Enciende las primeras estrellas: recoge 5', o3: 'Encuentra la señal oculta en los Pilares de la Creación', o4: 'Llega al Sol en el brazo de Orión. Evita el agujero negro', o5: 'Aproximación final: encuentra la Tierra',
-    f1: ['380.000 años: el universo se vuelve transparente.', 'LA LUZ QUEDA LIBRE'], f2: ['Las primeras estrellas eran casi solo hidrógeno y helio.', 'AMANECER CÓSMICO'],
-    f3: ['Pilares de la Creación, Nebulosa del Águila. Aquí siguen naciendo estrellas.', 'SEÑAL DESCIFRADA // VÍA LÁCTEA · BRAZO DE ORIÓN'], f4: ['El Sol está a unos 26.000 años luz del centro de la galaxia.', 'SOL LOCALIZADO'],
-    bh: ['Demasiado cerca de Sagitario A*: cuatro millones de soles en un punto.', 'ALERTA DE GRAVEDAD'], gate: 'PUERTA', star: 'ESTRELLA', signal: 'SEÑAL', sun: 'SOL', earth: 'TIERRA',
-    fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', sl: 'primeras estrellas', gl: 'señales', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
-    copy: 'Copiar resultado', copied: 'Copiado', again: 'Jugar otra vez', share: (t, s) => `Encontré la Tierra en ${t}, desde el Big Bang · ${s}/5 primeras estrellas · ENCUENTRA LA TIERRA` },
+    o1: 'Escapa del plasma: atraviesa 3 puertas de luz',
+    g1: ['Unos 9.000 grados: una sopa caliente de partículas que atrapa la luz.', 'PUERTA 1/3'], g2: ['Unos 5.000 grados: el universo se sigue enfriando.', 'PUERTA 2/3'], g3: ['3.000 grados: se forman los primeros átomos y la luz queda libre.', 'PUERTA 3/3 · SEÑAL DETECTADA'],
+    o2: 'Enciende las primeras estrellas: recoge 5 nubes de hidrógeno (H) o helio (He). Evita los elementos rojos', ign: 'Se enciende una estrella: el hidrógeno se fusiona en helio.', metal: ['Ese elemento aún no existía. Lo fabricarán las estrellas más adelante.', '−30 ENERGÍA'],
+    o3: 'Encuentra la galaxia que se acerca: su luz se ve azul', red: ['Esta se aleja: su luz se estira hacia el rojo.', 'CORRIMIENTO AL ROJO'], hint3: ['Pista: sigue la marca hasta la galaxia azul.', 'AYUDA'], m31q: 'GALAXIA AZUL',
+    o4a: 'Pasa cerca de Sagitario A* para ganar velocidad, sin caer dentro', sling: ['Asistencia gravitatoria: así ganaron velocidad las sondas Voyager, usando planetas.', 'VELOCIDAD ×3'],
+    bh: ['Demasiado cerca de Sagitario A*: cuatro millones de soles en un punto.', 'ALERTA DE GRAVEDAD'], o4b: 'Ve al brazo de Sagitario: allí están los Pilares', pil: 'PILARES',
+    o5: 'Llega a la señal de los Pilares y ajusta el espectrógrafo', signal: 'SEÑAL', spk: 'ESPECTRÓGRAFO', spH: 'Busca la luz del hidrógeno (rojo)', spO: 'Ahora la del oxígeno (verde)', sph: 'inclina o arrastra',
+    specH: ['El hidrógeno brilla en rojo, a 656 nanómetros.', 'LÍNEA FIJADA'], specO: ['El oxígeno brilla en verde, a 501 nanómetros.', 'LÍNEA FIJADA'],
+    o6: 'Aproximación final: encuentra la Tierra', gate: 'PUERTA', earth: 'TIERRA',
+    qk: 'SEÑAL INTERCEPTADA', qs: 'Elige la frecuencia correcta para descifrarla', got: 'CROMO CONSEGUIDO', lost: 'SEÑAL CORRUPTA · CROMO PERDIDO', ansk: 'Respuesta correcta:', cont: 'Continuar', close: 'Cerrar',
+    cred: 'Crédito', pd: 'dominio público', notyet: 'AÚN NO CONSEGUIDO', lockedf: 'Responde bien la señal de esta parada para conseguirlo.', albumk: 'ÁLBUM', newk: 'NUEVO',
+    fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', cl: 'cromos', al: 'álbum', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
+    share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos de las imágenes', acount: n => `${n} de 6 cromos del espacio conseguidos`,
+    credNote: 'Imágenes reducidas y, en algún caso, recortadas o giradas para el juego. Usar imágenes de la NASA no significa que la NASA respalde este juego.',
+    shareT: (t, c) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/6 cromos del espacio · ENCUENTRA LA TIERRA` },
 };
 let lang = 'en';
 try { lang = localStorage.getItem('fe_lang') || ((navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -137,14 +319,46 @@ const T = k => TX[lang][k];
 function applyLang() {
   $('l-en').setAttribute('aria-pressed', lang === 'en'); $('l-es').setAttribute('aria-pressed', lang === 'es');
   $('t-h1').textContent = T('h1'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
-  if (!$('go').disabled) $('go').textContent = T('start'); else $('go').textContent = T('loading');
-  $('obj-k').textContent = T('obj'); $('rc').textContent = T('rc');
-  $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-sl').textContent = T('sl'); $('e-gl').textContent = T('gl'); $('e-soon').textContent = T('soon');
-  $('copy').textContent = T('copy'); $('again').textContent = T('again'); document.documentElement.lang = lang;
+  $('go').textContent = $('go').disabled ? T('loading') : T('start');
+  $('obj-k').textContent = T('obj'); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
+  $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T('soon');
+  $('share').textContent = T('share'); $('again').textContent = T('again'); $('e-cred').textContent = $('t-cred').textContent = $('c-h').textContent = T('credits');
+  $('t-alb').textContent = `${T('album')} ${albumCount()}/6`; $('t-alb').hidden = albumCount() === 0;
+  $('a-h').textContent = T('album'); $('a-close').textContent = $('c-close').textContent = T('close');
+  document.documentElement.lang = lang;
 }
 $('l-en').onclick = () => { lang = 'en'; try { localStorage.setItem('fe_lang', lang); } catch (e) {} applyLang(); };
 $('l-es').onclick = () => { lang = 'es'; try { localStorage.setItem('fe_lang', lang); } catch (e) {} applyLang(); };
 applyLang();
+
+// ---------------------------------------------------------------- cosmic clock: universe age and distance home
+const grp = (n, s) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, s);
+function fmtAge(y) {
+  const es = lang === 'es', s = es ? '.' : ',';
+  if (y < 1e6) return es ? `${grp(Math.round(y / 1000) * 1000, s)} años` : `${grp(Math.round(y / 1000) * 1000, s)} years`;
+  if (y < 1e9) return es ? `${grp(Math.round(y / 1e6), s)} millones de años` : `${grp(Math.round(y / 1e6), s)} million years`;
+  return es ? `${grp(Math.round(y / 1e8) * 100, s)} millones de años` : `${(Math.round(y / 1e8) / 10).toFixed(1)} billion years`;
+}
+function fmtDist(ly) {
+  const es = lang === 'es';
+  if (ly <= 0) return T('home');
+  if (ly >= 1e6) { const v = Math.round(ly / 1e5) / 10; return es ? `${String(v).replace('.', ',')} millones de años luz` : `${v} million light-years`; }
+  if (ly >= 1) { const v = ly >= 1e4 ? Math.round(ly / 100) * 100 : Math.round(ly); return es ? `${grp(v, '.')} años luz` : `${grp(v, ',')} light-years`; }
+  const min = ly * 525960;
+  if (min < 600) { const m = Math.max(1, Math.round(min)); return es ? `${m} minutos luz` : `${m} light-minutes`; }
+  const d = ly * 365.25, v = d < 10 ? d.toFixed(1) : String(Math.round(d)); return es ? `${v.replace('.', ',')} días luz` : `${v} light-days`;
+}
+const cos = { age: 1e4, a0: 1e4, a1: 1e4, at: 0, ad: 0, dist: -1, d0: 0, d1: 0, dt: 0, dd: 0 };
+function setAge(v, dur = 0) { cos.a0 = cos.age; cos.a1 = v; cos.at = 0; cos.ad = dur; if (!dur) cos.age = v; }
+function setDist(v, dur = 0) { if (cos.dist < 0 || !dur) { cos.dist = v; cos.dd = 0; return; } cos.d0 = cos.dist; cos.d1 = v; cos.dt = 0; cos.dd = dur; }
+const lgd = x => Math.log(Math.max(x, 1e-6));
+let cosShown = '';
+function tickCos(dt) {
+  if (cos.ad) { cos.at += dt; cos.age = Math.exp(lerp(Math.log(cos.a0), Math.log(cos.a1), sstep(cos.at / cos.ad))); if (cos.at >= cos.ad) { cos.ad = 0; cos.age = cos.a1; } }
+  if (cos.dd) { cos.dt += dt; cos.dist = Math.exp(lerp(lgd(cos.d0), lgd(cos.d1), sstep(cos.dt / cos.dd))); if (cos.dt >= cos.dd) { cos.dd = 0; cos.dist = cos.d1; } }
+  const a = fmtAge(cos.age), d = cos.dist >= 0 ? fmtDist(cos.dist) : '';
+  if (a + d !== cosShown) { cosShown = a + d; $('age-v').textContent = a; $('dist-r').hidden = cos.dist < 0; $('dist-v').textContent = d; }
+}
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('c');
@@ -159,6 +373,12 @@ function glowTex(stops) { const c = document.createElement('canvas'); c.width = 
 const GLOW = glowTex([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,245,230,.8)'], [.45, 'rgba(160,190,255,.16)'], [1, 'rgba(0,0,0,0)']]);
 const SOFT = glowTex([[0, 'rgba(255,255,255,.55)'], [.5, 'rgba(255,255,255,.18)'], [1, 'rgba(0,0,0,0)']]);
 const glow = (col, s = 1, op = 1, tex = GLOW) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, ...ADD, opacity: op })); sp.scale.setScalar(s); return sp; };
+function label(txt, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '700 40px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillText(txt, 64, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(6, 3, 1); return s; }
+function galTex(spiral) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
+  const core = g.createRadialGradient(128, 128, 0, 128, 128, spiral ? 46 : 118); core.addColorStop(0, 'rgba(255,255,255,.95)'); core.addColorStop(.35, 'rgba(255,255,255,.32)'); core.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = core; g.fillRect(0, 0, 256, 256);
+  if (spiral) for (let i = 0; i < 4200; i++) { const th = rnd() * 9.5, r = 6 * Math.exp(.3 * th) * (1 + gauss() * .08); if (r > 122) continue; const a = th + (i % 2) * Math.PI + gauss() * .22; g.fillStyle = `rgba(255,255,255,${.28 * (1 - r / 126)})`; g.fillRect(128 + r * Math.cos(a), 128 + r * Math.sin(a), 1.7, 1.7); }
+  return new THREE.CanvasTexture(c); }
 const FRAG = `varying vec3 vC; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float a=exp(-dot(q,q)*14.)*vA; if(a<.02) discard; gl_FragColor=vec4(vC,a); }`;
 function pointsMat(size = 2.4, sizeAtt = 1) {
   return new THREE.ShaderMaterial({ ...ADD, uniforms: { uPx: { value: PR * size }, uA: { value: 1 }, uAtt: { value: sizeAtt } },
@@ -168,7 +388,8 @@ function cloud(pos, col, size = 2.4, att = 1) { const g = new THREE.BufferGeomet
 
 // starfield that follows the camera
 const sky = new THREE.Group(); scene.add(sky);
-{ const P = [], Cc = []; for (let i = 0; i < 4500; i++) { const d = runit().multiplyScalar(2500); P.push(d.x, d.y, d.z); const b = .25 + .75 * Math.pow(rnd(), 3); const w = rnd(); Cc.push(b * (w < .2 ? 1 : .85), b * .9, b * (w > .8 ? 1 : .85)); } sky.add(cloud(P, Cc, 2.2, 0)); }
+let skyPts;
+{ const P = [], Cc = []; for (let i = 0; i < 4500; i++) { const d = runit().multiplyScalar(2500); P.push(d.x, d.y, d.z); const b = .25 + .75 * Math.pow(rnd(), 3); const w = rnd(); Cc.push(b * (w < .2 ? 1 : .85), b * .9, b * (w > .8 ? 1 : .85)); } skyPts = cloud(P, Cc, 2.2, 0); sky.add(skyPts); }
 // dust field around the camera (speed sense)
 const DB = 160, dustGeo = new THREE.BufferGeometry(); { const P = []; for (let i = 0; i < 5000; i++) P.push(rnd() * DB, rnd() * DB, rnd() * DB); dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); }
 const dustMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uCam: { value: V3(0, 0, 0) }, uC: { value: new THREE.Color(.5, .7, 1) }, uA: { value: .6 }, uPx: { value: PR } },
@@ -188,7 +409,7 @@ const hull = new THREE.Group(); ship.add(hull);
 const NT = 70, trailPos = new Float32Array(NT * 3), trailCol = new Float32Array(NT * 3);
 const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
 const trail = new THREE.Points(trailGeo, pointsMat(3, 1)); trail.frustumCulled = false; scene.add(trail);
-let yaw = 0, pitch = 0, speed = 18, energy = 100, cap = 99;
+let yaw = 0, pitch = 0, speed = 18, energy = 100, cap = 99, steer = true, boostT = 0;
 const fwd = new THREE.Vector3();
 
 // ---------------------------------------------------------------- input: gyro + stick + keys
@@ -211,6 +432,14 @@ function readInput() {
   inX = lerp(inX, x, .25); inY = lerp(inY, y, .25);
   $('knob').style.transform = `translate(${inX * 33}px,${-inY * 33}px)`;
 }
+// spectrograph bar: drag directly on it
+let specDrag = null;
+const spBar = $('sp-bar');
+const spSet = e => { const r = spBar.getBoundingClientRect(); specDrag = 400 + 300 * clamp((e.clientX - r.left) / r.width); };
+spBar.addEventListener('pointerdown', e => { e.stopPropagation(); try { spBar.setPointerCapture(e.pointerId); } catch (x) {} spSet(e); });
+spBar.addEventListener('pointermove', e => { if (specDrag !== null) spSet(e); });
+spBar.addEventListener('pointerup', () => { specDrag = null; }); spBar.addEventListener('pointercancel', () => { specDrag = null; });
+$('spec').addEventListener('pointerdown', e => e.stopPropagation());
 
 // ---------------------------------------------------------------- audio (Bach, looped) + sfx
 let actx = null, buf = null, mGain = null, src = null, tStart = 0;
@@ -221,6 +450,7 @@ function playMusic() {
   src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 31.8; src.loopEnd = 106.2;
   src.connect(mGain); mGain.gain.cancelScheduledValues(actx.currentTime); mGain.gain.setValueAtTime(1, actx.currentTime); src.start(); tStart = actx.currentTime;
 }
+function duck(v) { if (!actx || !mGain) return; const n = actx.currentTime; mGain.gain.cancelScheduledValues(n); mGain.gain.setValueAtTime(mGain.gain.value, n); mGain.gain.linearRampToValueAtTime(v, n + .6); }
 function playFinale() {
   if (!actx || !buf) return; const now = actx.currentTime;
   mGain.gain.cancelScheduledValues(now); mGain.gain.setValueAtTime(mGain.gain.value, now); mGain.gain.linearRampToValueAtTime(0, now + 1.6);
@@ -233,22 +463,99 @@ function sfx(f, dur = .9, type = 'sine', vol = .16, glide = 1) {
   o.connect(g).connect(actx.destination); o.start(n); o.stop(n + dur + .05);
 }
 const chime = () => { sfx(1046, 1.2); setTimeout(() => sfx(1568, 1.0, 'sine', .1), 90); };
+const fanfare = () => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => sfx(f, 1.4, 'sine', .11), i * 110)); };
+const glitch = () => { for (let i = 0; i < 6; i++) setTimeout(() => sfx(200 + Math.random() * 1600, .07, 'square', .03), i * 55); };
 
 // ---------------------------------------------------------------- HUD helpers
 let toastT = 0;
-function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.2; }
+function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.6; }
 function setObj(k) { $('obj-t').textContent = T(k); }
 const tmpV = new THREE.Vector3();
-function marker(p, label) {
+function marker(p, lab) {
   const mk = $('mk'), arw = $('arw');
   if (!p) { mk.style.display = arw.style.display = 'none'; return; }
   const d = p.distanceTo(ship.position);
   tmpV.copy(p).project(cam);
   const behind = tmpV.z > 1, onX = Math.abs(tmpV.x) < .88, onY = Math.abs(tmpV.y) < .82;
-  if (!behind && onX && onY) { mk.style.display = 'block'; arw.style.display = 'none'; mk.style.transform = `translate(${(tmpV.x * .5 + .5) * innerWidth}px,${(-tmpV.y * .5 + .5) * innerHeight - 10}px)`; $('mk-t').textContent = `${label} · ${Math.round(d)}`; }
+  if (!behind && onX && onY) { mk.style.display = 'block'; arw.style.display = 'none'; mk.style.transform = `translate(${(tmpV.x * .5 + .5) * innerWidth}px,${(-tmpV.y * .5 + .5) * innerHeight - 10}px)`; $('mk-t').textContent = `${lab} · ${Math.round(d)}`; }
   else { mk.style.display = 'none'; arw.style.display = 'block'; let x = tmpV.x, y = tmpV.y; if (behind) { x = -x; y = -y; } const a = Math.atan2(-y, x); const rx = innerWidth / 2 - 30, ry = innerHeight / 2 - 70;
     arw.style.transform = `translate(${innerWidth / 2 - 15 + Math.cos(a) * rx}px,${innerHeight / 2 - 15 + Math.sin(a) * ry}px) rotate(${a}rad)`; }
 }
+
+// ---------------------------------------------------------------- spectrograph panel
+function showSpec() { $('spec').hidden = false; $('sp-k').textContent = T('spk'); $('sp-hint').textContent = T('sph'); $('sp-t').textContent = T('spH'); $('sp-m0').hidden = $('sp-m1').hidden = true; }
+function hideSpec() { $('spec').hidden = true; specDrag = null; }
+function drawSpec(nm, line, lock) {
+  $('sp-cur').style.left = `${(nm - 400) / 3}%`; $('sp-nm').textContent = `${Math.round(nm)} nm`; $('sp-p').firstElementChild.style.width = `${clamp(lock) * 100}%`;
+  const m0 = $('sp-m0'), m1 = $('sp-m1'); m0.hidden = line < 1; m1.hidden = line < 2; m0.style.left = `${(656 - 400) / 3}%`; m1.style.left = `${(501 - 400) / 3}%`;
+  $('sp-t').textContent = T(line ? 'spO' : 'spH');
+}
+
+// ---------------------------------------------------------------- signal quiz and photo reveal
+let decodeAfter = null, revealMode = 'game';
+function decode(id, after) {
+  phase = 'decode'; decodeAfter = after; marker(null); hideSpec(); duck(.35);
+  const c = CARD[id], q = c[lang];
+  $('q-k').textContent = T('qk'); $('q-s').textContent = T('qs'); $('q-t').textContent = q.q;
+  const box = $('q-o'); box.innerHTML = ''; delete box.dataset.done;
+  const order = [0, 1, 2].sort(() => Math.random() - .5);
+  order.forEach((k, n) => { const b = document.createElement('button'); b.className = 'opt'; b.dataset.k = k; const s = document.createElement('span'); s.className = 'mono'; s.textContent = 'ABC'[n]; b.append(s, q.o[k]); b.onclick = () => answer(id, k, b, box); box.append(b); });
+  $('quiz').hidden = false; glitch();
+}
+function answer(id, k, b, box) {
+  if (box.dataset.done) return; box.dataset.done = '1';
+  const ok = k === 0; runCards[id] = ok;
+  if (ok) { if (!album[id]) newCards[id] = true; album[id] = true; saveAlbum(); }
+  [...box.children].forEach(x => { x.disabled = true; if (x.dataset.k === '0') x.classList.add('ok'); }); if (!ok) b.classList.add('bad');
+  if (ok) chime(); else sfx(90, .7, 'sawtooth', .08, .7);
+  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? 'got' : 'lost', 'game'); }, ok ? 800 : 1500);
+}
+function placePoi(c) {
+  const m = $('rv-poi'), im = $('rv-img');
+  if (!c.poi) { m.hidden = true; return; }
+  const W = im.clientWidth, H = im.clientHeight, iw = im.naturalWidth, ih = im.naturalHeight;
+  if (!iw) { im.onload = () => placePoi(c); return; }
+  const s = c.fit === 'cover' ? Math.max(W / iw, H / ih) : Math.min(W / iw, H / ih);
+  m.style.left = `${(W - iw * s) / 2 + c.poi[0] * iw * s}px`; m.style.top = `${(H - ih * s) / 2 + c.poi[1] * ih * s}px`; m.hidden = false;
+}
+function reveal(id, state, mode) {
+  const c = CARD[id], q = c[lang]; revealMode = mode;
+  const rv = $('reveal'); rv.className = `st-${state} fit-${c.fit}${c.pan ? ' pan' : ''}`;
+  const im = $('rv-img'); im.onload = null; im.src = c.img; im.alt = q.name;
+  $('rv-badge').textContent = state === 'got' ? `${T('got')} · ${runCount()}/6` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
+  $('rv-name').textContent = q.name; $('rv-where').textContent = q.where;
+  $('rv-fact').textContent = state === 'locked' ? T('lockedf') : q.f;
+  $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
+  $('rv-cred').textContent = `${T('cred')}: ${c.credit} · ${c.lic === 'pd' ? T('pd') : 'CC BY 4.0'}`;
+  $('rv-corrupt').hidden = state !== 'lost'; $('rv-corrupt').textContent = state === 'lost' ? (lang === 'es' ? '▒▒ SEÑAL PERDIDA ▒▒' : '▒▒ SIGNAL LOST ▒▒') : '';
+  $('rv-go').textContent = mode === 'game' ? T('cont') : T('close');
+  $('rv-poi').hidden = true;
+  rv.hidden = false; rv.classList.remove('in'); void rv.offsetWidth; rv.classList.add('in');
+  $('rv-panel').scrollTop = 0;
+  if (state === 'got' || state === 'view') { setTimeout(() => placePoi(c), 60); if (state === 'got') fanfare(); }
+}
+$('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') afterDecode(); };
+function afterDecode() {
+  const a = decodeAfter; decodeAfter = null; duck(1);
+  if (a === 'resume') phase = 'play';
+  else if (a === 'warp') { phase = 'play'; startWarp(); }
+  else if (a === 'final') { enter(7); phase = 'final'; }
+}
+function renderAlbum(el) {
+  el.innerHTML = '';
+  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
+    const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; const s = document.createElement('span'); s.textContent = own ? c[lang].name : '?';
+    b.append(im, s); b.onclick = () => reveal(c.id, own ? 'view' : 'locked', 'view'); el.append(b); });
+}
+function openCredits() {
+  const ul = $('c-list'); ul.innerHTML = '';
+  CARDS.forEach(c => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c[lang].name; const a = document.createElement('a'); a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.src.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    li.append(b, `${c.credit} · `, c.lic === 'pd' ? T('pd') : '', ...(c.lic === 'by' ? [Object.assign(document.createElement('a'), { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY 4.0' })] : []), document.createElement('br'), a); ul.append(li); });
+  $('c-note').textContent = T('credNote'); $('cred').hidden = false;
+}
+$('t-cred').onclick = openCredits; $('e-cred').onclick = openCredits; $('c-close').onclick = () => { $('cred').hidden = true; };
+$('t-alb').onclick = () => { renderAlbum($('a-grid')); $('a-c').textContent = T('acount')(albumCount()); $('alb').hidden = false; };
+$('a-close').onclick = () => { $('alb').hidden = true; };
 
 // ---------------------------------------------------------------- tesseract (prologue)
 const TV = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) for (const w of [-1, 1]) TV.push([x, y, z, w]);
@@ -276,10 +583,12 @@ function makeEarth(r) {
 }
 
 // ---------------------------------------------------------------- levels
-let lvl = null, lvlIdx = -1, lvlT = 0, starsGot = 0, sigGot = 0, runT = 0, running = false, phase = 'title', warpT = 0, flash = 0, shake = 0;
+let lvl = null, lvlIdx = -1, lvlT = 0, runT = 0, phase = 'title', warpT = 0, warpDur = 1.4, warpShow = null, flash = 0, shake = 0;
 const world = new THREE.Group(); scene.add(world);
 function clearWorld() { while (world.children.length) { const o = world.children.pop(); o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); } }
 function placeShip() { ship.position.set(0, 0, 0); yaw = 0; pitch = 0; speed = 18; for (let i = 0; i < NT; i++) trailPos.set([0, 0, 0], i * 3); }
+// what the cosmic clock does on the way into each level
+const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 13.8e9, warp: 3.2, show: 'age' }, 4: { dist: 26000, warp: 2.2, show: 'dist' }, 5: { dist: 6500, warp: 2, show: 'dist' }, 6: { dist: 1.58e-5, warp: 2.2, show: 'dist' } };
 
 const LEVELS = [
   // 0 prologue: tesseract -> singularity -> bang
@@ -303,74 +612,86 @@ const LEVELS = [
       const P = [3.3, 4.3, 5.0, 5.55, 5.95, 6.25, 6.48, 6.66, 6.8];
       let di = tc < 3 ? .6 : 1.4 + .5 * seg(tc, 3, 6.8); P.forEach(p => { if (tc >= p) di += 1.5 * Math.exp(-(tc - p) / .1); }); if (tc > 6.8) di = lerp(di, .1, seg(tc, 6.8, 6.99)); if (tc >= 7) di = 0;
       L.dot.visible = di > 0; L.dot.scale.setScalar(.35 + .3 * di); L.dot.material.opacity = clamp(di);
-      L.rings.forEach((r, k) => { let best = -1; P.forEach(p => { if (tc >= p && tc - p < 1.4) best = p; }); const p = P.filter(p => tc >= p && tc - p < 1.4)[k]; if (p === undefined) { r.material.opacity = 0; return; } const a = tc - p; r.scale.setScalar(.2 + 30 * eout(a / 1.4, 1.6)); r.material.opacity = Math.pow(1 - a / 1.4, 1.4) * .8; r.lookAt(cam.position); });
+      L.rings.forEach((r, k) => { const p = P.filter(p => tc >= p && tc - p < 1.4)[k]; if (p === undefined) { r.material.opacity = 0; return; } const a = tc - p; r.scale.setScalar(.2 + 30 * eout(a / 1.4, 1.6)); r.material.opacity = Math.pow(1 - a / 1.4, 1.4) * .8; r.lookAt(cam.position); });
       if (tc >= 7) { L.burst.visible = true; const dt7 = tc - 7, Rr = 40 * (1 - Math.exp(-dt7 / .5)) + 6 * dt7; const a = L.burst.geometry.attributes.position; L.V.forEach((v, i) => a.setXYZ(i, v.x * Rr, v.y * Rr, -10 + v.z * Rr)); a.needsUpdate = true; L.burst.material.uniforms.uA.value = 1 - seg(dt7, 1.5, 2.6); }
       if (tc >= 7 && tc < 7.6) flash = Math.max(flash, 2 * Math.exp(-(tc - 7) / .1));
       if (tc >= 6.8 && tc < 7.2) shake = 1;
       if (tc > 7.5 && tc < 9.3) { $('big').innerHTML = `${T('h1')}`; $('big').style.opacity = 1; }
       if (tc >= 9.4) return 'next';
     } },
-  // 1 plasma: three light gates
+  // 1 plasma: three light gates, the universe cools until light breaks free
   { build() {
-      const L = { gates: [], idx: 0 };
+      const L = { gates: [], idx: 0, fogs: [] };
       const pts = [V3(0, 0, -150), V3(38, 14, -320), V3(-30, -12, -500)]; let prev = V3(0, 0, 0);
       pts.forEach(p => { const g = new THREE.Group(); const tor = new THREE.Mesh(new THREE.TorusGeometry(10, .35, 8, 72), new THREE.MeshBasicMaterial({ color: 0x8fdcff, ...ADD })); g.add(tor, glow(0x8fdcff, 26, .25)); g.position.copy(p); g.lookAt(prev); g.userData = { n: prev.clone().sub(p).normalize(), side: 1 }; world.add(g); L.gates.push(g); prev = p; });
       const P = [], Cc = []; for (let i = 0; i < 260; i++) { const p = V3(gauss() * 160, gauss() * 90, -rnd() * 700); P.push(p.x, p.y, p.z); const c = rnd() < .5 ? [1, .45, .15] : [1, .7, .35]; Cc.push(...c); }
-      const fog = cloud(P, Cc, 5, 1); world.add(fog);
-      for (let i = 0; i < 40; i++) { const s = glow(rnd() < .5 ? 0xff7a30 : 0xffb060, 60 + 80 * rnd(), .18, SOFT); s.position.set(gauss() * 150, gauss() * 80, -rnd() * 650); world.add(s); }
-      dustMat.uniforms.uC.value.setRGB(1, .55, .22); dustMat.uniforms.uA.value = .9; sky.visible = false; scene.background = new THREE.Color(0x120502);
+      L.fog = cloud(P, Cc, 5, 1); world.add(L.fog);
+      for (let i = 0; i < 40; i++) { const s = glow(rnd() < .5 ? 0xff7a30 : 0xffb060, 60 + 80 * rnd(), .18, SOFT); s.position.set(gauss() * 150, gauss() * 80, -rnd() * 650); world.add(s); L.fogs.push(s); }
+      dustMat.uniforms.uC.value.setRGB(1, .55, .22); dustMat.uniforms.uA.value = .9; sky.visible = false; L.bg = new THREE.Color(0x120502); scene.background = L.bg;
       setObj('o1'); return L; },
     update(L, dt) {
-      const g = L.gates[L.idx]; if (!g) return;
+      // cooling: the glow fades with every gate
+      const cool = L.idx / 3; L.bg.setRGB(lerp(.07, .004, cool), lerp(.02, .004, cool), lerp(.008, .006, cool));
+      L.fogs.forEach(s => { s.material.opacity = lerp(s.material.opacity, .18 * (1 - cool * .85), .05); }); L.fog.material.uniforms.uA.value = 1 - cool * .7; dustMat.uniforms.uA.value = .9 * (1 - cool * .6);
       L.gates.forEach((q, i) => { q.children[0].material.color.set(i < L.idx ? 0xffc478 : 0x8fdcff); q.children[0].material.opacity = i < L.idx ? .3 : 1; q.rotation.z += dt * .3; });
+      if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('cmb', 'warp'); return; }
+      const g = L.gates[L.idx];
       const rel = ship.position.clone().sub(g.position), s = rel.dot(g.userData.n);
-      if (g.userData.side > 0 && s <= 0) { const lat = rel.clone().addScaledVector(g.userData.n, -s).length(); if (lat < 10.5) { L.idx++; chime(); flash = Math.max(flash, .35); } else { // missed: move the gate ahead of the ship
+      if (g.userData.side > 0 && s <= 0) { const lat = rel.clone().addScaledVector(g.userData.n, -s).length(); if (lat < 10.5) { L.idx++; chime(); flash = Math.max(flash, .35); toast(T(`g${L.idx}`)); setAge([7e4, 1.8e5, 3.8e5][L.idx - 1], 1.2); } else { // missed: move the gate ahead of the ship
           g.position.copy(ship.position).addScaledVector(fwd, 120).add(V3(gauss() * 10, gauss() * 6, 0)); g.lookAt(ship.position); g.userData.n = ship.position.clone().sub(g.position).normalize(); } }
-      g.userData.side = ship.position.clone().sub(g.position).dot(g.userData.n) > 0 ? 1 : -1;
+      if (L.gates[L.idx]) g.userData.side = ship.position.clone().sub(g.position).dot(g.userData.n) > 0 ? 1 : -1;
       marker(L.gates[L.idx] ? L.gates[L.idx].position : null, `${T('gate')} ${Math.min(L.idx + 1, 3)}/3`);
-      if (L.idx >= 3) { toast(T('f1')); return 'next'; }
+      if (L.idx >= 3) { L.done = true; L.wait = 2.2; }
     } },
-  // 2 first stars: collect 5
+  // 2 first stars: only hydrogen and helium exist yet
   { build() {
-      const L = { stars: [] };
-      for (let i = 0; i < 5; i++) { const a = (i - 2) * .32 + gauss() * .08, e = gauss() * .15, d = 140 + i * 70 + rnd() * 30; const p = V3(Math.sin(a) * d, Math.sin(e) * d, -Math.cos(a) * d); const s = glow(0xfff0d0, 9); s.position.copy(p); const h = glow(0x9fc8ff, 26, .3, SOFT); h.position.copy(p); world.add(s, h); L.stars.push({ s, h, p, got: false }); }
+      const L = { orbs: [], bad: [], got: 0 };
+      const P = []; for (let i = 0; i < 8; i++) P.push(V3(gauss() * 22 + Math.sin(i * 1.7) * 30, gauss() * 14, -110 - i * 62));
+      P.forEach((p, i) => { const he = i % 3 === 2; const g = new THREE.Group(); g.position.copy(p);
+        const halo = glow(he ? 0xffd890 : 0x8fc0ff, 22, .28, SOFT), core = glow(he ? 0xfff0b8 : 0xbfe0ff, 7), lab = label(he ? 'He' : 'H', he ? '#ffe7a8' : '#cfe8ff'); lab.position.set(0, 6.5, 0);
+        g.add(halo, core, lab); world.add(g); L.orbs.push({ g, core, halo, lab, p, got: false }); });
+      const EL = ['Fe', 'C', 'O', 'Si', 'Fe', 'C', 'O'];
+      for (let i = 0; i < 7; i++) { const p = P[i].clone().lerp(P[i + 1], .5).add(V3(gauss() * 5, gauss() * 4, 0)); const g = new THREE.Group(); g.position.copy(p);
+        const core = glow(0xff5a4a, 6, .9), lab = label(EL[i], '#ff8a7a'); lab.position.set(0, 6, 0); g.add(core, lab); world.add(g); L.bad.push({ g, core, p, hit: false }); }
       for (let i = 0; i < 70; i++) { const s = glow(rnd() < .5 ? 0x2a3a80 : 0x502a70, 80 + 120 * rnd(), .22, SOFT); s.position.set(gauss() * 260, gauss() * 140, -rnd() * 700); world.add(s); }
-      dustMat.uniforms.uC.value.setRGB(.55, .7, 1); dustMat.uniforms.uA.value = .45; sky.visible = true; scene.background = null;
+      dustMat.uniforms.uC.value.setRGB(.55, .7, 1); dustMat.uniforms.uA.value = .45; skyPts.material.uniforms.uA.value = .12;
       setObj('o2'); return L; },
     update(L, dt, t) {
+      skyPts.material.uniforms.uA.value = lerp(skyPts.material.uniforms.uA.value, .12 + .88 * L.got / 5, .03);
       let near = null, nd = 1e9;
-      L.stars.forEach(o => { if (o.got) { o.s.scale.setScalar(lerp(o.s.scale.x, 18, .05)); o.s.material.color.set(0xfff6e0); return; }
-        o.s.scale.setScalar(8 + 2 * Math.sin(t * 4 + o.p.x)); const d = o.p.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
-        if (d < 10) { o.got = true; starsGot++; energy = Math.min(100, energy + 30); chime(); flash = Math.max(flash, .4); } });
-      marker(near ? near.p : null, `${T('star')} ${starsGot + 1}/5`);
-      if (L.stars.every(o => o.got)) { toast(T('f2')); return 'next'; }
+      L.orbs.forEach(o => { if (o.got) { o.core.scale.setScalar(lerp(o.core.scale.x, 16, .05)); o.halo.material.opacity = lerp(o.halo.material.opacity, .5, .05); return; }
+        o.core.scale.setScalar(6.5 + 1.5 * Math.sin(t * 4 + o.p.x)); const d = o.p.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
+        if (d < 9 && L.got < 5) { o.got = true; L.got++; o.lab.visible = false; o.core.material.color.set(0xfff6e0); energy = Math.min(100, energy + 20); chime(); flash = Math.max(flash, .35); toast([T('ign'), `${L.got}/5`]); } });
+      L.bad.forEach(b => { if (b.hit) { b.g.scale.multiplyScalar(.9); return; } b.core.scale.setScalar(5 + Math.sin(t * 9 + b.p.y) * 1.2);
+        if (b.p.distanceTo(ship.position) < 7.5) { b.hit = true; energy = Math.max(0, energy - 30); shake = 1.2; flash = Math.max(flash, .2); sfx(110, .5, 'sawtooth', .09, .6); toast(T('metal')); } });
+      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('deep', 'warp'); return; }
+      marker(near ? near.p : null, `H/He ${L.got + 1}/5`);
+      if (L.got >= 5) { L.done = true; L.wait = 1.8; }
     } },
-  // 3 Pillars of Creation: decode the hidden signal
+  // 3 galaxies: everything is redshifted except Andromeda, which is coming closer
   { build() {
-      const L = { hold: 0, beacon: V3(4, 46, -280) };
-      const P = [], Cc = [];
-      [[-46, 120, .12], [2, 165, -.05], [48, 105, .16]].forEach(([x0, h, tilt]) => { for (let i = 0; i < 8000; i++) { const u = rnd(), r = lerp(18, 6, u) * (.55 + .45 * Math.sqrt(rnd())), a = rnd() * 6.283;
-        const x = x0 + Math.cos(a) * r + tilt * u * h + gauss() * 1.2, y = -90 + u * h, z = -290 + Math.sin(a) * r * .8;
-        P.push(x, y, z); const edge = r / lerp(18, 6, u), tip = seg(u, .85, 1); const k = .25 + .75 * Math.pow(edge, 3);
-        Cc.push(lerp(.22, 1, k) + tip * .3, lerp(.11, .62, k) + tip * .2, lerp(.07, .35, k) + tip * .15); } });
-      const pil = cloud(P, Cc, 2.6, 1); pil.material.uniforms.uA.value = .85; world.add(pil);
-      for (let i = 0; i < 90; i++) { const s = glow(rnd() < .6 ? 0x2f8f80 : 0xc8a050, 90 + 140 * rnd(), .2, SOFT); s.position.set(gauss() * 160, gauss() * 110 + 10, -360 - rnd() * 160); world.add(s); }
-      const Ys = [], Yc = []; for (let i = 0; i < 400; i++) { Ys.push(gauss() * 120, gauss() * 90, -250 - rnd() * 150); Yc.push(1, .95, .85); } world.add(cloud(Ys, Yc, 2.2, 1));
-      L.bc = glow(0xffc478, 6); L.bc.position.copy(L.beacon); L.bh = glow(0xffc478, 30, .25, SOFT); L.bh.position.copy(L.beacon); world.add(L.bc, L.bh);
-      dustMat.uniforms.uC.value.setRGB(.6, .9, .8); dustMat.uniforms.uA.value = .4;
-      setObj('o3'); return L; },
+      const L = { gals: [], tt: 0, warned: -9, hint: false };
+      const tS = galTex(true), tE = galTex(false);
+      for (let i = 0; i < 16; i++) {
+        let p; do { p = runit().multiplyScalar(160 + rnd() * 520); } while (p.x < -60 && p.z < 0 && p.y > 0);   // keep Andromeda's side clear
+        const sp = rnd() < .65, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sp ? tS : tE, color: new THREE.Color(1, .4 + .18 * rnd(), .3 + .12 * rnd()), ...ADD, opacity: .95 }));
+        const sz = 26 + 50 * rnd(); s.scale.set(sz, sz * (sp ? .45 + .55 * rnd() : .7), 1); s.material.rotation = rnd() * 3.14; s.position.copy(p); world.add(s); L.gals.push({ p, seen: false });
+      }
+      L.A = V3(-250, 70, -260);
+      L.m31 = new THREE.Sprite(new THREE.SpriteMaterial({ map: tS, color: new THREE.Color(.55, .75, 1), ...ADD })); L.m31.scale.set(110, 40, 1); L.m31.material.rotation = .6; L.m31.position.copy(L.A);
+      const halo = glow(0x7fb0ff, 160, .22, SOFT); halo.position.copy(L.A); world.add(L.m31, halo);
+      dustMat.uniforms.uC.value.setRGB(.7, .75, 1); dustMat.uniforms.uA.value = .25;
+      setDist(2.5e6); setObj('o3'); return L; },
     update(L, dt, t) {
-      L.bc.scale.setScalar(5 + 2 * Math.sin(t * 5)); const d = L.beacon.distanceTo(ship.position);
-      cap = d < 36 ? 4 : 99; if (d < 36) ship.position.lerp(L.beacon, 1 - Math.exp(-dt * .6));
-      const near = d < 24; L.hold = near ? L.hold + dt / 1.6 : Math.max(0, L.hold - dt * .5);
-      $('ring').style.display = near || L.hold > 0 ? 'block' : 'none'; $('ring-p').style.strokeDashoffset = 176 * (1 - clamp(L.hold));
-      if (near && Math.random() < dt * 6) sfx(700 + 900 * L.hold, .08, 'square', .025);
-      marker(L.beacon, T('signal'));
-      if (L.hold >= 1) { $('ring').style.display = 'none'; sigGot = 1; chime(); toast(T('f3')); return 'next'; }
+      L.tt += dt; L.m31.material.opacity = .85 + .15 * Math.sin(t * 2);
+      L.gals.forEach(g => { if (!g.seen && g.p.distanceTo(ship.position) < 55) { g.seen = true; if (t - L.warned > 5) { toast(T('red')); L.warned = t; sfx(330, .7, 'sine', .06, .5); } } });
+      if (L.tt > 18 && !L.hint) { L.hint = true; toast(T('hint3')); }
+      marker(L.hint ? L.A : null, T('m31q'));
+      if (L.A.distanceTo(ship.position) < 36) { marker(null); decode('m31', 'warp'); }
     } },
-  // 4 Milky Way: reach the Sun, avoid Sagittarius A*
+  // 4 Milky Way: gravity assist around Sagittarius A*, then to the Sagittarius Arm
   { build() {
-      const L = { C: V3(0, -30, -120), warned: 0 };
+      const L = { C: V3(0, -30, -120), warned: -9, stage: 0 };
       const P = [], Cc = [], b = .24, r0 = 9;
       for (let i = 0; i < 46000; i++) { const k = rnd(); let r, a, h;
         if (k < .16) { r = Math.abs(gauss() * 34) + 2; a = rnd() * 6.283; h = gauss() * 6 * Math.exp(-r / 60); Cc.push(1, .82, .55); }
@@ -382,21 +703,56 @@ const LEVELS = [
       const bh = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 16), new THREE.MeshBasicMaterial({ color: 0x000000 })); bh.position.copy(L.C); world.add(bh);
       const A = [], Ac = []; for (let i = 0; i < 3000; i++) { const r = 8 + 14 * Math.sqrt(rnd()), a = rnd() * 6.283; A.push(r * Math.cos(a), gauss() * .4, r * Math.sin(a)); const w = 1 - (r - 8) / 14; Ac.push(1, .5 + .4 * w, .2 + .5 * w); }
       L.disk = cloud(A, Ac, 3, 1); L.disk.position.copy(L.C); world.add(L.disk);
-      const aS = Math.log(300 / r0) / b; L.S = V3(L.C.x + 300 * Math.cos(aS), L.C.y + 2, L.C.z + 300 * Math.sin(aS));
-      L.sun = glow(0xfff0c8, 10); L.sun.position.copy(L.S); world.add(L.sun);
+      L.ring = new THREE.Mesh(new THREE.TorusGeometry(33, .3, 6, 120), new THREE.MeshBasicMaterial({ color: 0xffc478, ...ADD, opacity: .55 })); L.ring.position.copy(L.C); L.ring.rotation.x = Math.PI / 2; world.add(L.ring);
+      const aT = Math.log(210 / r0) / b; L.T = V3(L.C.x + 210 * Math.cos(aT), L.C.y + 2, L.C.z + 210 * Math.sin(aT));
+      L.tg = glow(0xff9ac0, 40, .35, SOFT); L.tg.position.copy(L.T); L.tc = glow(0xffc478, 6); L.tc.position.copy(L.T); world.add(L.tg, L.tc);
       ship.position.set(0, 60, 140); yaw = 0; pitch = -.25;
       dustMat.uniforms.uC.value.setRGB(.8, .85, 1); dustMat.uniforms.uA.value = .35;
-      setObj('o4'); return L; },
+      setObj('o4a'); return L; },
     update(L, dt, t) {
-      L.disk.rotation.y += dt * .4;
+      L.disk.rotation.y += dt * .4; L.ring.rotation.z += dt * .2; L.tc.scale.setScalar(5 + 1.5 * Math.sin(t * 4));
       const toC = L.C.clone().sub(ship.position), d = toC.length();
-      if (d < 150) ship.position.addScaledVector(toC.normalize(), 30 * Math.pow(1 - d / 150, 2) * dt);
+      if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * Math.pow(1 - d / 150, 2) * dt);
       if (d < 22) { ship.position.copy(L.C).addScaledVector(ship.position.clone().sub(L.C).normalize(), 34); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); }
-      L.sun.scale.setScalar(9 + 1.5 * Math.sin(t * 3));
-      marker(L.S, T('sun'));
-      if (L.S.distanceTo(ship.position) < 14) { toast(T('f4')); return 'next'; }
+      if (L.stage === 0) { marker(L.C, 'SGR A*'); if (d < 44) { L.stage = 1; boostT = 11; energy = 100; flash = Math.max(flash, .5); sfx(140, 1.4, 'sawtooth', .07, 5); toast(T('sling')); L.ring.visible = false; L.wait = 1.4; } }
+      else if (L.stage === 1) { marker(null); L.wait -= dt; if (L.wait <= 0) { L.stage = 2; setObj('o4b'); decode('sgra', 'resume'); } }
+      else { marker(L.T, T('pil')); if (L.T.distanceTo(ship.position) < 22) return 'next'; }
     } },
-  // 5 solar system: find Earth
+  // 5 Pillars of Creation: tune the spectrograph to hydrogen and oxygen
+  { build() {
+      const L = { beacon: V3(4, 46, -280), stage: 0, nm: 550, lock: 0, line: 0 };
+      const P = [], Cc = [];
+      [[-46, 120, .12], [2, 165, -.05], [48, 105, .16]].forEach(([x0, h, tilt]) => { for (let i = 0; i < 8000; i++) { const u = rnd(), r = lerp(18, 6, u) * (.55 + .45 * Math.sqrt(rnd())), a = rnd() * 6.283;
+        const x = x0 + Math.cos(a) * r + tilt * u * h + gauss() * 1.2, y = -90 + u * h, z = -290 + Math.sin(a) * r * .8;
+        P.push(x, y, z); const edge = r / lerp(18, 6, u), tip = seg(u, .85, 1); const k = .25 + .75 * Math.pow(edge, 3);
+        Cc.push(lerp(.22, 1, k) + tip * .3, lerp(.11, .62, k) + tip * .2, lerp(.07, .35, k) + tip * .15); } });
+      const pil = cloud(P, Cc, 2.6, 1); pil.material.uniforms.uA.value = .85; world.add(pil);
+      for (let i = 0; i < 90; i++) { const s = glow(rnd() < .6 ? 0x2f8f80 : 0xc8a050, 90 + 140 * rnd(), .2, SOFT); s.position.set(gauss() * 160, gauss() * 110 + 10, -360 - rnd() * 160); world.add(s); }
+      const Ys = [], Yc = []; for (let i = 0; i < 400; i++) { Ys.push(gauss() * 120, gauss() * 90, -250 - rnd() * 150); Yc.push(1, .95, .85); } world.add(cloud(Ys, Yc, 2.2, 1));
+      L.bc = glow(0xffc478, 6); L.bc.position.copy(L.beacon); L.bh = glow(0xffc478, 30, .25, SOFT); L.bh.position.copy(L.beacon); world.add(L.bc, L.bh);
+      L.gH = glow(0xff2a2a, 300, 0, SOFT); L.gH.position.set(0, -10, -300); L.gO = glow(0x2affb0, 260, 0, SOFT); L.gO.position.set(0, 20, -300); world.add(L.gH, L.gO);
+      dustMat.uniforms.uC.value.setRGB(.6, .9, .8); dustMat.uniforms.uA.value = .4;
+      setObj('o5'); return L; },
+    update(L, dt, t) {
+      L.bc.scale.setScalar(5 + 2 * Math.sin(t * 5)); const d = L.beacon.distanceTo(ship.position);
+      L.gH.material.opacity = lerp(L.gH.material.opacity, L.line >= 1 ? .3 : 0, .04); L.gO.material.opacity = lerp(L.gO.material.opacity, L.line >= 2 ? .22 : 0, .04);
+      if (L.stage === 0) {
+        cap = d < 36 ? 4 : 99; if (d < 36) ship.position.lerp(L.beacon, 1 - Math.exp(-dt * .6));
+        marker(L.beacon, T('signal'));
+        if (d < 24) { L.stage = 1; steer = false; cap = 0; marker(null); showSpec(); }
+      } else if (L.stage === 1) {
+        cap = 0; L.nm = clamp(L.nm + inX * 150 * dt, 400, 700); if (specDrag !== null) L.nm = specDrag;
+        const tgt = [656, 501][L.line], on = Math.abs(L.nm - tgt) < 8;
+        L.lock = on ? L.lock + dt : Math.max(0, L.lock - dt * 1.5);
+        if (on && Math.random() < dt * 8) sfx(600 + 800 * L.lock, .06, 'square', .02);
+        if (L.lock >= 1) { L.lock = 0; chime(); toast(T(L.line ? 'specO' : 'specH')); L.line++; if (L.line >= 2) { L.stage = 2; L.wait = 2; } }
+        drawSpec(L.nm, L.line, L.lock);
+      } else {
+        L.wait -= dt; if (L.wait < 1.2) hideSpec();
+        if (L.wait <= 0) { steer = true; decode('pillars', 'warp'); }
+      }
+    } },
+  // 6 solar system: find Earth
   { build() {
       const L = { sunP: V3(0, 0, -320), orbits: [55, 80, 110, 150, 210], ang: [0.4, 1.4, 2.25, 3.4, 4.6] };
       const sun = glow(0xfff2d0, 70); sun.position.copy(L.sunP); const cor = glow(0xffb050, 220, .35, SOFT); cor.position.copy(L.sunP); world.add(sun, cor);
@@ -406,17 +762,17 @@ const LEVELS = [
       L.orbits.forEach(r => { const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * 6.2832; pts.push(V3(L.sunP.x + r * Math.cos(a), 0, L.sunP.z + r * Math.sin(a))); } world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3c6c96, ...ADD, opacity: .35 }))); });
       ship.position.set(0, 30, 40); pitch = -.08;
       dustMat.uniforms.uC.value.setRGB(1, .9, .75); dustMat.uniforms.uA.value = .3;
-      setObj('o5'); return L; },
+      setObj('o6'); return L; },
     update(L, dt, t) {
       L.pl.forEach((p, i) => { const a = L.ang[i] + t * .02 * (110 / L.orbits[i]); p.position.set(L.sunP.x + L.orbits[i] * Math.cos(a), 0, L.sunP.z + L.orbits[i] * Math.sin(a)); });
       L.earth.rotation.y += dt * .15;
       marker(L.earth.position, T('earth'));
-      if (L.earth.position.distanceTo(ship.position) < 16) return 'next';
+      if (L.earth.position.distanceTo(ship.position) < 16) { marker(null); decode('earth', 'final'); }
     } },
-  // 6 finale: orbit Earth, message, end card
+  // 7 finale: orbit Earth, message, end card
   { build() {
       const L = { t: 0, earth: makeEarth(4) }; L.earth.position.set(0, 0, 0); world.add(L.earth);
-      ship.visible = false; dustMat.uniforms.uA.value = 0; marker(null); playFinale();
+      ship.visible = false; dustMat.uniforms.uA.value = 0; marker(null); playFinale(); setDist(0, 4);
       ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = 'none');
       finalTime = runT; return L; },
     update(L, dt) {
@@ -425,16 +781,23 @@ const LEVELS = [
       L.earth.userData.cities.material.uniforms.uA.value = seg(L.t, 2, 4);
       $('big').innerHTML = `${T('fin1')}<br>${T('fin2')}`; $('big').style.opacity = L.t > 3 && L.t < 9.5 ? 1 : 0;
       if (L.t > 10.5) return 'end';
-    }, cam: true },
+    } },
 ];
 let finalTime = 0;
 
 function enter(i) {
-  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; $('toast').style.opacity = toastT > 0 ? 1 : 0; $('ring').style.display = 'none';
-  if (i === 1) g0 = null;
-  scene.background = null; sky.visible = true; if (i >= 1 && i <= 5) $('big').style.opacity = 0;
-  if (i > 0) { ship.visible = true; placeShip(); }
+  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec();
+  if (i >= 1 && i <= 6) { $('big').style.opacity = 0; $('obj').style.opacity = 1; }
+  if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
+  scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
+  if (i >= 1 && i <= 6) { ship.visible = true; placeShip(); }
   lvl = LEVELS[i].build();
+}
+function startWarp() {
+  phase = 'warp'; warpT = 0; marker(null); sfx(180, 1.3, 'sawtooth', .05, 4);
+  const m = META[lvlIdx + 1] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
+  if (m.age) setAge(m.age, warpDur * .9);
+  if (m.dist !== undefined && cos.dist >= 0) setDist(m.dist, warpDur * .9);
 }
 // warp transition
 const NWS = 220, wsGeo = new THREE.BufferGeometry(), wsPos = new Float32Array(NWS * 6); wsGeo.setAttribute('position', new THREE.BufferAttribute(wsPos, 3));
@@ -450,42 +813,46 @@ function frame(now) {
   if (phase === 'title' || phase === 'end') { cam.rotation.y += dt * .02; R.render(scene, cam); return; }
   lvlT += dt;
   const clockT = actx && src && actx.state === 'running' ? actx.currentTime - tStart : lvlT;
-  readInput();
-  if (lvlIdx >= 1 && lvlIdx <= 5 && phase === 'play') {
-    runT += dt;
-    // flight
-    const wantBoost = boosting && energy > 1; energy = clamp(energy + (wantBoost ? -24 : 4) * dt, 0, 100);
-    speed = lerp(speed, Math.min(cap, wantBoost ? 46 : 18), 1 - Math.exp(-dt * 2.5));
-    yaw -= inX * 1.5 * dt; pitch = clamp(pitch + inY * 1.1 * dt, -1.35, 1.35);
+  readInput(); tickCos(dt);
+  if (lvlIdx >= 1 && lvlIdx <= 6 && (phase === 'play' || phase === 'decode')) {
+    const ctl = phase === 'play', ix = ctl && steer ? inX : 0, iy = ctl && steer ? inY : 0;
+    if (ctl) runT += dt;
+    const wantBoost = ctl && boosting && energy > 1 && cap > 50;
+    if (ctl) { energy = clamp(energy + (wantBoost ? -24 : 4) * dt, 0, 100); if (boostT > 0) boostT -= dt; }
+    const tgt = !ctl ? 2 : boostT > 0 ? 60 : wantBoost ? 46 : 18;
+    speed = lerp(speed, Math.min(cap, tgt), 1 - Math.exp(-dt * 2.5));
+    yaw -= ix * 1.5 * dt; pitch = clamp(pitch + iy * 1.1 * dt, -1.35, 1.35);
     ship.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
     fwd.set(0, 0, -1).applyQuaternion(ship.quaternion);
     ship.position.addScaledVector(fwd, speed * dt);
-    hull.rotation.z = lerp(hull.rotation.z, -inX * .7, .1); hull.rotation.x = lerp(hull.rotation.x, inY * .25, .1);
-    hull.userData.eng.scale.setScalar(1.4 + (wantBoost ? 1.6 : 0) + .2 * Math.sin(now * .05));
+    hull.rotation.z = lerp(hull.rotation.z, -ix * .7, .1); hull.rotation.x = lerp(hull.rotation.x, iy * .25, .1);
+    const fast = wantBoost || boostT > 0;
+    hull.userData.eng.scale.setScalar(1.4 + (fast ? 1.6 : 0) + .2 * Math.sin(now * .05));
     // chase camera
     const off = V3(0, 1.7, 7.2).applyQuaternion(ship.quaternion), want = ship.position.clone().add(off);
     cam.position.lerp(want, 1 - Math.exp(-dt * 7)); cam.up.set(0, 1, 0); cam.lookAt(ship.position.clone().addScaledVector(fwd, 10));
-    cam.fov = lerp(cam.fov, (cam.aspect < 1 ? 78 : 62) + (wantBoost ? 10 : 0), .06); cam.updateProjectionMatrix();
+    cam.fov = lerp(cam.fov, (cam.aspect < 1 ? 78 : 62) + (fast ? 10 : 0), .06); cam.updateProjectionMatrix();
     $('en-i').style.width = energy + '%'; $('tmr').textContent = fmt(runT);
     // trail
     trailPos.copyWithin(3, 0, (NT - 1) * 3); const tp = ship.position.clone().addScaledVector(fwd, -1.3); trailPos.set([tp.x, tp.y, tp.z], 0);
-    for (let i = 0; i < NT; i++) { const k = Math.pow(1 - i / NT, 2) * (wantBoost ? 1 : .6); trailCol.set([.55 * k, .85 * k, k], i * 3); }
+    for (let i = 0; i < NT; i++) { const k = Math.pow(1 - i / NT, 2) * (fast ? 1 : .6); trailCol.set([.55 * k, .85 * k, k], i * 3); }
     trail.geometry.attributes.position.needsUpdate = true; trail.geometry.attributes.color.needsUpdate = true;
   }
   if (phase === 'warp') {
-    warpT += dt; const u = warpT / 1.3;
+    warpT += dt; const u = warpT / warpDur;
     warpLines.material.opacity = Math.sin(Math.PI * clamp(u)) * .9; warpLines.position.copy(cam.position); warpLines.quaternion.copy(cam.quaternion);
-    WS.forEach(([a, r, p], k) => { const z = -((p + warpT * 2.2) % 1) * 300; wsPos.set([Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z - 12 - 60 * u], k * 6); }); wsGeo.attributes.position.needsUpdate = true;
+    WS.forEach(([a, r, p], k) => { const z = -((p + warpT * 2.2) % 1) * 300; wsPos.set([Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z - 12 - 60 * clamp(u)], k * 6); }); wsGeo.attributes.position.needsUpdate = true;
     cam.fov = lerp(cam.fov, 110, .08); cam.updateProjectionMatrix(); ship.position.addScaledVector(fwd, 120 * dt); cam.position.addScaledVector(fwd, 120 * dt);
+    $('obj').style.opacity = warpShow ? 0 : 1;
+    if (warpShow) { $('big').innerHTML = `<small>${T(warpShow)}</small><span class="num">${warpShow === 'age' ? fmtAge(cos.age) : fmtDist(cos.dist)}</span>`; $('big').style.opacity = u < .85 ? 1 : 0; }
     if (u > .85) flash = Math.max(flash, (u - .85) * 6);
-    if (u >= 1) { warpLines.material.opacity = 0; phase = 'play'; enter(lvlIdx + 1); }
+    if (u >= 1) { warpLines.material.opacity = 0; phase = 'play'; $('big').style.opacity = 0; $('obj').style.opacity = 1; enter(lvlIdx + 1); }
   }
-  if (lvl && phase !== 'warp') {
+  if (lvl && (phase === 'play' || phase === 'prologue' || phase === 'final')) {
     const r = LEVELS[lvlIdx].update(lvl, dt, lvlIdx === 0 ? clockT : lvlT);
     if (r === 'next') {
       if (lvlIdx === 0) { phase = 'play'; $('big').style.opacity = 0; $('hud').style.display = 'block'; enter(1); }
-      else if (lvlIdx === 5) { enter(6); phase = 'final'; }
-      else { phase = 'warp'; warpT = 0; sfx(180, 1.3, 'sawtooth', .05, 4); marker(null); }
+      else startWarp();
     }
     if (r === 'end') return finish();
   }
@@ -501,20 +868,24 @@ requestAnimationFrame(frame);
 
 function finish() {
   phase = 'end'; $('hud').style.display = 'none'; marker(null); $('big').style.opacity = 0;
-  $('e-time').textContent = fmt(finalTime); $('e-stars').textContent = `${starsGot}/5`; $('e-sig').textContent = `${sigGot}/1`;
-  $('end').hidden = false;
+  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/6`; $('e-alb').textContent = `${albumCount()}/6`;
+  renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
 }
 function start() {
-  $('title').hidden = true; $('end').hidden = true;
+  $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
   try { if (actx) actx.resume(); } catch (e) {}
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
-  g0 = null; starsGot = 0; sigGot = 0; runT = 0; energy = 100; flash = 0; toastT = 0; $('toast').style.opacity = 0;
+  g0 = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
   ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
   cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix();
   playMusic(); phase = 'prologue'; enter(0);
 }
 $('go').onclick = start; $('again').onclick = start;
-$('copy').onclick = () => { const txt = TX[lang].share(fmt(finalTime), starsGot) + ' ' + location.href.split('#')[0]; try { navigator.clipboard.writeText(txt).then(() => { $('copy').textContent = T('copied'); }).catch(() => {}); } catch (e) {} };
+$('share').onclick = () => {
+  const txt = T('shareT')(fmt(finalTime), runCount()), url = location.href.split('#')[0];
+  if (navigator.share) { navigator.share({ title: T('h1'), text: txt, url }).catch(() => {}); return; }
+  try { navigator.clipboard.writeText(`${txt} ${url}`).then(() => { $('share').textContent = T('copied'); }).catch(() => {}); } catch (e) {}
+};
 Promise.all([musicReady, earthReady, document.fonts ? document.fonts.ready : Promise.resolve()]).then(() => { $('go').disabled = false; $('go').textContent = T('start'); });
 setTimeout(() => { if ($('go').disabled) { $('go').disabled = false; $('go').textContent = T('start'); } }, 8000);
 /*DEBUG*/
