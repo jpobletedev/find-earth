@@ -28,6 +28,12 @@ jobs:
           get crab.jpg https://cdn.esahubble.org/archives/images/large/heic0515a.jpg https://cdn.esahubble.org/archives/images/screen/heic0515a.jpg || true
           get hltau.jpg https://cdn.eso.org/images/large/eso1436a.jpg https://cdn.eso.org/images/screen/eso1436a.jpg || true
           get bullet.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/1e0657_scale.jpg" || true
+          get gw.jpg "https://www.ligo.caltech.edu/system/avm_image_sqls/binaries/32/huge/ligo-hanford-aerial-04.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_View_Of_LIGO_Hanford.jpg" || true
+          get ant.jpg https://cdn.esahubble.org/archives/images/large/heic0615a.jpg https://cdn.esahubble.org/archives/images/screen/heic0615a.jpg || true
+          get exo.jpg https://cdn.esawebb.org/archives/images/large/weic2504a.jpg https://cdn.esawebb.org/archives/images/screen/weic2504a.jpg || true
+          get ring.jpg https://cdn.esawebb.org/archives/images/screen/weic2320b.jpg https://cdn.esawebb.org/archives/images/large/weic2320b.jpg || true
+          get moon.jpg "https://images-assets.nasa.gov/image/as08-14-2383/as08-14-2383~large.jpg" "https://commons.wikimedia.org/wiki/Special:FilePath/NASA-Apollo8-Dec24-Earthrise.jpg?width=2000" || true
+          get mars.jpg "https://images-assets.nasa.gov/image/PIA24542/PIA24542~large.jpg" "https://images-assets.nasa.gov/image/PIA24542/PIA24542~medium.jpg" || true
           ls -la
           file *
       - name: Push to assets-src branch
