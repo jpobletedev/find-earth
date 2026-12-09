@@ -18,21 +18,22 @@
 <link rel="preload" as="image" href="img/cover.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cinematic and calm, a little game-like
    IDEA: a cockpit HUD flying home through cosmic history, collecting real photos as rewards
-   COLOUR and TYPE: deep space black, warm white, cyan HUD, amber for goals; Inter + JetBrains Mono */
+   COLOUR and TYPE: deep space black, warm white, cyan HUD, amber for goals; Archivo throughout: expanded for titles, normal for text, condensed for HUD readouts and labels */
 :root{color-scheme:dark;--ink:#fff4e4;--cy:#6ecdff;--am:#ffc478;--dim:#6f9cba;--ok:#5be38a;--bad:#ff6a5a}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:16px/1.5 Inter,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);overflow:hidden;font:16px/1.5 Archivo,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-button{font:600 16px/1 Inter,system-ui,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--cy);background:rgba(110,205,255,.12);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.mono{font-family:Archivo,system-ui,sans-serif;font-stretch:87.5%;font-variant-numeric:tabular-nums;letter-spacing:.03em}
+button{font:600 16px/1 Archivo,system-ui,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid var(--cy);background:rgba(110,205,255,.12);color:var(--ink);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
 button.ghost{min-height:44px;font-size:14px;background:transparent;border-color:rgba(110,205,255,.4)}
 a{color:var(--cy)}
 [hidden]{display:none!important}
+#tmr,.stats b,#age-v,#dist-v,#sp-nm,#lc-n,#mk-t,#big .num{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -42,8 +43,8 @@ a{color:var(--cy)}
 <style>
 .card{position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 42%,rgba(20,44,78,.4),rgba(0,0,0,.9) 70%);z-index:6;touch-action:pan-y}
 .card>div{max-width:440px;width:100%;margin:auto;text-align:center}
-.card h1{font:700 clamp(34px,10.5vw,52px)/1 Inter,sans-serif;margin:6px 0 12px;letter-spacing:.02em}
-.card h2{font:700 26px/1.1 Inter,sans-serif;margin:0 0 6px}
+.card h1{font:expanded 800 clamp(30px,9vw,48px)/1.05 Archivo,sans-serif;margin:6px 0 12px;letter-spacing:.01em}
+.card h2{font:semi-expanded 800 26px/1.1 Archivo,sans-serif;margin:0 0 6px}
 .card p{margin:0 0 12px;color:#d9e6ef}
 .langs{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
 .langs button{min-height:44px;padding:0 18px;font-size:14px;background:transparent;border-color:rgba(110,205,255,.4)}
@@ -52,18 +53,18 @@ a{color:var(--cy)}
 .small{font-size:12px;color:var(--dim);margin-top:16px}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 4px}
 .stats div{border:1px solid rgba(110,205,255,.25);border-radius:12px;padding:10px 4px}
-.stats b{display:block;font:700 22px/1.1 "JetBrains Mono",monospace;color:var(--am)}
+.stats b{display:block;font:semi-condensed 700 22px/1.1 Archivo,sans-serif;color:var(--am)}
 .stats span{font-size:12px;color:#b9cddd}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .alb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .tile{position:relative;padding:0;min-height:0;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid rgba(110,205,255,.35);background:#050a12;display:block}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
 .tile.locked img{filter:blur(8px) grayscale(1) brightness(.35)}
-.tile span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:600 11px/1.2 Inter,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:600 11px/1.2 Archivo,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
 .tile.new{border-color:var(--am);box-shadow:0 0 12px rgba(255,196,120,.45)}
 .tile.gold{border-color:#ffd36a;box-shadow:0 0 14px rgba(255,211,106,.5)}
 .tile.gold::before{content:'★';position:absolute;top:4px;left:7px;color:#ffd36a;font-size:15px;text-shadow:0 0 6px #000;z-index:1}
-.tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:700 9px/1 "JetBrains Mono",monospace;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
+.tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:semi-condensed 700 9px/1 Archivo,sans-serif;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
 .cred{text-align:left!important}
 .cred ul{list-style:none;padding:0;margin:12px 0}
 .cred li{padding:10px 0;border-bottom:1px solid rgba(110,205,255,.18);font-size:13px;color:#d9e6ef}
@@ -75,14 +76,14 @@ a{color:var(--cy)}
 @media (min-aspect-ratio:4/5){#title{background-size:auto,auto 100%}}
 #title .langs{margin-bottom:10px}
 #title>.t-wrap{margin:0 auto;max-width:460px;flex:1 0 auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom))}
-#title h1{font:700 clamp(30px,9.2vw,54px)/1.08 Inter,sans-serif;letter-spacing:.12em;margin:2.5vh 0 8px;text-wrap:balance;text-shadow:0 2px 18px #000}
+#title h1{font:expanded 800 clamp(28px,8.6vw,52px)/1.06 Archivo,sans-serif;letter-spacing:.05em;margin:2.5vh 0 8px;text-wrap:balance;text-shadow:0 2px 18px #000}
 .t-sub{font-size:clamp(11px,3.1vw,15px);text-wrap:balance;color:var(--cy);letter-spacing:.06em;margin:0!important;text-shadow:0 1px 8px #000}
 .t-art{flex:1 0 22vh}
 .t-bot p{text-shadow:0 1px 8px #000}
 #t-tag{font-size:15px}
 .routes{display:flex;gap:6px;margin:4px 0 12px}
 .routes button{flex:1;min-height:54px;padding:6px 4px;border-radius:12px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.6);border-color:rgba(110,205,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.routes button small{font:400 10.5px/1.2 "JetBrains Mono",monospace;color:var(--dim)}
+.routes button small{font:semi-condensed 400 10.5px/1.2 Archivo,sans-serif;color:var(--dim)}
 .routes button[aria-checked=true]{border-color:var(--cy);background:rgba(110,205,255,.2)}
 .routes button[aria-checked=true] small{color:var(--cy)}
 .routes button:disabled{opacity:.6;cursor:default}
@@ -130,29 +131,32 @@ a{color:var(--cy)}
 #obj-k{display:block;color:var(--am);font-size:11px;letter-spacing:.08em;margin-bottom:2px}
 .cos{font-size:10px;color:#8fb6d2;margin-top:7px;letter-spacing:.05em}
 .cos b{display:block;font-size:13px;color:var(--ink);letter-spacing:0}
-#tmr{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));font:700 18px/1 "JetBrains Mono",monospace}
-#toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(16px,4.4vw,21px)/1.3 Inter,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
-#toast small{display:block;font:400 12px/1.4 "JetBrains Mono",monospace;color:var(--cy);margin-top:6px}
+#tmr{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));font:semi-condensed 700 18px/1 Archivo,sans-serif}
+#toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(16px,4.4vw,21px)/1.3 Archivo,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
+#toast small{display:block;font:semi-condensed 400 12px/1.4 Archivo,sans-serif;color:var(--cy);margin-top:6px}
 #en{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:120px;height:6px;border-radius:3px;background:rgba(110,205,255,.18);overflow:hidden}
 #en i{display:block;height:100%;width:100%;background:var(--cy)}
 #stick{position:absolute;left:24px;bottom:max(40px,env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:1px solid rgba(110,205,255,.35)}
 #knob{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(110,205,255,.25);border:1px solid var(--cy)}
-#boost{position:absolute;right:20px;bottom:max(40px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;pointer-events:auto;font:700 13px/1 "JetBrains Mono",monospace;padding:0;border-color:var(--am);background:rgba(255,196,120,.14)}
+#fire{position:absolute;right:24px;bottom:calc(max(40px,env(safe-area-inset-bottom)) + 102px);width:76px;height:76px;border-radius:50%;pointer-events:auto;font:semi-condensed 800 12px/1 Archivo,sans-serif;letter-spacing:.06em;padding:0;border-color:rgba(110,205,255,.5);background:rgba(110,205,255,.1);color:#b9cddd}
+#fire.ready{border-color:var(--ok);background:rgba(91,227,138,.3);color:var(--ink);box-shadow:0 0 18px rgba(91,227,138,.65)}
+#boost{position:absolute;right:20px;bottom:max(40px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;pointer-events:auto;font:semi-condensed 700 13px/1 Archivo,sans-serif;padding:0;border-color:var(--am);background:rgba(255,196,120,.14)}
 #rc{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 30px);pointer-events:auto;min-height:36px;font-size:12px;padding:0 12px}
-#mk{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;font:700 11px/1 "JetBrains Mono",monospace;color:var(--am);text-align:center;width:140px;margin-left:-70px}
+#mk{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;font:semi-condensed 700 11px/1 Archivo,sans-serif;color:var(--am);text-align:center;width:140px;margin-left:-70px}
 #mk i{display:block;width:16px;height:16px;margin:0 auto 4px;border:2px solid var(--am);transform:rotate(45deg)}
 #arw{position:fixed;left:0;top:0;width:30px;height:30px;z-index:3;pointer-events:none;display:none}
 #fl{position:fixed;inset:0;background:#fff8ee;opacity:0;pointer-events:none;z-index:4}
-#big{position:fixed;left:0;right:0;top:14%;z-index:4;text-align:center;font:700 clamp(21px,5.8vw,36px)/1.2 Inter,sans-serif;padding:0 20px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 16px #000}
-#big small{display:block;font:700 12px/1.4 "JetBrains Mono",monospace;color:var(--cy);letter-spacing:.08em;margin-bottom:6px}
-#big .num{font-family:"JetBrains Mono",monospace}
+#big{position:fixed;left:0;right:0;top:14%;z-index:4;text-align:center;font:expanded 700 clamp(20px,5.4vw,34px)/1.2 Archivo,sans-serif;padding:0 20px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:0 2px 16px #000}
+#big small{display:block;font:semi-condensed 700 12px/1.4 Archivo,sans-serif;color:var(--cy);letter-spacing:.08em;margin-bottom:6px}
+#big .num{font-stretch:100%;font-variant-numeric:tabular-nums}
+#big .go{display:block;font-size:clamp(34px,10vw,56px);color:var(--bad);letter-spacing:.04em}
 /* spectrograph */
 #spec{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(40px,env(safe-area-inset-bottom)) + 124px);width:min(92vw,440px);z-index:5;padding:12px 14px 12px;border:1px solid rgba(110,205,255,.45);border-radius:14px;background:rgba(3,10,22,.86);touch-action:none}
 .sp-h{display:flex;justify-content:space-between;font-size:11px;color:var(--cy);letter-spacing:.06em}
-#sp-t{font:600 15px/1.3 Inter,sans-serif;margin:6px 0 22px}
+#sp-t{font:600 15px/1.3 Archivo,sans-serif;margin:6px 0 22px}
 #sp-bar{position:relative;height:36px;border-radius:6px;background:linear-gradient(90deg,#5a00b8 0%,#2a2aff 13%,#00c8ff 30%,#00e060 37%,#9cff00 50%,#ffee00 60%,#ff9a00 72%,#ff2a00 85%,#7a0000 100%);touch-action:none;cursor:ew-resize}
 #sp-cur{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px #fff;left:50%}
-#sp-bar em{position:absolute;top:-17px;transform:translateX(-50%);font:700 10px/1 "JetBrains Mono",monospace;font-style:normal;color:#fff;background:rgba(0,0,0,.6);padding:2px 4px;border-radius:3px}
+#sp-bar em{position:absolute;top:-17px;transform:translateX(-50%);font:semi-condensed 700 10px/1 Archivo,sans-serif;font-style:normal;color:#fff;background:rgba(0,0,0,.6);padding:2px 4px;border-radius:3px}
 .sp-s{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);margin-top:7px}
 #sp-p{height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin-top:8px;overflow:hidden}
 #sp-p i{display:block;height:100%;width:0;background:var(--am)}
@@ -161,7 +165,7 @@ a{color:var(--cy)}
 #quiz>div{width:min(92vw,440px);border:1px solid rgba(110,205,255,.5);border-radius:16px;padding:16px;background:rgba(2,8,18,.92)}
 #q-k{font-size:12px;color:var(--am);letter-spacing:.08em}
 #q-s{font-size:12px;color:#9fc3dc;margin-top:2px}
-#q-t{font:600 19px/1.3 Inter,sans-serif;margin:12px 0 6px}
+#q-t{font:600 19px/1.3 Archivo,sans-serif;margin:12px 0 6px}
 .wave{display:flex;gap:3px;align-items:center;height:18px;margin-top:8px}
 .wave i{flex:1;height:30%;background:var(--cy);border-radius:2px;opacity:.7;animation:wv .9s ease-in-out infinite alternate}
 .wave i:nth-child(3n){animation-delay:-.3s}.wave i:nth-child(3n+1){animation-delay:-.6s}.wave i:nth-child(4n){animation-duration:.6s}
@@ -187,12 +191,12 @@ a{color:var(--cy)}
 @keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
 #rv-poi{position:absolute;width:46px;height:46px;margin:-23px;border:2px solid var(--am);border-radius:50%;pointer-events:none;animation:poi 1.6s ease-out infinite}
 @keyframes poi{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
-#rv-corrupt{position:absolute;left:0;right:0;top:40%;text-align:center;font:700 13px/1.4 "JetBrains Mono",monospace;color:var(--bad);letter-spacing:.12em}
+#rv-corrupt{position:absolute;left:0;right:0;top:40%;text-align:center;font:semi-condensed 700 13px/1.4 Archivo,sans-serif;color:var(--bad);letter-spacing:.12em}
 #rv-panel{position:absolute;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;padding:30px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 26px,#000 60%);touch-action:pan-y}
 #rv-panel>div{max-width:520px;margin:0 auto}
 #rv-badge{font-size:12px;letter-spacing:.08em;color:var(--am)}
 .st-lost #rv-badge,.st-locked #rv-badge{color:var(--bad)}
-#rv-name{font:700 24px/1.15 Inter,sans-serif;margin:6px 0 2px}
+#rv-name{font:semi-expanded 800 24px/1.15 Archivo,sans-serif;margin:6px 0 2px}
 #rv-where{font-size:11px;color:var(--cy)}
 #rv-fact{font-size:15px;line-height:1.45;color:#e4edf4;margin:10px 0}
 #rv-ans{font-size:14px;color:var(--ok);margin:8px 0}
@@ -211,6 +215,7 @@ a{color:var(--cy)}
   <button id="rc" class="mono">Recenter</button>
   <div id="toast"></div>
   <div id="stick"><div id="knob"></div></div>
+  <button id="fire" hidden>SCAN</button>
   <button id="boost">BOOST</button>
   <div id="en"><i id="en-i"></i></div>
 </div>
@@ -436,7 +441,10 @@ const TX = {
     sw1: ['Mercury is swallowed.', 'RED GIANT'], sw2: ['Venus is swallowed.', 'RED GIANT'], sw3: ['Earth may be swallowed too: astronomers are still not sure.', 'RED GIANT'],
     burn: ['The red giant’s surface caught you.', '−25 ENERGY'], neb: ['Its outer layers drift away: a planetary nebula. At the centre, a white dwarf.', 'THE END OF THE SUN'],
     ofut2: 'Fly through the glowing shells to the white dwarf', wd: 'WHITE DWARF',
-    omars: 'Scan 3 places on Mars where water left its mark. Fly low over each one', scan: 'SCAN', scank: 'SCAN',
+    omars: 'Fly close to 3 places where water left its mark and fire the scanner. Never touch Mars', scan: 'SCAN', scank: 'SCAN',
+    mnames: ['NORTH POLAR CAP', 'KASEI VALLES', 'JEZERO CRATER'], inr: 'IN RANGE · FIRE', oor: ['Out of range: get closer to the marker.', 'NO SIGNAL'],
+    lowalt: ['Low altitude!', 'PULL UP'], gameover: 'You crashed into Mars', retry: ['Again: fly low, but never touch the surface.', 'RETRY'],
+    xcredk: 'OTHER IMAGES', xcred: [['Mars globe', 'Colour: NASA/JPL/USGS, Viking MDIM 2.1 mosaic. Relief: NASA/GSFC, MOLA Science Team. Public domain.', 'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m']],
     mtx: ['North polar cap: water ice and frozen carbon dioxide.', 'Kasei Valles: huge floods carved these channels long ago.', 'Jezero crater: an ancient lake and river delta. Perseverance is here.'],
     crash: ['Too low! You hit the Martian surface.', '−20 ENERGY'],
 
@@ -501,7 +509,10 @@ const TX = {
     sw1: ['Mercurio es engullido.', 'GIGANTE ROJA'], sw2: ['Venus es engullido.', 'GIGANTE ROJA'], sw3: ['Quizá también engulla la Tierra: los astrónomos aún no lo saben seguro.', 'GIGANTE ROJA'],
     burn: ['Te alcanzó la superficie de la gigante roja.', '−25 ENERGÍA'], neb: ['Sus capas externas se alejan: una nebulosa planetaria. En el centro, una enana blanca.', 'EL FINAL DEL SOL'],
     ofut2: 'Atraviesa las capas brillantes hasta la enana blanca', wd: 'ENANA BLANCA',
-    omars: 'Escanea 3 lugares de Marte donde el agua dejó huella. Vuela bajo sobre cada uno', scan: 'ESCANEAR', scank: 'ESCANEO',
+    omars: 'Acércate a 3 lugares donde el agua dejó huella y dispara el escáner. No toques nunca Marte', scan: 'ESCANEAR', scank: 'ESCANEO',
+    mnames: ['CASQUETE NORTE', 'KASEI VALLES', 'CRÁTER JEZERO'], inr: 'A TIRO · DISPARA', oor: ['Fuera de alcance: acércate a la marca.', 'SIN SEÑAL'],
+    lowalt: ['¡Altitud baja!', 'SUBE'], gameover: 'Te estrellaste contra Marte', retry: ['Otra vez: vuela bajo, pero sin tocar la superficie.', 'REINTENTO'],
+    xcredk: 'OTRAS IMÁGENES', xcred: [['Globo de Marte', 'Color: NASA/JPL/USGS, mosaico Viking MDIM 2.1. Relieve: NASA/GSFC, equipo científico de MOLA. Dominio público.', 'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m']],
     mtx: ['Casquete polar norte: hielo de agua y dióxido de carbono congelado.', 'Kasei Valles: grandes inundaciones excavaron estos cauces hace mucho.', 'Cráter Jezero: un antiguo lago con el delta de un río. Aquí está Perseverance.'],
     crash: ['¡Demasiado bajo! Tocaste la superficie de Marte.', '−20 ENERGÍA'],
 
@@ -615,10 +626,15 @@ function glowTex(stops) { const c = document.createElement('canvas'); c.width = 
 const GLOW = glowTex([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,245,230,.8)'], [.45, 'rgba(160,190,255,.16)'], [1, 'rgba(0,0,0,0)']]);
 const SOFT = glowTex([[0, 'rgba(255,255,255,.55)'], [.5, 'rgba(255,255,255,.18)'], [1, 'rgba(0,0,0,0)']]);
 const glow = (col, s = 1, op = 1, tex = GLOW) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: col, ...ADD, opacity: op })); sp.scale.setScalar(s); return sp; };
-function label(txt, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '700 40px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillText(txt, 64, 34);
+function label(txt, col) { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'); g.font = '800 40px Archivo, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'condensed'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillText(txt, 64, 34);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(6, 3, 1); return s; }
-function wlabel(txt, col) { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.font = '700 34px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8; g.fillText(txt, 256, 34);
+function wlabel(txt, col) { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.font = '700 34px Archivo, sans-serif'; if ('fontStretch' in g) g.fontStretch = 'semi-condensed'; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8; g.fillText(txt, 256, 34);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(28, 3.5, 1); return s; }
+// Mars: Viking colour mosaic + MOLA relief as a normal map (both public domain), aligned so that u = longitude/360 + 0.25
+const MARS = { tex: null, nrm: null, started: false, cb: null };
+function loadMars() { if (MARS.started) return; MARS.started = true; const tl = new THREE.TextureLoader();
+  tl.load('img/mars_color.jpg', t => { t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); MARS.tex = t; if (MARS.cb) MARS.cb(); });
+  tl.load('img/mars_normal.jpg', t => { MARS.nrm = t; if (MARS.cb) MARS.cb(); }); }
 function noiseTex(w, h, base, cols, n, a, sz, extra) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h);
   for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = a * rnd(); g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 2 + rnd() * sz, 1.5 + rnd() * sz * .6, rnd() * 3, 0, 6.283); g.fill(); }
   g.globalAlpha = 1; if (extra) extra(g, w, h); return new THREE.CanvasTexture(c); }
@@ -670,7 +686,9 @@ const endStick = e => { if (e.pointerId === stickId) { stickId = null; sdx = sdy
 addEventListener('pointerup', endStick); addEventListener('pointercancel', endStick);
 const bt = $('boost');
 bt.addEventListener('pointerdown', e => { e.stopPropagation(); boosting = true; }); bt.addEventListener('pointerup', () => boosting = false); bt.addEventListener('pointerleave', () => boosting = false);
-const keys = {}; addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') boosting = true; }); addEventListener('keyup', e => { keys[e.key] = false; if (e.key === ' ') boosting = false; });
+let fireReq = false;
+$('fire').addEventListener('pointerdown', e => { e.stopPropagation(); fireReq = true; });
+const keys = {}; addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') boosting = true; if (e.key === 'f' || e.key === 'F') fireReq = true; }); addEventListener('keyup', e => { keys[e.key] = false; if (e.key === ' ') boosting = false; });
 function readInput() {
   let x = 0, y = 0;
   if (stickId !== null) { x = clamp(sdx / 60, -1, 1); y = clamp(-sdy / 60, -1, 1); }
@@ -827,7 +845,7 @@ function reveal(id, state, mode) {
   $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
   $('rv-cred').textContent = `${T('cred')}: ${c.credit} · ${c.lic === 'pd' ? T('pd') : c.lic === 'ligo' ? T('ligoL') : 'CC BY 4.0'}`;
   $('rv-corrupt').hidden = state !== 'lost'; $('rv-corrupt').textContent = state === 'lost' ? (lang === 'es' ? '▒▒ SEÑAL PERDIDA ▒▒' : '▒▒ SIGNAL LOST ▒▒') : '';
-  $('rv-go').textContent = mode === 'game' ? T('cont') : T('close');
+  $('rv-go').textContent = mode === 'game' ? T('cont') : T('close'); $('fire').textContent = T('scan');
   $('rv-poi').hidden = true;
   rv.hidden = false; rv.classList.remove('in'); void rv.offsetWidth; rv.classList.add('in');
   $('rv-panel').scrollTop = 0;
@@ -850,6 +868,8 @@ function openCredits() {
   const ul = $('c-list'); ul.innerHTML = '';
   CARDS.forEach(c => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c[lang].name; const a = document.createElement('a'); a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.src.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
     li.append(b, `${c.credit} · `, c.lic === 'pd' ? T('pd') : '', ...(c.lic === 'ligo' ? [Object.assign(document.createElement('a'), { href: 'https://www.ligo.caltech.edu/page/image-use-policy', target: '_blank', rel: 'noopener', textContent: T('ligoL') })] : []), ...(c.lic === 'by' ? [Object.assign(document.createElement('a'), { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY 4.0' })] : []), document.createElement('br'), a); ul.append(li); });
+  const xh = document.createElement('li'); xh.innerHTML = `<b>${T('xcredk')}</b>`; ul.append(xh);
+  T('xcred').forEach(([w, txt, href]) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = w; li.append(b, txt, document.createElement('br'), Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: href.replace(/^https?:\/\/(www\.)?/, '') })); ul.append(li); });
   const mh = document.createElement('li'); mh.innerHTML = `<b>${T('musk')}</b>${T('musNote')}`; ul.append(mh);
   T('musList').forEach(([w, src, href]) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = w; li.append(b, src);
     if (href) { li.append(document.createElement('br')); li.append(Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: href.replace(/^https?:\/\/(www\.)?/, '') })); } ul.append(li); });
@@ -1419,33 +1439,65 @@ const LEVELS = [
         if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('ring', 'warp'); }
       }
     } },
-  // 17 Mars today: scan the places where water left its mark
+  // 17 Mars today: fly close to the places where water left its mark and fire the scanner; touching Mars is game over
   { build() {
-      const L = { M: V3(0, 0, -150), R: 26, rot: 0, got: 0, warn: -9 };
-      L.tg = [[84, 0], [24, -65], [18.4, 77.5]].map(([la, lo], k) => ({ v: ll2v(la, lo).multiplyScalar(L.R), k, got: false, p: V3(0, 0, 0) }));
+      const L = { M: V3(0, 0, -150), R: 26, rot: -1.2, got: 0, warn: -9, oorT: -9, beep: 0, beamT: 0, crash: 0 };
+      L.tg = [[84, 0], [24.6, -65], [18.4, 77.6]].map(([la, lo], k) => ({ v: ll2v(la, lo).multiplyScalar(L.R), k, got: false, p: V3(0, 0, 0), n: V3(0, 0, 0) }));
       setDist(2.38e-5);
-      const tex = noiseTex(512, 256, '#b0542e', ['#7a3419', '#c46a3c', '#8c4024', '#d8885a'], 900, .5, 22, (g, w, h) => {
-        g.fillStyle = 'rgba(246,246,250,.95)'; g.fillRect(0, 0, w, h * .06); g.fillRect(0, h * .95, w, h * .05);
-        g.strokeStyle = 'rgba(70,24,10,.75)'; g.lineWidth = 5; g.beginPath(); g.moveTo(w * .6, h * .55); g.bezierCurveTo(w * .65, h * .52, w * .72, h * .57, w * .79, h * .53); g.stroke(); });
-      L.mars = new THREE.Mesh(new THREE.SphereGeometry(L.R, 48, 24), new THREE.MeshLambertMaterial({ map: tex })); L.mars.position.copy(L.M);
-      const lamp = new THREE.DirectionalLight(0xffffff, 1.15); lamp.position.set(-1, .35, .8); const atm = glow(0xff9a70, L.R * 2.7, .16, SOFT); atm.position.copy(L.M);
-      world.add(L.mars, lamp, new THREE.AmbientLight(0x2a2222), atm);
+      const fall = noiseTex(512, 256, '#b0542e', ['#7a3419', '#c46a3c', '#8c4024', '#d8885a'], 900, .5, 22);   // until the real map has loaded
+      const mat = new THREE.MeshStandardMaterial({ map: MARS.tex || fall, normalMap: MARS.nrm, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 1, metalness: 0 });
+      L.mars = new THREE.Mesh(new THREE.SphereGeometry(L.R, 96, 48), mat); L.mars.position.copy(L.M); L.mars.rotation.y = L.rot;
+      MARS.cb = () => { if (lvl !== L) return; mat.map = MARS.tex || fall; mat.normalMap = MARS.nrm; mat.needsUpdate = true; };
+      const lamp = new THREE.DirectionalLight(0xfff2e6, 1.5); lamp.position.set(-1, .45, .9); const atm = glow(0xff9a70, L.R * 2.6, .14, SOFT); atm.position.copy(L.M);
+      world.add(L.mars, lamp, new THREE.AmbientLight(0x4a4040), atm);
       L.moons = [[44, .5, 1.4], [72, .2, 1]].map(([r, w, sz]) => { const g = glow(0xbfb6a8, sz * 2); world.add(g); return { g, r, w, a: rnd() * 6 }; });
-      L.tg.forEach(o => { o.mk = glow(0x6fe0ff, 7, .9); world.add(o.mk); });
+      L.tg.forEach(o => { o.mk = glow(0x6fe0ff, 6, .9); o.ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 3, 40), new THREE.MeshBasicMaterial({ color: 0x6fe0ff, ...ADD, opacity: .7, side: THREE.DoubleSide })); world.add(o.mk, o.ring); });
+      const bg = new THREE.CylinderGeometry(.16, .16, 1, 10, 1, true); bg.translate(0, .5, 0);
+      L.beam = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0x8ff0ff, ...ADD, opacity: 0, side: THREE.DoubleSide })); L.beam.frustumCulled = false; world.add(L.beam);
+      L.beamC = new THREE.Mesh(bg.clone(), new THREE.MeshBasicMaterial({ color: 0xffffff, ...ADD, opacity: 0, side: THREE.DoubleSide })); L.beamC.frustumCulled = false; L.beamC.scale.set(.35, 1, .35); L.beam.add(L.beamC);
+      L.hitG = glow(0x8ff0ff, 1, 0, SOFT); world.add(L.hitG);
       ship.position.set(0, 18, 40); pitch = -.1;
+      $('fire').hidden = false; $('fire').textContent = T('scan');
       dustMat.uniforms.uC.value.setRGB(1, .85, .75); dustMat.uniforms.uA.value = .25;
       setObj('omars'); return L; },
     update(L, dt, t) {
-      L.rot += dt * .06; L.mars.rotation.y = L.rot;
+      // crashed: show GAME OVER, then the stop starts again
+      if (L.crash > 0) { L.crash -= dt; L.burst.material.uniforms.uA.value = Math.max(0, L.crash / 2.6); const a = L.burst.geometry.attributes.position, k = 1 + (2.6 - L.crash) * 14;
+        L.bv.forEach((v, i) => a.setXYZ(i, L.bp.x + v.x * k, L.bp.y + v.y * k, L.bp.z + v.z * k)); a.needsUpdate = true;
+        if (L.crash <= 0) { $('big').style.opacity = 0; return 'crash'; } return; }
+      L.rot += dt * .05; L.mars.rotation.y = L.rot;
       L.moons.forEach(m => { m.a += m.w * dt; m.g.position.set(L.M.x + m.r * Math.cos(m.a), L.M.y + 4, L.M.z + m.r * Math.sin(m.a)); });
-      let near = null, nd = 1e9; const Y = V3(0, 1, 0);
-      L.tg.forEach(o => { const v = o.v.clone().applyAxisAngle(Y, L.rot); o.p.copy(v).add(L.M); o.mk.position.copy(o.p).addScaledVector(v.normalize(), 1.6); if (o.got) return;
-        o.mk.scale.setScalar(6 + 1.5 * Math.sin(t * 5)); const d = o.p.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
-        if (d < 13) { o.got = true; o.mk.material.color.set(0x5be38a); L.got++; chime(); flash = Math.max(flash, .3); toast([T('mtx')[o.k], `${T('scank')} ${L.got}/3`]); } });
-      if (L.M.distanceTo(ship.position) < L.R + 3) { pushOut(L.M, L.R + 12); damage(20); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('crash')); } if (hazard(t)) return 'restart'; }
-      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('mars', 'warp'); return; }
-      marker(near ? near.p : null, `${T('scan')} ${L.got + 1}/3`);
-      if (L.got >= 3) { L.done = true; L.wait = 2; }
+      const Y = V3(0, 1, 0); let near = null, nd = 1e9, ready = null;
+      L.tg.forEach(o => { o.n.copy(o.v).applyAxisAngle(Y, L.rot).normalize(); o.p.copy(o.n).multiplyScalar(L.R).add(L.M);
+        o.mk.position.copy(o.p).addScaledVector(o.n, .6); o.ring.position.copy(o.p).addScaledVector(o.n, .25); o.ring.lookAt(o.ring.position.clone().add(o.n));
+        if (o.got) return;
+        const toS = ship.position.clone().sub(o.p), d = toS.length(), facing = toS.dot(o.n) / d;
+        o.mk.scale.setScalar(5 + 1.5 * Math.sin(t * 5)); o.ring.scale.setScalar(1 + .25 * Math.sin(t * 3));
+        if (d < nd) { nd = d; near = o; } if (d < 30 && facing > .2 && (!ready || d < ready.d)) ready = Object.assign(o, { d }); });
+      $('fire').classList.toggle('ready', !!ready && !L.done);
+      // the scanner beam
+      if (L.beamT > 0) { L.beamT -= dt; L.beam.material.opacity = .8 * Math.max(0, L.beamT / .7); L.beamC.material.opacity = Math.max(0, L.beamT / .7); L.beam.scale.x = L.beam.scale.z = 1 + 1.5 * (.7 - L.beamT); L.hitG.material.opacity = .5 * Math.max(0, L.beamT / .7); L.hitG.scale.setScalar(4 + (0.7 - L.beamT) * 14); }
+      if (fireReq) { fireReq = false; if (!L.done) {
+        const end = ready ? ready.p.clone() : ship.position.clone().addScaledVector(fwd, 28);
+        const st = ship.position.clone().addScaledVector(fwd, 1.2), dir = end.clone().sub(st); L.beam.position.copy(st); L.beam.quaternion.setFromUnitVectors(V3(0, 1, 0), dir.clone().normalize()); L.beam.scale.set(1, dir.length(), 1);
+        L.beamT = .7; L.hitG.position.copy(end);
+        sfx(ready ? 1320 : 520, .35, 'square', .05, ready ? 1.6 : .6);
+        if (ready) { ready.got = true; ready.mk.material.color.set(0x5be38a); ready.ring.material.color.set(0x5be38a); L.got++; chime(); flash = Math.max(flash, .3); toast([T('mtx')[ready.k], `${T('scank')} ${L.got}/3`]); }
+        else if (t - L.oorT > 2) { L.oorT = t; toast(T('oor')); } } }
+      // altitude: warn when low, game over on contact
+      const alt = L.M.distanceTo(ship.position) - L.R;
+      if (alt < 5 && !L.done) { L.beep -= dt; if (L.beep <= 0) { L.beep = .18 + alt * .06; sfx(990, .06, 'square', .035); } if (t - L.warn > 3) { L.warn = t; toast(T('lowalt')); } }
+      if (L.done && alt < 3) ship.position.sub(L.M).setLength(L.R + 3).add(L.M);   // scan finished: no crash while the signal decodes
+      if (alt < .8 && !L.done) {
+        L.crash = 2.6; stopHits++; ship.visible = false; toastT = 0; $('toast').style.opacity = 0; steer = false; cap = 0; speed = 0; flash = 2.2; shake = 2.2; marker(null); $('fire').hidden = true;
+        sfx(60, 2.2, 'sawtooth', .14, .3); sfx(140, 1.2, 'square', .06, .2);
+        L.bp = ship.position.clone(); L.bv = []; const P = [], Cc = []; for (let i = 0; i < 600; i++) { const v = runit().multiplyScalar(.3 + rnd()); L.bv.push(v); P.push(L.bp.x, L.bp.y, L.bp.z); Cc.push(1, .5 + .4 * rnd(), .2); }
+        L.burst = cloud(P, Cc, 2.6, 1); world.add(L.burst);
+        $('big').innerHTML = `<small>${T('gameover')}</small><span class="go">GAME OVER</span>`; $('big').style.opacity = 1; return;
+      }
+      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) { $('fire').hidden = true; decode('mars', 'warp'); } return; }
+      marker(near ? near.p : null, near === ready && ready ? T('inr') : near ? `${T('mnames')[near.k]}` : '');
+      if (L.got >= 3) { L.done = true; L.wait = 2; $('fire').classList.remove('ready'); }
     } },
 ];
 let finalTime = 0;
@@ -1459,6 +1511,8 @@ function enter(i) {
   if (fly) { $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
   scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
+  if (R[pos + 1] === 17 || i === 17) loadMars();
+  $('fire').hidden = true; fireReq = false;
   if (fly) { ship.visible = true; placeShip(); fadeTo(musFor(pos)); preCard(LVCARD[i]); preCard(LVCARD[R[pos + 1]]); warmTrack(pos + 1 < R.length - 1 ? musFor(pos + 1) : 'quaerendo'); }
   lvl = LEVELS[i].build();
   if (fly) { save = { v: 3, route, pos, lvl: i, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
@@ -1528,6 +1582,7 @@ function frame(now) {
       else startWarp();
     }
     if (r === 'restart') restartStop('restart');
+    else if (r === 'crash') restartStop('retry');
     else if (noEnergy && phase === 'play') { noEnergy = false; restartStop('noen'); }
     if (r === 'end') return finish();
   }
