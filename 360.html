@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Bang 360</title>
+<meta name="claude:search" content="An interactive 360-degree journey from the Big Bang to the far future, set to an organ arrangement of a Bach prelude. Move your phone or drag to look around the expanding universe, and hold your gaze on encrypted signals to decode hidden messages. Dark cosmic visuals with a sci-fi HUD, like a planetarium dome or a space game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic, quiet, a little mysterious
+   IDEA: a planetarium dome you stand inside, with a mission console overlaid
+   PICTURE: the live 360 universe itself, filling the screen
+   COLOUR and TYPE: deep space black, warm white, cyan HUD, amber for hidden signals; Inter + JetBrains Mono
+   LAYOUT: full-bleed canvas, HUD in the corners, one centred card at start and end */
+:root{color-scheme:dark;--bg:#000;--ink:#fff4e4;--cy:#6ecdff;--am:#ffc478;--dim:#6f9cba}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 Inter,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:600 16px/1 Inter,system-ui,sans-serif;min-height:48px;padding:0 26px;border-radius:999px;border:1px solid var(--cy);background:rgba(110,205,255,.12);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--am);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+.card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(20,40,70,.35),rgba(0,0,0,.85) 70%);z-index:5}
+.card[hidden]{display:none}
+.card>div{max-width:440px;text-align:center}
+.card h1{font:600 clamp(30px,8vw,46px)/1.05 Inter,sans-serif;margin:0 0 14px;text-wrap:balance}
+.card p{margin:0 0 12px;color:#d9e6ef}
+.card .k{color:var(--cy);font-size:13px;margin-top:18px}
+.card ul{list-style:none;padding:0;margin:14px 0 20px;text-align:left}
+.card li{padding:8px 0;border-bottom:1px solid rgba(110,205,255,.18);font-size:15px}
+.card li b{color:var(--cy);font-weight:600;margin-right:8px}
+.card li.miss{color:#7d8b96}
+.load{font-size:13px;color:var(--dim);margin-top:10px}
+</style>
+<section class="card" id="start"><div>
+  <h1>13.8 billion years in two minutes</h1>
+  <p>Put on headphones. Move your phone to look around you, or drag the screen.</p>
+  <p>Encrypted signals appear around you. Hold the centre ring on one until it decodes. Some are hidden.</p>
+  <button id="go" disabled>Loading…</button>
+  <p class="load mono" id="ld">preparing the universe</p>
+  <p class="k mono">Music: J. S. Bach, Prelude in C major BWV 846, original arrangement</p>
+</div></section>
+<section class="card" id="end" hidden><div>
+  <h1 id="score">Signals decoded</h1>
+  <ul id="list"></ul>
+  <button id="again">Play again</button>
+</div></section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;padding:max(14px,env(safe-area-inset-top)) 16px 16px;display:none}
+#hud .tl{position:absolute;left:16px;top:14px}
+#hud .tr{position:absolute;right:16px;top:14px;text-align:right}
+#tm{font-weight:700;font-size:clamp(15px,4.2vw,20px)}
+#ep,#sg2{font-size:12px;color:var(--cy);margin-top:4px}
+#sg{font-weight:700;font-size:clamp(14px,4vw,18px)}
+#sg2{color:var(--am)}
+#ret{position:fixed;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;z-index:3;pointer-events:none;display:none}
+#arrow{position:fixed;left:0;top:0;width:30px;height:30px;z-index:3;pointer-events:none;display:none;color:var(--cy);font:700 26px/30px Inter,sans-serif;text-align:center}
+#flash{position:fixed;inset:0;background:#fff8ee;opacity:0;pointer-events:none;z-index:2}
+#rc{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:4;display:none;min-height:44px;font-size:13px;padding:0 16px}
+</style>
+<div id="hud" class="mono">
+  <div class="tl"><div id="tm">T = 0</div><div id="ep"></div></div>
+  <div class="tr"><div id="sg">SIGNALS 0/5</div><div id="sg2">HIDDEN 0/3</div></div>
+</div>
+<svg id="ret" viewBox="0 0 52 52"><circle cx="26" cy="26" r="18" fill="none" stroke="rgba(255,244,228,.55)" stroke-width="1.5"/><circle id="rp" cx="26" cy="26" r="18" fill="none" stroke="#ffc478" stroke-width="3" stroke-dasharray="113.1" stroke-dashoffset="113.1" transform="rotate(-90 26 26)"/><circle cx="26" cy="26" r="2" fill="#fff4e4"/></svg>
+<svg id="arrow" viewBox="0 0 30 30"><path d="M6 6 L26 15 L6 24 L11 15 Z" fill="#6ecdff"/></svg>
+<div id="flash"></div>
+<button id="rc" class="mono">Recentre</button>
+<audio id="mus" src="music.mp3" preload="auto"></audio>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const sstep = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const eout = (x, p = 3) => 1 - Math.pow(1 - clamp(x), p);
+const ein = (x, p = 3) => Math.pow(clamp(x), p);
+const lerp = (a, b, x) => a + (b - a) * x;
+const env = (t, a, b, fi = .3, fo = .3) => sstep(seg(t, a, a + fi)) * (1 - sstep(seg(t, b - fo, b)));
+let seed = 11;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const gauss = () => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const dirv = (yaw, pit) => { const y = yaw * Math.PI / 180, p = pit * Math.PI / 180; return V3(Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)); };
+const runit = () => V3(gauss(), gauss(), gauss()).normalize();
+
+// ---------- timing (matches the music)
+const BAR = [0]; for (let k = 1; k <= 32; k++) BAR.push(7 + 3.1 * (k - 1)); BAR.push(106.2, 109.8, 114.1);
+const T_BANG = 7, T_COL = 117, T_PING = 118, T_W0 = BAR[25], T_W1 = BAR[25] + 7.2, T_SOL = 88.4, T_EAR = BAR[29], T_FUT = BAR[33];
+const PULSES = [3.3, 4.3, 5.0, 5.55, 5.95, 6.25, 6.48, 6.66, 6.8];
+const SN_T = [BAR[22], BAR[23], BAR[24]];
+const FRONT = V3(0, 0, -1);
+
+// ---------- renderer
+const canvas = $('c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const PR = Math.min(devicePixelRatio || 1, 2);
+R.setPixelRatio(PR);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(72, 1, 0.05, 4000);
+const world = new THREE.Group(); world.matrixAutoUpdate = false; scene.add(world);
+const resize = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 82 : 66; cam.updateProjectionMatrix(); };
+addEventListener('resize', () => { resize(); if (window.__fitAll) window.__fitAll(); }); resize();
+const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+
+function glowTex(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, s]) => gr.addColorStop(o, s));
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+const GLOW = glowTex([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,245,230,.8)'], [.4, 'rgba(160,190,255,.18)'], [1, 'rgba(0,0,0,0)']]);
+function glowSprite(col) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, ...ADD, depthTest: false })); s.renderOrder = 5; return s; }
+
+// ---------- point shader shared bits
+const FRAG = `varying vec3 vC; void main(){ vec2 q=gl_PointCoord-.5; float a=exp(-dot(q,q)*14.); if(a<.03) discard; gl_FragColor=vec4(vC,a); }`;
+
+// ---------- cosmic particles: expansion -> web -> galaxies -> warp
+const NP = 30000, NCL = 200;
+const CL = []; for (let i = 0; i < NCL; i++) CL.push(runit().multiplyScalar(Math.cbrt(rnd())));
+const aP3 = new Float32Array(NP * 3), aG = new Float32Array(NP * 3), aR = new Float32Array(NP * 4), aC = new Float32Array(NP * 3), aI = new Float32Array(NP * 2);
+const S_SUN = V3(0, 0, -70);
+const GN = V3(0, .85, .5).normalize(), GE1 = V3(1, 0, 0), GE2 = new THREE.Vector3().crossVectors(GN, GE1);
+const RS = 19, AS = 50 * Math.PI / 180, B_SP = .3, R0 = 3;
+const G0C = S_SUN.clone().sub(GE1.clone().multiplyScalar(RS * Math.cos(AS)).add(GE2.clone().multiplyScalar(RS * Math.sin(AS))));
+const ARM = AS - Math.log(RS / R0) / B_SP;
+const SG = []; while (SG.length < 14) { const d = runit(); const yaw = Math.atan2(d.x, -d.z) * 180 / Math.PI, pit = Math.asin(d.y) * 180 / Math.PI; if (!(Math.abs(yaw) < 38 && pit > -40 && pit < 34) && Math.abs(pit) < 70) { const n = runit(); const e1 = new THREE.Vector3().crossVectors(Math.abs(n.y) < .95 ? V3(0, 1, 0) : V3(1, 0, 0), n).normalize(); SG.push({ c: d.multiplyScalar(150 + 70 * rnd()), n, e1, e2: new THREE.Vector3().crossVectors(n, e1), r: 7 + 5 * rnd() }); } }
+const tmp = new THREE.Vector3();
+for (let i = 0; i < NP; i++) {
+  let p = rnd() < .66 ? CL[(rnd() * NCL) | 0].clone().add(V3(gauss() * .03, gauss() * .03, gauss() * .03)) : runit().multiplyScalar(Math.cbrt(rnd()));
+  aP3.set([p.x, p.y, p.z], i * 3);
+  aR.set([.85 + .3 * rnd(), .55 + .9 * Math.min(1.2, p.length()), .45 + .55 * rnd(), 3.5 * rnd()], i * 4);
+  const k = rnd(); let g, c, w;
+  if (k < .55) {
+    const kk = rnd(); let r, a;
+    if (kk < .2) { r = Math.abs(gauss() * 3.2) + .2; a = rnd() * 6.283; c = [1, .8, .52]; w = .8; }
+    else if (kk < .88) { const ph = rnd() * 3.6 * Math.PI; r = R0 * Math.exp(B_SP * ph); if (r > 32) r = 4 + 28 * rnd(); r *= 1 + gauss() * .07; a = ph + ARM + (rnd() < .5 ? 0 : Math.PI) + gauss() * .13; c = rnd() < .07 ? [1, .45, .72] : [.58, .76, 1]; w = c[0] === 1 ? 1.6 : .9; }
+    else { r = 32 * Math.sqrt(rnd()); a = rnd() * 6.283; c = [.42, .52, .72]; w = .35; }
+    g = G0C.clone().add(GE1.clone().multiplyScalar(r * Math.cos(a))).add(GE2.clone().multiplyScalar(r * Math.sin(a))).add(GN.clone().multiplyScalar(gauss() * .6 * Math.exp(-r / 20)));
+  } else if (k < .85) {
+    const s = SG[(rnd() * SG.length) | 0]; const core = rnd() < .25; const r = (core ? Math.abs(gauss() * .12) : .05 + .95 * rnd()) * s.r;
+    const a = core ? rnd() * 6.283 : Math.log(Math.max(r / s.r, .05) / .05) / .9 + (rnd() < .5 ? 0 : Math.PI) + gauss() * .2;
+    g = s.c.clone().add(s.e1.clone().multiplyScalar(r * Math.cos(a))).add(s.e2.clone().multiplyScalar(r * Math.sin(a)));
+    c = core ? [1, .85, .6] : [.65, .78, 1]; w = 1.1;
+  } else { g = runit().multiplyScalar(260 + 160 * rnd()); c = [.85, .88, 1]; w = Math.pow(.6 + 1.6 * rnd(), 2) * .5; }
+  aG.set([g.x, g.y, g.z], i * 3); aC.set(c, i * 3);
+  aI.set([rnd() < .09 ? 44.4 + 11.6 * rnd() : 999, w], i * 2);
+}
+const cosGeo = new THREE.BufferGeometry();
+cosGeo.setAttribute('position', new THREE.BufferAttribute(aP3, 3));
+cosGeo.setAttribute('aG', new THREE.BufferAttribute(aG, 3));
+cosGeo.setAttribute('aR', new THREE.BufferAttribute(aR, 4));
+cosGeo.setAttribute('aC', new THREE.BufferAttribute(aC, 3));
+cosGeo.setAttribute('aI', new THREE.BufferAttribute(aI, 2));
+const cosMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uT: { value: 0 }, uCam: { value: V3(0, 0, 0) }, uPx: { value: PR }, uA: { value: 1 } },
+  vertexShader: `uniform float uT; uniform vec3 uCam; uniform float uPx; uniform float uA;
+  attribute vec3 aG; attribute vec4 aR; attribute vec3 aC; attribute vec2 aI; varying vec3 vC;
+  vec3 temp(float x){ vec3 c=mix(vec3(1.),vec3(1.,.9,.72),clamp(x/.35,0.,1.)); c=mix(c,vec3(1.,.72,.36),clamp((x-.35)/.85,0.,1.));
+    c=mix(c,vec3(1.,.47,.16),clamp((x-1.2)/1.4,0.,1.)); c=mix(c,vec3(.88,.32,.1),clamp((x-2.6)/2.4,0.,1.)); return mix(c,vec3(.7,.2,.08),clamp((x-5.)/15.,0.,1.)); }
+  void main(){
+    float dt=max(uT-7.,0.); float R=9.*(1.-exp(-dt/.35))+1.8*dt;
+    vec3 cen=vec3(0.,0.,-10.)*(1.-smoothstep(7.6,12.,uT));
+    vec3 pe=cen+position*R*aR.x;
+    float e=smoothstep(0.,1.,(uT-56.6-aR.w)/5.);
+    vec3 p=mix(pe,aG,e)-uCam;
+    float on=step(aI.x,uT);
+    vec3 col=mix(temp(dt*aR.y),vec3(.62,.8,1.),smoothstep(31.4,32.4,uT));
+    col=mix(col,vec3(1.,.95,.85),on*(1.-e)); col=mix(col,aC,e);
+    float w=aR.z*(2.6+3.*exp(-dt/.3))*(1.+.16*min(dt,5.));
+    w*=1.-.65*smoothstep(34.9,41.3,uT)*(1.-smoothstep(44.2,50.4,uT));
+    w*=mix(1.,1.8+4.*exp(-(uT-aI.x)/.25),on);
+    w=mix(w,aI.y,e);
+    float d=length(p);
+    float K=uT<56.6?max(14.,.9*R):mix(.9*R,95.,smoothstep(56.6,61.6,uT));
+    w*=clamp(K/max(d,.001),.2,2.6);
+    vC=col*min(w*.42,2.)*uA;
+    vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;
+    gl_PointSize=uPx*clamp(2.4+5./max(d,.1),2.,9.);
+  }`, fragmentShader: FRAG });
+const cosmic = new THREE.Points(cosGeo, cosMat); cosmic.frustumCulled = false; world.add(cosmic);
+
+// web filaments
+const LINKS = []; for (let i = 0; i < NCL; i++) for (let j = i + 1; j < NCL; j++) if (CL[i].distanceTo(CL[j]) < .2) LINKS.push([i, j]);
+const webGeo = new THREE.BufferGeometry(); const webPos = new Float32Array(LINKS.length * 6); webGeo.setAttribute('position', new THREE.BufferAttribute(webPos, 3));
+const webMat = new THREE.LineBasicMaterial({ color: 0x5aaae6, ...ADD, opacity: 0 }); const web = new THREE.LineSegments(webGeo, webMat); web.frustumCulled = false; world.add(web);
+
+// ---------- singularity dot & rings
+const dot = glowSprite(0xffffff); dot.position.copy(FRONT).multiplyScalar(10); world.add(dot);
+function ringLine(col, n = 160) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const m = new THREE.LineBasicMaterial({ color: col, ...ADD, opacity: 0, depthTest: false }); const l = new THREE.LineLoop(g, m); l.frustumCulled = false; l.renderOrder = 4; world.add(l); return l; }
+function setRing(l, d, al, op, dist = 50) {
+  l.material.opacity = op; l.visible = op > .01 && al > .001 && al < Math.PI - .001; if (!l.visible) return;
+  const a = l.geometry.attributes.position, n = a.count;
+  const e1 = new THREE.Vector3().crossVectors(Math.abs(d.y) < .95 ? V3(0, 1, 0) : V3(1, 0, 0), d).normalize(), e2 = new THREE.Vector3().crossVectors(d, e1);
+  for (let i = 0; i < n; i++) { const ph = i / n * 6.2832; tmp.copy(d).multiplyScalar(Math.cos(al)).addScaledVector(e1, Math.sin(al) * Math.cos(ph)).addScaledVector(e2, Math.sin(al) * Math.sin(ph)).multiplyScalar(dist); a.setXYZ(i, tmp.x, tmp.y, tmp.z); }
+  a.needsUpdate = true;
+}
+const RINGS = Array.from({ length: 4 }, () => ringLine(0x96d7ff));
+
+// ---------- CMB sky + expanding grid
+const cmbC = document.createElement('canvas'); cmbC.width = 512; cmbC.height = 256;
+{ const g = cmbC.getContext('2d'), im = g.createImageData(512, 256), W = [];
+  [[4, 24, 1], [9, 40, .7], [20, 70, .45]].forEach(([k, n, a]) => { for (let i = 0; i < n; i++) W.push([runit().multiplyScalar(k * (.8 + .4 * rnd())), rnd() * 6.283, a / Math.sqrt(n)]); });
+  const f = new Float32Array(512 * 256); let lo = 1e9, hi = -1e9;
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 512; x++) { const lon = (x / 512 - .5) * 6.2832, lat = (.5 - y / 256) * Math.PI; const dx = Math.sin(lon) * Math.cos(lat), dy = Math.sin(lat), dz = Math.cos(lon) * Math.cos(lat); let s = 0; for (const [K, ph, a] of W) s += a * Math.cos(K.x * dx + K.y * dy + K.z * dz + ph); f[y * 512 + x] = s; lo = Math.min(lo, s); hi = Math.max(hi, s); }
+  const st = [0, .32, .5, .68, 1], cs = [[5, 13, 71], [20, 107, 217], [140, 217, 217], [255, 199, 71], [242, 71, 15]];
+  for (let i = 0; i < f.length; i++) { const v = (f[i] - lo) / (hi - lo); let k = 0; while (k < 3 && v > st[k + 1]) k++; const u = (v - st[k]) / (st[k + 1] - st[k]); for (let c = 0; c < 3; c++) im.data[i * 4 + c] = cs[k][c] + (cs[k + 1][c] - cs[k][c]) * u; im.data[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0); }
+const cmb = new THREE.Mesh(new THREE.SphereGeometry(900, 64, 32), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cmbC), side: THREE.BackSide, ...ADD, opacity: 0 }));
+world.add(cmb);
+const gridPts = []; for (let lon = 0; lon < 360; lon += 15) for (let lat = -75; lat < 75; lat += 5) { gridPts.push(dirv(lon, lat), dirv(lon, lat + 5)); }
+for (let lat = -75; lat <= 75; lat += 15) for (let lon = 0; lon < 360; lon += 5) gridPts.push(dirv(lon, lat), dirv(lon + 5, lat));
+const grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gridPts.map(p => p.multiplyScalar(800))), new THREE.LineBasicMaterial({ color: 0x3c96d2, ...ADD, opacity: 0 }));
+world.add(grid);
+
+// ---------- supernovae
+const SN = SN_T.map((ts, k) => {
+  const az = ((360 * ts / 4) % 360), yaw = az <= 180 ? -az : 360 - az, pit = [8, -6, 12][k], d = dirv(yaw, pit);
+  const n = 900, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), pal = [[1, .55, .2], [.4, .7, 1], [.95, .88, .5], [1, .25, .2]];
+  for (let i = 0; i < n; i++) { const v = runit().multiplyScalar(.3 + .7 * rnd()); pos.set([v.x, v.y, v.z], i * 3); col.set(pal[(rnd() * 4) | 0], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aC', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.ShaderMaterial({ ...ADD, uniforms: { uR: { value: 0 }, uA: { value: 0 }, uPx: { value: PR }, uC: { value: d.clone().multiplyScalar(45) } },
+    vertexShader: `uniform float uR,uA,uPx; uniform vec3 uC; attribute vec3 aC; varying vec3 vC; void main(){ vec3 p=uC+position*uR; vC=aC*uA; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_PointSize=uPx*3.; }`, fragmentShader: FRAG });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; world.add(pts);
+  const fl = glowSprite(0xfff0e0); fl.position.copy(d).multiplyScalar(45); world.add(fl);
+  return { t: ts, d, yaw, pts, fl, ring: ringLine(0xffd2a0), ring2: ringLine(0x96c8ff) };
+});
+
+// ---------- warp streaks + sun
+const NW = 240, wsGeo = new THREE.BufferGeometry(), wsPos = new Float32Array(NW * 6); wsGeo.setAttribute('position', new THREE.BufferAttribute(wsPos, 3));
+const WS = Array.from({ length: NW }, () => [rnd() * 6.283, rnd(), .6 + .8 * rnd()]);
+const ws = new THREE.LineSegments(wsGeo, new THREE.LineBasicMaterial({ color: 0xaad2ff, ...ADD, opacity: 0, depthTest: false })); ws.frustumCulled = false; world.add(ws);
+const sun = glowSprite(0xffe2b0); world.add(sun);
+
+// ---------- solar system
+const SUN_C = V3(0, -8, -30);
+const DN = V3(0, Math.cos(.105), Math.sin(.105)), DE1 = new THREE.Vector3().crossVectors(V3(0, 0, 1), DN).normalize(), DE2 = new THREE.Vector3().crossVectors(DN, DE1);
+const ND = 9000, dA = new Float32Array(ND * 3), dCol = new Float32Array(ND * 3);
+const GAPS = [12, 18, 26, 38, 52, 64];
+for (let i = 0; i < ND; i++) { let r = Math.sqrt(25 + rnd() * (72 * 72 - 25)); for (const g of GAPS) if (Math.abs(r - g) < 2.2) r = g + Math.sign(r - g || 1) * 2.2; dA.set([r, rnd() * 6.283, gauss() * .35 * r / 30], i * 3); dCol.set(r > 40 ? [.55, .75, 1] : [1, .62, .32], i * 3); }
+const diskGeo = new THREE.BufferGeometry(); diskGeo.setAttribute('position', new THREE.BufferAttribute(dA, 3)); diskGeo.setAttribute('aC', new THREE.BufferAttribute(dCol, 3));
+const diskMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uPx: { value: PR }, uS: { value: SUN_C }, uE1: { value: DE1 }, uE2: { value: DE2 }, uN: { value: DN } },
+  vertexShader: `uniform float uT,uA,uPx; uniform vec3 uS,uE1,uE2,uN; attribute vec3 aC; varying vec3 vC;
+  void main(){ float r=position.x; float a=position.y+1.4*pow(12./r,1.5)*(uT-88.); vec3 p=uS+uE1*r*cos(a)+uE2*r*sin(a)+uN*position.z;
+  float d=length(p); vC=aC*uA*clamp(30./d,.2,2.5)*.8; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); gl_PointSize=uPx*2.4; }`, fragmentShader: FRAG });
+const disk = new THREE.Points(diskGeo, diskMat); disk.frustumCulled = false; world.add(disk);
+const PLA = GAPS.map((g, i) => { const s = glowSprite(i === 2 ? 0x80c0ff : 0xffd9a0); s.userData.a0 = rnd() * 6.283; world.add(s); return s; });
+
+// ---------- Earth
+const earth = new THREE.Group(); earth.matrixAutoUpdate = false; world.add(earth);
+const occ = new THREE.Mesh(new THREE.SphereGeometry(.99, 48, 24), new THREE.MeshBasicMaterial({ colorWrite: false })); occ.renderOrder = -1; earth.add(occ);
+const ll2v = (lat, lon) => { lat *= Math.PI / 180; lon *= Math.PI / 180; return V3(Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)); };
+const dotMat = (col, w) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uPx: { value: PR } },
+  vertexShader: `uniform float uA,uPx; varying vec3 vC; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); vec3 n=normalize((modelViewMatrix*vec4(position,0.)).xyz); float f=clamp(dot(n,normalize(-mv.xyz)),0.,1.);
+  vC=vec3(${col})*uA*${w}*(.3+.7*f); gl_Position=projectionMatrix*mv; gl_PointSize=uPx*2.2; }`, fragmentShader: FRAG });
+const landMat = dotMat('.5,.8,1.', '1.6'), oceanMat = dotMat('.22,.42,.8', '.45');
+const CITIES = [[40.4, -3.7], [51.5, -.1], [48.9, 2.35], [52.5, 13.4], [41.9, 12.5], [55.75, 37.6], [41, 28.97], [30, 31.2], [6.5, 3.4], [-1.3, 36.8], [-26.2, 28], [25.2, 55.3], [19.1, 72.9], [28.6, 77.2], [12.97, 77.6], [39.9, 116.4], [31.2, 121.5], [22.3, 114.2], [35.7, 139.7], [37.6, 127], [1.35, 103.8], [-6.2, 106.8], [-33.9, 151.2], [-37.8, 145], [40.7, -74], [34.05, -118.2], [41.9, -87.6], [19.4, -99.1], [-23.55, -46.6], [-34.6, -58.4], [-12, -77], [4.7, -74.1], [43.65, -79.4], [37.8, -122.4], [38.7, -9.1], [41.4, 2.2], [59.3, 18.1], [24.7, 46.7], [35.7, 51.4], [24.9, 67], [13.75, 100.5], [14.6, 121], [-4.3, 15.3], [33.6, -7.6], [-33.45, -70.7], [61.2, -149.9], [-36.85, 174.8], [-31.95, 115.9], [55, 82.9], [9, 38.75], [23.8, 90.4], [50.45, 30.5], [52.2, 21], [37.98, 23.7], [5.6, -.2], [14.7, -17.45], [64.15, -21.9], [49.3, -123.1], [25.8, -80.2], [3.1, 101.7]];
+const NODES = CITIES.map(([a, b]) => ll2v(a, b)).map(v => ({ v, t: 94.3 + 5.5 * rnd() })).sort((a, b) => a.t - b.t);
+const cityGeo = new THREE.BufferGeometry().setFromPoints(NODES.map(n => n.v.clone().multiplyScalar(1.004)));
+cityGeo.setAttribute('aT', new THREE.BufferAttribute(new Float32Array(NODES.map(n => n.t)), 1));
+const cityMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uT: { value: 0 }, uA: { value: 0 }, uPx: { value: PR } },
+  vertexShader: `uniform float uT,uA,uPx; attribute float aT; varying vec3 vC; void main(){ float on=step(aT,uT); vC=vec3(1.,.78,.45)*uA*on*(1.2+3.*exp(-(uT-aT)/.15)); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_PointSize=uPx*(3.5+6.*on*exp(-(uT-aT)/.2)); }`, fragmentShader: FRAG });
+earth.add(new THREE.Points(cityGeo, cityMat));
+const ARCS = [];
+for (let j = 1; j < NODES.length; j++) {
+  const ds = NODES.slice(0, j).map((n, i) => [n.v.angleTo(NODES[j].v), i]).sort((a, b) => a[0] - b[0]);
+  ds.slice(0, 2).forEach(([ang, i], q) => { if (ang < (q ? .38 : .65)) {
+    const pts = []; for (let s = 0; s <= 24; s++) { const u = s / 24; pts.push(new THREE.Vector3().copy(NODES[i].v).lerp(NODES[j].v, u).normalize().multiplyScalar(1 + .08 * ang * Math.sin(Math.PI * u))); }
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffb969, ...ADD, opacity: .55 }));
+    l.userData = { t: NODES[j].t, dur: .35 + .3 * ang }; l.geometry.setDrawRange(0, 0); earth.add(l); ARCS.push(l); } });
+}
+const limb = ringLine(0x3c8cf5), limb2 = ringLine(0x285aaa);
+const SAT = [[1.55, new THREE.Matrix4().makeRotationX(.5), .9], [1.8, new THREE.Matrix4().makeRotationZ(-.7), -.6], [2.4, new THREE.Matrix4().makeRotationAxis(V3(1, 0, .3).normalize(), 1.2), .45]].map(([r, M, sp]) => {
+  const pts = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.2832; pts.push(V3(Math.cos(a) * r, 0, Math.sin(a) * r).applyMatrix4(M)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5aa0dc, ...ADD, opacity: 0 }));
+  const sats = [0, 1, 2].map(() => { const s = glowSprite(0xb4e6ff); s.scale.setScalar(.08); return s; });
+  const g = new THREE.Group(); g.add(l, ...sats); world.add(g); return { g, l, sats, r, M, sp };
+});
+let landPts = null, oceanPts = null;
+function addEarthDots(j) {
+  const dec = s => { const b = atob(s), a = new Int16Array(b.length / 2); for (let i = 0; i < a.length; i++) a[i] = (b.charCodeAt(2 * i) | (b.charCodeAt(2 * i + 1) << 8)) << 16 >> 16; return a; };
+  const mk = (s, mat) => { const a = dec(s), pts = []; for (let i = 0; i < a.length; i += 2) pts.push(ll2v(a[i] / 100, a[i + 1] / 100)); const p = new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), mat); earth.add(p); return p; };
+  landPts = mk(j.land, landMat); oceanPts = mk(j.ocean, oceanMat);
+}
+const BEAMN = 40, bmGeo = new THREE.BufferGeometry(), bmPos = new Float32Array(BEAMN * 6); bmGeo.setAttribute('position', new THREE.BufferAttribute(bmPos, 3));
+const beams = new THREE.LineSegments(bmGeo, new THREE.LineBasicMaterial({ color: 0x8cd2ff, ...ADD, opacity: 0 })); beams.frustumCulled = false; world.add(beams);
+const BEAM = Array.from({ length: BEAMN }, () => [(rnd() * NODES.length) | 0, 106.3 + 1.7 * rnd()]);
+
+// tesseracts
+const TV = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) for (const w of [-1, 1]) TV.push([x, y, z, w]);
+const TE = []; for (let i = 0; i < 16; i++) for (let j = i + 1; j < 16; j++) if (TV[i].filter((v, k) => v !== TV[j][k]).length === 1) TE.push([i, j]);
+const TES = [0, 1].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TE.length * 6), 3)); const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xafe1ff, ...ADD, opacity: 0 })); l.frustumCulled = false; world.add(l); return l; });
+function setTess(l, t, sp, size, cen, op) {
+  l.material.opacity = op; l.visible = op > .01 && size > .01; if (!l.visible) return;
+  const P = TV.map(v => { v = v.slice(); for (const [i, j, f] of [[0, 3, .9], [1, 2, .55], [2, 3, .4], [0, 1, .18]]) { const c = Math.cos(t * f * sp), s = Math.sin(t * f * sp), a = v[i], b = v[j]; v[i] = a * c - b * s; v[j] = a * s + b * c; } const k = 1 / (2.6 - v[3]); return V3(v[0] * k, v[1] * k, v[2] * k).multiplyScalar(size).add(cen); });
+  const a = l.geometry.attributes.position; TE.forEach(([i, j], n) => { a.setXYZ(2 * n, P[i].x, P[i].y, P[i].z); a.setXYZ(2 * n + 1, P[j].x, P[j].y, P[j].z); }); a.needsUpdate = true;
+}
+
+// ---------- text sprites (signals)
+const SCR = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@*+=<>/{}[]';
+const hrand = (...k) => { let h = 2166136261; for (const v of k) h = Math.imul(h ^ (v | 0), 16777619) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+function fit(T) {
+  const hf = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) * 180 / Math.PI;
+  const w = 2 * T.dist * Math.tan(Math.min(T.wDeg, hf * .92) * Math.PI / 360); T.s.scale.set(w, w / T.aspect, 1);
+}
+function textSprite(wDeg, aspect, dir, dist = 20) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = Math.round(1024 / aspect);
+  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, ...ADD, depthTest: false })); s.renderOrder = 10;
+  s.position.copy(dir).multiplyScalar(dist); world.add(s);
+  const T = { s, c, g: c.getContext('2d'), tex, dir, wDeg, aspect, dist }; fit(T); return T;
+}
+function drawLines(T, lines, prog, seedK, frame, opts) {
+  const { g, c } = T; g.clearRect(0, 0, c.width, c.height);
+  const fs = opts.size || 96, cell = opts.cell || fs * .72;
+  g.font = `${opts.weight || 600} ${fs}px ${opts.font || 'Inter, sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (opts.label) { g.font = `700 44px "JetBrains Mono", monospace`; g.fillStyle = '#6ecdff'; g.fillText(opts.label, c.width / 2, 50); g.font = `${opts.weight || 600} ${fs}px ${opts.font || 'Inter, sans-serif'}`; }
+  const y0 = (opts.label ? 70 : 0) + (c.height - (opts.label ? 70 : 0)) / 2 - (lines.length - 1) * fs * .56;
+  lines.forEach((line, li) => { const x0 = c.width / 2 - line.length * cell / 2; [...line].forEach((ch, i) => {
+    if (ch === ' ') return; const k = li * 64 + i, thr = .55 * i / Math.max(1, line.length - 1) + .45 * hrand(seedK, k);
+    const ok = prog >= thr * .999; g.fillStyle = ok ? (opts.ink || '#fff4e4') : (opts.scr || 'rgba(110,205,255,.85)');
+    g.fillText(ok ? ch : SCR[(hrand(seedK, k, frame >> 1) * SCR.length) | 0], x0 + i * cell + cell / 2, y0 + li * fs * 1.12); }); });
+  T.tex.needsUpdate = true;
+}
+const SIG = [
+  { label: '[ 01 // PAST ]', lines: ['ALL YOU ARE', 'WAS ONCE', 'THIS SMALL'], t0: 13.5, t1: 26, yaw: 0, pit: -8 },
+  { label: '[ 02 // PAST ]', lines: ['THE FIRST LIGHT', 'STILL SURROUNDS', 'YOU'], t0: 34, t1: 48, yaw: 55, pit: 18 },
+  { label: '[ 03 // PAST ]', lines: ['THE IRON IN', 'YOUR BLOOD WAS', 'FORGED BY STARS'], t0: 75.5, t1: 88, yaw: SN[1].yaw, pit: 4 },
+  { label: '[ 04 // PRESENT ]', lines: ['STARDUST', 'THAT LEARNED', 'TO LOOK BACK'], t0: 96.5, t1: 106.4, yaw: 0, pit: 10 },
+  { label: '[ 05 // FUTURE ]', lines: ['THE UNIVERSE', 'IS STILL', 'BEING WRITTEN'], t0: 106.8, t1: 116.6, yaw: -90, pit: 6 },
+  { hid: 1, cipher: ['SIG // U1RBWSBDVVJJT1VT'], lines: ['STAY CURIOUS'], t0: 20, t1: 116.6, yaw: 180, pit: 2 },
+  { hid: 1, cipher: ['01001100 01001111 01001111 01001011', '00100000 01010101 01010000'], lines: ['LOOK UP'], t0: 40, t1: 116.6, yaw: -125, pit: -8 },
+  { hid: 1, cipher: ['?? // ZENITH'], lines: ['YOU ARE HERE', 'THE CENTER OF YOUR', 'OBSERVABLE UNIVERSE'], t0: 12, t1: 116.6, yaw: 0, pit: 80 },
+];
+SIG.forEach((s, i) => { s.dir = dirv(s.yaw, s.pit); s.T = textSprite(s.hid ? 30 : 40, s.hid ? 2.6 : 1.6, s.dir); s.p = 0; s.done = false; s.i = i; s.T.s.visible = false; });
+const HOOK = textSprite(64, 1.9, FRONT, 22), FIN = textSprite(64, 1.9, FRONT, 22);
+window.__fitAll = () => { [HOOK, FIN, ...SIG.map(s => s.T)].forEach(fit); };
+
+// ---------- controls: gyroscope or drag
+let gyro = false, qDev = new THREE.Quaternion(), qOff = new THREE.Quaternion(), needAlign = true, dragYaw = 0, dragPit = 0;
+const zee = V3(0, 0, 1), eul = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2);
+function onOri(e) {
+  if (e.alpha == null) return; gyro = true;
+  const d2r = Math.PI / 180, orient = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * d2r;
+  eul.set(e.beta * d2r, e.alpha * d2r, -e.gamma * d2r, 'YXZ'); qDev.setFromEuler(eul); qDev.multiply(q1); qDev.multiply(q0.setFromAxisAngle(zee, -orient));
+  if (needAlign) { const f = V3(0, 0, -1).applyQuaternion(qDev); qOff.setFromAxisAngle(V3(0, 1, 0), Math.atan2(f.x, -f.z)); needAlign = false; dragYaw = 0; }
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', e => { if (!drag) return; const k = cam.fov / innerHeight * Math.PI / 180; dragYaw += (e.clientX - drag[0]) * k; if (!gyro) dragPit = clamp(dragPit + (e.clientY - drag[1]) * k, -1.5, 1.5); drag = [e.clientX, e.clientY]; });
+$('rc').onclick = () => { needAlign = true; dragYaw = 0; dragPit = 0; };
+const qY = new THREE.Quaternion();
+function updateCam() {
+  if (gyro) { cam.quaternion.copy(qY.setFromAxisAngle(V3(0, 1, 0), dragYaw)).multiply(qOff).multiply(qDev); }
+  else cam.quaternion.setFromEuler(new THREE.Euler(dragPit, dragYaw, 0, 'YXZ'));
+}
+
+// ---------- audio
+const mus = $('mus'); let actx = null;
+function ping(f = 1046) { if (!actx) return; const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(.18, actx.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + 1.2); o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 1.3); }
+
+// ---------- HUD text
+const YR = 3.156e7, L10 = Math.log10;
+const A_T = [[7, -43], [8, -32], [12, L10(180)], [BAR[9], L10(3.8e5 * YR)], [BAR[13], L10(1e8 * YR)], [BAR[17], L10(4e8 * YR)], [BAR[22], L10(1e9 * YR)], [T_W0, L10(5e9 * YR)], [T_SOL, L10(9.2e9 * YR)], [T_EAR, L10(9.3e9 * YR)], [BAR[32], L10(13.8e9 * YR)]];
+const EP = [[7, 'PLANCK ERA'], [7.5, 'INFLATION'], [8.5, 'QUARK-GLUON PLASMA'], [12, 'NUCLEOSYNTHESIS'], [BAR[9], 'FIRST LIGHT'], [36.5, 'DARK AGES'], [BAR[13], 'FIRST STARS'], [BAR[17], 'GALAXIES'], [BAR[22], 'SUPERNOVAE'], [T_W0, 'MILKY WAY // SOL'], [T_SOL, 'SOLAR SYSTEM'], [T_EAR, 'EARTH // NOW'], [T_FUT, 'FUTURE']];
+const interp = (A, t) => { if (t <= A[0][0]) return A[0][1]; for (let i = 1; i < A.length; i++) if (t <= A[i][0]) return lerp(A[i - 1][1], A[i][1], (t - A[i - 1][0]) / (A[i][0] - A[i - 1][0])); return A[A.length - 1][1]; };
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function timeStr(t) {
+  if (t < T_BANG) return 'T = 0'; if (t >= T_FUT) return t > 110.5 ? 'T+ ∞' : 'T+ ' + (1 + ((hrand(t * 15 | 0) * 9) | 0)) + '.' + ((hrand(t * 15 | 0, 2) * 10) | 0) + '×10' + String((hrand(t * 15 | 0, 3) * 90 + 10) | 0).replace(/./g, c => SUP[c]) + ' yrs?';
+  const L = interp(A_T, t), s = Math.pow(10, L);
+  if (L < 0) { const e = Math.floor(L), m = Math.pow(10, L - e); return 'T+ ' + m.toFixed(1) + '×10' + String(e).replace(/./g, c => SUP[c]) + ' s'; }
+  if (s < 60) return 'T+ ' + s.toFixed(1) + ' s'; if (s < 3600) return 'T+ ' + (s / 60).toFixed(1) + ' min'; if (s < 86400) return 'T+ ' + (s / 3600).toFixed(1) + ' h';
+  const y = s / YR; if (y < 1) return 'T+ ' + Math.round(s / 86400) + ' days'; if (y < 1e6) return 'T+ ' + Math.round(y).toLocaleString('en') + ' years';
+  if (y < 1e9) return 'T+ ' + Math.round(y / 1e6) + ' million years'; return 'T+ ' + (y / 1e9).toFixed(1) + ' billion years';
+}
+
+// ---------- main loop
+let running = false, t0clock = 0, frame = 0, lastT = 0;
+const fl = $('flash'), rp = $('rp'), arrow = $('arrow');
+const camFwd = new THREE.Vector3(), qInv = new THREE.Quaternion();
+function earthFrame(t) {
+  const dg = dirv(0, -27);
+  let D = lerp(8, 2.3, eout(seg(t, T_EAR, T_EAR + 1.6))) - .12 * seg(t, T_EAR + 1.6, T_FUT); D = lerp(D, 3.8, sstep(seg(t, T_FUT, T_FUT + 3)));
+  const Gc = dg.clone().multiplyScalar(D), Zw = dg.clone().negate(), Yw = V3(0, 1, 0).addScaledVector(Zw, -Zw.y).normalize(), Xw = new THREE.Vector3().crossVectors(Yw, Zw);
+  const B = new THREE.Matrix4().makeBasis(Xw, Yw, Zw).setPosition(Gc);
+  const M = B.multiply(new THREE.Matrix4().makeRotationX(22 * Math.PI / 180)).multiply(new THREE.Matrix4().makeRotationY(-(30 * Math.PI / 180 - .1 * (t - T_EAR))));
+  return { Gc, D, M };
+}
+function step() {
+  requestAnimationFrame(step);
+  if (!running) { R.render(scene, cam); return; }
+  let t = mus.paused || !isFinite(mus.currentTime) || mus.currentTime === 0 ? (performance.now() - t0clock) / 1000 : mus.currentTime;
+  if (!mus.paused) t0clock = performance.now() - t * 1000;
+  const dtF = Math.min(.1, Math.max(0, t - lastT)); lastT = t; frame++;
+  if (t >= 120) return finish();
+  updateCam();
+  let flash = 0;
+  // collapse transform
+  const pf = FRONT.clone().multiplyScalar(10);
+  if (t >= T_COL && t < T_COL + .9) { const u = seg(t, T_COL, T_COL + .86), s = Math.max(.0005, 1 - ein(u, 2.4)); world.matrix.makeTranslation(pf.x, pf.y, pf.z).multiply(new THREE.Matrix4().makeRotationZ(2.2 * ein(u, 2))).multiply(new THREE.Matrix4().makeScale(s, s, s)).multiply(new THREE.Matrix4().makeTranslation(-pf.x, -pf.y, -pf.z)); }
+  else world.matrix.identity();
+  world.matrixWorldNeedsUpdate = true;
+  const live = t < T_COL + .86;
+  // dot
+  let di = 0;
+  if (t < 2.1) di = .6 + .15 * Math.sin(t * 6); else if (t < 3) di = lerp(.65, 1.6, ein(seg(t, 2.1, 2.95), 2));
+  else if (t < T_BANG) { di = 1.5 + .6 * seg(t, 3, 6.8); for (const p of PULSES) if (t >= p) di += 1.6 * Math.exp(-(t - p) / .1); if (t >= 6.8) di = lerp(di, .12, ein(seg(t, 6.8, 6.99), 2)); }
+  else if (t >= T_COL + .86) { di = eout(seg(t, T_COL + .86, T_COL + 1.05)) * (.9 + .15 * Math.sin(t * 5)); for (const p of [T_PING, T_PING + 1]) if (t >= p) di += 1.3 * Math.exp(-(t - p) / .12); }
+  dot.visible = di > 0; dot.scale.setScalar(.35 + .25 * di); dot.material.opacity = clamp(di, 0, 1);
+  // rings
+  RINGS.forEach(r => setRing(r, FRONT, 0, 0));
+  if (t >= 3 && t < T_BANG) { let k = 0; for (const p of PULSES) { const a = t - p; if (a >= 0 && a < 1.5 && k < 3) setRing(RINGS[k++], FRONT, Math.PI * eout(a / 1.5, 1.6), Math.pow(1 - a / 1.5, 1.4) * .9); } if (t >= 6.8) setRing(RINGS[3], FRONT, 1.6 * (1 - ein(seg(t, 6.8, 6.99), 1.4)), .7); }
+  if (t >= T_BANG && t < T_BANG + .8) { const u = seg(t, T_BANG, T_BANG + .75); setRing(RINGS[0], FRONT, Math.PI * eout(u, 2), Math.pow(1 - u, 1.2)); flash += 2.2 * Math.exp(-(t - T_BANG) / .09); }
+  if (t >= T_COL + .88 && t < T_COL + 1.6) { const u = seg(t, T_COL + .88, T_COL + 1.6); setRing(RINGS[1], FRONT, Math.PI * eout(u, 3), Math.pow(1 - u, 1.5) * .8); }
+  // cosmic
+  const cosOn = live && t >= T_BANG && t < T_SOL + .15;
+  cosmic.visible = cosOn; cosMat.uniforms.uT.value = t;
+  const camW = t >= T_W0 ? S_SUN.clone().multiplyScalar(1 - Math.exp(-9 * ein(seg(t, T_W0, T_W1), 2.2))) : V3(0, 0, 0);
+  cosMat.uniforms.uCam.value.copy(camW);
+  cosMat.uniforms.uA.value = t > T_SOL - .3 ? 1 - seg(t, T_SOL - .3, T_SOL + .1) : 1;
+  // web filaments
+  web.visible = live && t >= BAR[13] && t < BAR[19];
+  if (web.visible) { webMat.opacity = .3 * env(t, BAR[13], BAR[19], 1.5, 2); const dt = t - T_BANG, Rt = 9 * (1 - Math.exp(-dt / .35)) + 1.8 * dt; LINKS.forEach(([i, j], n) => { webPos.set([CL[i].x * Rt, CL[i].y * Rt, CL[i].z * Rt, CL[j].x * Rt, CL[j].y * Rt, CL[j].z * Rt], n * 6); }); webGeo.attributes.position.needsUpdate = true; }
+  // cmb + grid
+  cmb.material.opacity = .32 * sstep(seg(t, BAR[9] - .4, BAR[9] + .2)) * (1 - sstep(seg(t, BAR[10], BAR[11]))); cmb.visible = cmb.material.opacity > .005;
+  grid.material.opacity = .22 * sstep(seg(t, 7.8, 8.6)) * (1 - sstep(seg(t, BAR[8], BAR[9] + .8))); grid.visible = grid.material.opacity > .005;
+  grid.scale.setScalar(1 + .2 * seg(t, 7.8, BAR[9]));
+  // supernovae
+  SN.forEach((s, k) => { const d = t - s.t; const on = live && d >= -1.3 && d < 7; s.pts.visible = s.fl.visible = on; setRing(s.ring, s.d, 0, 0); setRing(s.ring2, s.d, 0, 0); if (!on) return;
+    if (d < 0) { s.fl.scale.setScalar(2 + 4 * ein(seg(d, -1.3, 0), 3)); s.fl.material.opacity = .8; s.pts.visible = false; return; }
+    s.fl.scale.setScalar(6 + 30 * Math.exp(-d / .3) + 6 * Math.exp(-d / 2)); s.fl.material.opacity = 1;
+    const al = .73 * eout(seg(d, 0, 2.5), 2), op = 1 - seg(d, 0, 2.5); setRing(s.ring, s.d, al, op * .9); setRing(s.ring2, s.d, al * .7, op * .5);
+    s.pts.material.uniforms.uR.value = 16 * (1 - Math.exp(-d / .9)); s.pts.material.uniforms.uA.value = 1.6 * (1 - seg(d, 3, 7)); if (d < .3) flash += .35 * (1 - d / .3); });
+  // warp + sun
+  ws.visible = live && t >= T_W0 && t < T_SOL + .2; sun.visible = ws.visible;
+  if (ws.visible) { const spd = 1 + 5 * ein(seg(t, T_W0, T_W1), 2); ws.material.opacity = sstep(seg(t, T_W0 + .5, T_W0 + 2)) * (1 - sstep(seg(t, T_SOL - .2, T_SOL + .1))) * .8;
+    WS.forEach(([ph, p0, sp], k) => { const u = (p0 + (t - T_W0) * .22 * spd * sp) % 1, th1 = .05 + Math.PI * .95 * Math.pow(u, 1.6), th2 = Math.min(Math.PI - .02, th1 + .03 + .25 * u * (spd - 1) / 5);
+      for (const [j, th] of [[0, th1], [1, th2]]) wsPos.set([Math.sin(th) * Math.cos(ph) * 100, Math.sin(th) * Math.sin(ph) * 100, -Math.cos(th) * 100], k * 6 + j * 3); });
+    wsGeo.attributes.position.needsUpdate = true;
+    const ds = S_SUN.distanceTo(camW), I = clamp(6 / Math.max(ds, .1), 0, 4); sun.position.copy(FRONT).multiplyScalar(30); sun.scale.setScalar(1.5 + 2.5 * I); sun.material.opacity = clamp(I, 0, 1);
+    if (t >= T_SOL - .4 && t < T_SOL) flash += 1.9 * ein(seg(t, T_SOL - .4, T_SOL), 3); }
+  if (t >= T_SOL && t < T_SOL + .6) flash += 1.9 * Math.exp(-(t - T_SOL) / .14);
+  // solar system
+  const solOn = live && t >= T_SOL && t < T_EAR + .2; disk.visible = solOn; PLA.forEach(p => p.visible = solOn);
+  if (solOn) { const a = sstep(seg(t, T_SOL, T_SOL + .6)); diskMat.uniforms.uT.value = t; diskMat.uniforms.uA.value = a;
+    sun.visible = true; sun.position.copy(SUN_C); sun.scale.setScalar(5); sun.material.opacity = a;
+    PLA.forEach((p, i) => { const r = GAPS[i], an = p.userData.a0 + 1.4 * Math.pow(12 / r, 1.5) * (t - 88); p.position.copy(SUN_C).addScaledVector(DE1, r * Math.cos(an)).addScaledVector(DE2, r * Math.sin(an)); p.scale.setScalar(i === 2 ? 2.6 : 1.6); p.material.opacity = a * sstep(seg(t, 89.5, 92.5)); });
+    if (t >= T_EAR - .25) flash += 1.2 * ein(seg(t, T_EAR - .25, T_EAR), 2); }
+  if (t >= T_EAR && t < T_EAR + .5) flash += 1.2 * Math.exp(-(t - T_EAR) / .12);
+  // earth
+  const eOn = live && t >= T_EAR; earth.visible = eOn; SAT.forEach(s => s.g.visible = eOn); setRing(limb, FRONT, 0, 0); setRing(limb2, FRONT, 0, 0);
+  if (eOn && landPts) { const { Gc, D, M } = earthFrame(t); earth.matrix.copy(M); earth.matrixWorldNeedsUpdate = true; const ag = sstep(seg(t, T_EAR, T_EAR + .5));
+    landMat.uniforms.uA.value = ag; oceanMat.uniforms.uA.value = ag; cityMat.uniforms.uT.value = t; cityMat.uniforms.uA.value = ag;
+    ARCS.forEach(l => { const g = clamp((t - l.userData.t) / l.userData.dur); l.geometry.setDrawRange(0, g > 0 ? Math.max(2, Math.round(g * 25)) : 0); });
+    const dg = Gc.clone().normalize(), al = Math.asin(Math.min(.999, 1 / D)); setRing(limb, dg, al, .6 * ag, D); setRing(limb2, dg, al * 1.06, .3 * ag, D);
+    SAT.forEach(s => { s.g.position.copy(Gc); s.l.material.opacity = .45 * ag; s.sats.forEach((sp, k) => { const a = s.sp * t + k * 2.1; sp.position.copy(V3(Math.cos(a) * s.r, 0, Math.sin(a) * s.r).applyMatrix4(s.M)); sp.material.opacity = ag; }); });
+    // future beams + tesseracts
+    beams.visible = t >= T_FUT; if (beams.visible) { beams.material.opacity = .45; BEAM.forEach(([ni, bt], k) => { const n = NODES[ni].v.clone().applyMatrix4(new THREE.Matrix4().extractRotation(M)); const p0 = Gc.clone().add(n), L = NODES[ni].t > t ? 0 : 70 * eout(seg(t, bt, bt + 1.4), 2); const p1 = p0.clone().addScaledVector(n, L); bmPos.set([p0.x, p0.y, p0.z, p1.x, p1.y, p1.z], k * 6); }); bmGeo.attributes.position.needsUpdate = true; }
+    const ts = t + 3 * ein(seg(t, BAR[35], T_COL + .8), 2);
+    setTess(TES[0], ts, 1, 3.6 * eout(seg(t, T_FUT + .6, T_FUT + 1.8)), V3(0, 0, 0), t >= T_FUT + .6 ? .95 : 0);
+    setTess(TES[1], ts, -1.6, 1.9 * eout(seg(t, T_FUT + 1.2, T_FUT + 2.4)), Gc, t >= T_FUT + 1.2 ? .8 : 0);
+  } else { beams.visible = false; TES.forEach(l => l.visible = false); }
+  // text: hook, signals, final
+  HOOK.s.visible = t < 2.45; if (HOOK.s.visible) { HOOK.s.material.opacity = 1 - sstep(seg(t, 2.1, 2.4)); drawLines(HOOK, ['13.8 BILLION YEARS', '', 'IN 2 MINUTES'], seg(t, .12, .9), 7, frame, { size: 80, cell: 54 }); }
+  FIN.s.visible = t >= T_COL + 1; if (FIN.s.visible) { FIN.s.material.opacity = 1 - seg(t, 119.4, 120); drawLines(FIN, ['EVERYTHING BEGINS', '', 'WITH A SINGLE POINT'], seg(t, T_COL + 1.15, T_COL + 2.1), 9, frame, { size: 80, cell: 52 }); }
+  camFwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
+  let gaze = null, best = null;
+  SIG.forEach(s => { const on = t >= s.t0 && t < s.t1 && live; s.T.s.visible = on; if (!on) return;
+    s.T.s.material.opacity = env(t, s.t0, s.t1, .4, .4);
+    const ang = camFwd.angleTo(s.dir) * 180 / Math.PI;
+    if (!s.done && ang < (s.hid ? 9 : 14)) { s.p = Math.min(1, s.p + dtF / (s.hid ? 1.4 : 1.1)); gaze = s; if (s.p >= 1) { s.done = true; ping(s.hid ? 1318 : 1046); } }
+    if (!s.done && !s.hid && (!best || s.t1 < best.t1)) best = s;
+    const vis = ang < cam.fov * .8; if (!vis) return;
+    if (s.hid) drawLines(s.T, s.done ? s.lines : s.cipher, s.done ? 1 : s.p, 50 + s.i, frame, s.done ? { size: 70, cell: 46, ink: '#fff4e4' } : { size: 44, cell: 27, font: '"JetBrains Mono", monospace', weight: 700, ink: '#ffc478', scr: 'rgba(255,196,120,.6)' });
+    else drawLines(s.T, s.lines, s.done ? 1 : s.p * .999, 100 + s.i, frame, { label: s.label, size: 88, cell: 60 });
+  });
+  rp.style.strokeDashoffset = 113.1 * (1 - (gaze ? gaze.p : 0));
+  // arrow to the next undecoded message
+  if (best) { qInv.copy(cam.quaternion).invert(); const v = best.dir.clone().applyQuaternion(qInv); const inView = v.z < 0 && Math.abs(Math.atan2(v.x, -v.z)) < cam.fov * cam.aspect * Math.PI / 360 * .8 && Math.abs(Math.atan2(v.y, -v.z)) < cam.fov * Math.PI / 360 * .8;
+    arrow.style.display = inView ? 'none' : 'block'; if (!inView) { const a = Math.atan2(-v.y, v.x), rx = innerWidth / 2 - 34, ry = innerHeight / 2 - 60; arrow.style.transform = `translate(${innerWidth / 2 - 15 + Math.cos(a) * rx}px,${innerHeight / 2 - 15 + Math.sin(a) * ry}px) rotate(${a}rad)`; } }
+  else arrow.style.display = 'none';
+  // HUD
+  $('tm').textContent = timeStr(t);
+  let ep = ''; for (const [te, n] of EP) if (t >= te) ep = 'EPOCH // ' + n; $('ep').textContent = ep;
+  $('sg').textContent = `SIGNALS ${SIG.filter(s => !s.hid && s.done).length}/5`; $('sg2').textContent = `HIDDEN ${SIG.filter(s => s.hid && s.done).length}/3`;
+  fl.style.opacity = clamp(flash * .6, 0, 1);
+  R.render(scene, cam);
+}
+function finish() {
+  running = false; mus.pause(); $('hud').style.display = 'none'; $('ret').style.display = 'none'; arrow.style.display = 'none'; $('rc').style.display = 'none';
+  const n = SIG.filter(s => s.done).length; $('score').textContent = `${n} of 8 signals decoded`;
+  $('list').innerHTML = SIG.map(s => `<li class="${s.done ? '' : 'miss'}"><b>${s.hid ? 'HIDDEN' : s.label.replace(/[\[\]]/g, '').trim()}</b>${s.done ? s.lines.join(' ') : 'missed'}</li>`).join('');
+  $('end').hidden = false;
+}
+function begin() {
+  $('start').hidden = true; $('end').hidden = true;
+  let pr; try { pr = mus.play(); } catch (e) {}
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  let perm = Promise.resolve();
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') perm = DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
+  Promise.resolve(pr).catch(() => {}).then(() => { mus.pause(); return perm; }).then(() => {
+    addEventListener('deviceorientation', onOri);
+    SIG.forEach(s => { s.p = 0; s.done = false; }); needAlign = true; dragYaw = 0; dragPit = 0; lastT = 0;
+    $('hud').style.display = 'block'; $('ret').style.display = 'block'; $('rc').style.display = 'block';
+    try { mus.currentTime = 0; } catch (e) {}
+    t0clock = performance.now(); running = true;
+    const p2 = mus.play(); if (p2 && p2.catch) p2.catch(() => {});
+  });
+}
+$('go').onclick = begin; $('again').onclick = begin;
+mus.addEventListener('ended', () => { if (running) finish(); });
+const ready = () => { $('go').disabled = false; $('go').textContent = 'Begin'; $('ld').textContent = ''; };
+Promise.all([fetch('earth.json').then(r => r.json()).then(addEarthDots).catch(() => {}), document.fonts ? document.fonts.ready : Promise.resolve()]).then(ready);
+setTimeout(ready, 6000);
+requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>
