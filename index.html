@@ -61,6 +61,8 @@ a{color:var(--cy)}
 .tile.locked img{filter:blur(8px) grayscale(1) brightness(.35)}
 .tile span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:600 11px/1.2 Inter,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
 .tile.new{border-color:var(--am);box-shadow:0 0 12px rgba(255,196,120,.45)}
+.tile.gold{border-color:#ffd36a;box-shadow:0 0 14px rgba(255,211,106,.5)}
+.tile.gold::before{content:'★';position:absolute;top:4px;left:7px;color:#ffd36a;font-size:15px;text-shadow:0 0 6px #000;z-index:1}
 .tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:700 9px/1 "JetBrains Mono",monospace;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
 .cred{text-align:left!important}
 .cred ul{list-style:none;padding:0;margin:12px 0}
@@ -107,7 +109,7 @@ a{color:var(--cy)}
   <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/10</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/10</b><span id="e-al">album</span></div></div>
   <div class="alb" id="e-grid"></div>
   <p id="e-soon">Intermediate and Expert routes: coming soon.</p>
-  <div class="row"><button id="share">Share result</button><button id="again">Play again</button></div>
+  <div class="row"><button id="e-next" hidden>Intermediate route</button><button id="share">Share result</button><button id="again">Play again</button></div>
   <div class="row"><button class="ghost" id="e-cred">Image credits</button></div>
 </div></section>
 <section class="card" id="alb" hidden style="background:rgba(0,4,10,.96)"><div>
@@ -173,7 +175,7 @@ a{color:var(--cy)}
 #reveal{position:fixed;inset:0;z-index:8;background:#000;touch-action:pan-y}
 #rv-wrap{position:absolute;left:0;right:0;top:0;height:74%;overflow:hidden}
 #rv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.fit-contain #rv-img{object-fit:contain}
+.fit-contain #rv-img{object-fit:contain;object-position:50% 4%}
 #reveal.in #rv-wrap{animation:rvz 10s ease-out both}
 @keyframes rvz{0%{transform:scale(1.2);filter:blur(12px) brightness(2)}14%{filter:blur(0) brightness(1)}100%{transform:scale(1)}}
 #reveal.pan #rv-img{object-position:50% 0%}
@@ -195,6 +197,10 @@ a{color:var(--cy)}
 #rv-fact{font-size:15px;line-height:1.45;color:#e4edf4;margin:10px 0}
 #rv-ans{font-size:14px;color:var(--ok);margin:8px 0}
 #rv-cred{font-size:10.5px;color:var(--dim);margin:8px 0 14px}
+#reveal.st-gold #rv-badge{color:#ffd36a}
+/* light curve (exoplanet stop) */
+#lc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(40px,env(safe-area-inset-bottom)) + 124px);width:min(92vw,440px);z-index:5;padding:10px 14px;border:1px solid rgba(110,205,255,.45);border-radius:14px;background:rgba(3,10,22,.8);pointer-events:none}
+#lc canvas{position:static;inset:auto;display:block;width:100%;height:70px;margin:6px 0 2px}
 </style>
 <div id="hud">
   <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t"></span>
@@ -216,6 +222,11 @@ a{color:var(--cy)}
   <div id="sp-bar"><i id="sp-cur"></i><em id="sp-m0" hidden>H 656</em><em id="sp-m1" hidden>O 501</em></div>
   <div class="sp-s mono"><span>400 nm</span><span id="sp-hint"></span><span>700 nm</span></div>
   <div id="sp-p"><i></i></div>
+</div>
+<div id="lc" hidden>
+  <div class="sp-h mono"><span id="lc-k">LIGHT CURVE</span><span id="lc-n">0/3</span></div>
+  <canvas id="lc-c" width="440" height="90"></canvas>
+  <div class="sp-s mono"><span id="lc-l">brightness</span><span id="lc-r">time</span></div>
 </div>
 <div id="quiz" hidden><div>
   <div class="mono" id="q-k">SIGNAL INTERCEPTED</div>
@@ -285,6 +296,20 @@ const CARDS = [
     es: { name: 'El Cúmulo Bala', where: 'Cúmulo de galaxias 1E 0657-56 · Chandra, Hubble y Magallanes', q: '¿Cómo sabemos que existe la materia oscura si no la vemos?',
       o: ['Su gravedad curva la luz y mueve galaxias', 'Tapa la luz de las estrellas', 'Brilla en rayos X'],
       f: 'Dos cúmulos de galaxias chocaron entre sí. Lo rosa es gas caliente visto en rayos X: materia normal. Lo azul marca dónde está la mayor parte de la masa, medida por cuánto curva la luz. Están en sitios distintos: casi toda la masa es algo que no vemos. Hay unas cinco veces más materia oscura que materia normal.' } },
+  { id: 'gw', img: 'img/gw.jpg', fit: 'contain', credit: 'Courtesy Caltech/MIT/LIGO Laboratory', lic: 'ligo', src: 'https://www.ligo.caltech.edu/image/ligo20150731f',
+    en: { name: 'Hearing gravity', where: 'LIGO Hanford detector, Washington (USA) · each arm is 4 km long', q: 'What did LIGO detect for the first time in 2015?',
+      o: ['Gravitational waves from two merging black holes', 'Radio signals from another planet', 'The light of the Big Bang'],
+      f: 'Two black holes about 1.3 billion light-years away spiralled together and merged. The ripples in space they sent out reached Earth on 14 September 2015, and LIGO’s laser arms, each 4 kilometres long, stretched and squeezed by less than the width of a proton. Einstein had predicted these waves a century earlier.' },
+    es: { name: 'Escuchar la gravedad', where: 'Detector LIGO Hanford, Washington (EE. UU.) · cada brazo mide 4 km', q: '¿Qué detectó LIGO por primera vez en 2015?',
+      o: ['Ondas gravitacionales de dos agujeros negros fusionándose', 'Señales de radio de otro planeta', 'La luz del Big Bang'],
+      f: 'Dos agujeros negros a unos 1.300 millones de años luz giraron uno alrededor del otro hasta fundirse. Las ondulaciones del espacio que emitieron llegaron a la Tierra el 14 de septiembre de 2015, y los brazos láser de LIGO, de 4 kilómetros cada uno, se estiraron y encogieron menos que el ancho de un protón. Einstein había predicho estas ondas un siglo antes.' } },
+  { id: 'ant', img: 'img/ant.jpg', fit: 'cover', credit: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration; acknowledgement: B. Whitmore (STScI) and J. Long (ESA/Hubble)', lic: 'by', src: 'https://esahubble.org/images/heic0615a/',
+    en: { name: 'Colliding galaxies', where: 'Antennae Galaxies (NGC 4038 and NGC 4039) · Hubble Space Telescope', q: 'When two galaxies collide, what happens to their stars?',
+      o: ['Almost none collide: there is a lot of space between them', 'They all explode', 'They merge into one giant star'],
+      f: 'These two spiral galaxies started to merge about 500 million years ago. Their stars slip past each other, but their clouds of gas crash together and light up billions of new stars: the bright blue and pink knots. The Milky Way and Andromeda could do the same one day.' },
+    es: { name: 'Galaxias en choque', where: 'Galaxias Antena (NGC 4038 y NGC 4039) · telescopio Hubble', q: 'Cuando chocan dos galaxias, ¿qué pasa con sus estrellas?',
+      o: ['Casi ninguna choca: hay muchísimo espacio entre ellas', 'Explotan todas', 'Se funden en una estrella gigante'],
+      f: 'Estas dos galaxias espirales empezaron a fusionarse hace unos 500 millones de años. Sus estrellas pasan unas junto a otras, pero sus nubes de gas chocan y encienden miles de millones de estrellas nuevas: los nudos azules y rosas. La Vía Láctea y Andrómeda podrían hacer lo mismo algún día.' } },
   { id: 'm31', img: 'img/andromeda.jpg', fit: 'cover', pan: true, credit: 'NASA, ESA, B. Williams (University of Washington)', lic: 'by', src: 'https://esahubble.org/images/heic2501a/',
     en: { name: 'Andromeda', where: 'Andromeda Galaxy (M31) · Hubble Space Telescope', q: 'Why does Andromeda’s light look bluer?',
       o: ['Because it is moving towards us', 'Because it is younger than the Milky Way', 'Because it is made of ice'],
@@ -306,6 +331,13 @@ const CARDS = [
     es: { name: 'Pilares de la Creación', where: 'Nebulosa del Águila (M16) · telescopio James Webb', q: '¿Qué está pasando dentro de los Pilares de la Creación?',
       o: ['Están naciendo estrellas', 'Está muriendo una galaxia', 'Se está formando un agujero negro'],
       f: 'Columnas de gas y polvo en la Nebulosa del Águila, a 6.500 años luz. Los puntos rojos de los bordes son estrellas recién nacidas, de apenas unos cientos de miles de años. El Sol nació en una nube así hace 4.600 millones de años. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+  { id: 'exo', img: 'img/exo.jpg', fit: 'contain', credit: 'NASA, ESA, CSA, STScI, W. Balmer (JHU), L. Pueyo (STScI), M. Perrin (STScI)', lic: 'by', src: 'https://esawebb.org/images/weic2504a/',
+    en: { name: 'Planets of another star', where: 'HR 8799 and its four giant planets · James Webb Space Telescope', q: 'How have most exoplanets been found?',
+      o: ['By the tiny dip in starlight when a planet passes in front', 'By photographing their cities at night', 'By radio messages from their inhabitants'],
+      f: 'More than 6,000 planets around other stars have been confirmed, most of them with the transit method you just used. Photographing them directly is much harder: here Webb blocked the light of the star (the symbol in the centre) to reveal four giant planets, 130 light-years away. The colours are assigned to infrared light.' },
+    es: { name: 'Planetas de otra estrella', where: 'HR 8799 y sus cuatro planetas gigantes · telescopio James Webb', q: '¿Cómo se han encontrado la mayoría de los exoplanetas?',
+      o: ['Por la pequeña bajada de luz cuando un planeta pasa por delante', 'Fotografiando sus ciudades de noche', 'Por mensajes de radio de sus habitantes'],
+      f: 'Ya se han confirmado más de 6.000 planetas alrededor de otras estrellas, la mayoría con el método del tránsito que acabas de usar. Fotografiarlos directamente es mucho más difícil: aquí el Webb tapó la luz de la estrella (el símbolo del centro) para ver cuatro planetas gigantes a 130 años luz. Los colores se asignan a luz infrarroja.' } },
   { id: 'crab', img: 'img/crab.jpg', fit: 'cover', credit: 'NASA, ESA, J. Hester and A. Loll (Arizona State University); acknowledgement: D. De Martin (ESA/Hubble)', lic: 'by', src: 'https://esahubble.org/images/heic0515a/',
     en: { name: 'The Crab Nebula', where: 'Messier 1 · Hubble Space Telescope', q: 'What is spinning at the heart of the Crab Nebula?',
       o: ['A neutron star, about 30 times per second', 'A planet with rings', 'A black hole swallowing the nebula'],
@@ -320,6 +352,27 @@ const CARDS = [
     es: { name: 'Un sistema solar naciendo', where: 'HL Tauri · observatorio ALMA', q: '¿Cómo se formó la Tierra?',
       o: ['Se pegaron polvo y rocas alrededor del Sol joven', 'Se desprendió del Sol', 'Llegó desde otra galaxia'],
       f: 'HL Tauri es una estrella de menos de un millón de años, a 450 años luz. Los anillos oscuros de su disco son huecos, probablemente abiertos por planetas que se están formando. Nuestro sistema solar era así hace 4.600 millones de años. ALMA ve luz de ondas milimétricas: los colores se asignan para poder verla.' } },
+  { id: 'moon', img: 'img/moon.jpg', fit: 'contain', credit: 'NASA (Apollo 8, photo by William Anders)', lic: 'pd', src: 'https://images.nasa.gov/details/as08-14-2383',
+    en: { name: 'Earthrise', where: 'Earth rising over the Moon · Apollo 8, 24 December 1968', q: 'How did the Moon most likely form?',
+      o: ['From the debris of a giant impact with the young Earth', 'It was captured as it passed by', 'It broke off the Sun'],
+      f: 'Astronauts orbiting the Moon took this photo of Earth rising above its horizon. The Moon was probably born from the debris of a collision between the young Earth and a Mars-sized world called Theia. It is still moving away from us, about 3.8 centimetres a year, measured with lasers bounced off mirrors left by the Apollo astronauts.' },
+    es: { name: 'Salida de la Tierra', where: 'La Tierra asomando sobre la Luna · Apolo 8, 24 de diciembre de 1968', q: '¿Cómo se formó probablemente la Luna?',
+      o: ['Con los restos de un gran choque contra la Tierra joven', 'Fue capturada al pasar cerca', 'Se desprendió del Sol'],
+      f: 'Los astronautas que orbitaban la Luna tomaron esta foto de la Tierra apareciendo sobre su horizonte. La Luna nació probablemente de los restos del choque entre la Tierra joven y un mundo del tamaño de Marte llamado Theia. Todavía se aleja de nosotros, unos 3,8 centímetros al año: se mide con láseres que rebotan en espejos que dejaron los astronautas del Apolo.' } },
+  { id: 'ring', img: 'img/ring.jpg', fit: 'cover', credit: 'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson', lic: 'by', src: 'https://esawebb.org/images/weic2320b/',
+    en: { name: 'The Ring Nebula', where: 'Messier 57 · James Webb Space Telescope', q: 'What will happen to the Sun in about 5 billion years?',
+      o: ['It will swell into a red giant and end as a white dwarf', 'It will explode as a supernova', 'It will turn into a black hole'],
+      f: 'This is how stars like the Sun end. When the fuel runs out, the star swells, then gently sheds its outer layers, making a glowing cloud like this one, 2,500 light-years away. What remains at the centre is a white dwarf, about the size of Earth. Webb sees infrared light, so the colours are assigned.' },
+    es: { name: 'La Nebulosa del Anillo', where: 'Messier 57 · telescopio James Webb', q: '¿Qué le pasará al Sol dentro de unos 5.000 millones de años?',
+      o: ['Se hinchará como gigante roja y acabará como enana blanca', 'Explotará como supernova', 'Se convertirá en un agujero negro'],
+      f: 'Así terminan las estrellas como el Sol. Cuando se acaba el combustible, la estrella se hincha y después suelta con suavidad sus capas externas, formando una nube brillante como esta, a 2.500 años luz. En el centro queda una enana blanca, más o menos del tamaño de la Tierra. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+  { id: 'mars', img: 'img/mars.jpg', fit: 'contain', credit: 'NASA/JPL-Caltech/MSSS', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA24542',
+    en: { name: 'Perseverance on Mars', where: 'Selfie with the Ingenuity helicopter · Jezero crater, 6 April 2021', q: 'What is Perseverance looking for in Jezero crater?',
+      o: ['Signs of ancient life in an old dried-up lake', 'Lakes of liquid water on the surface today', 'Oil and gas'],
+      f: 'Jezero crater held a lake billions of years ago, fed by a river that left a delta. Perseverance studies its rocks for signs of ancient microbial life and stores samples in tubes. This selfie is stitched together from 62 images taken with a camera on its robotic arm; the little helicopter beside it went on to make 72 flights.' },
+    es: { name: 'Perseverance en Marte', where: 'Selfi con el helicóptero Ingenuity · cráter Jezero, 6 de abril de 2021', q: '¿Qué busca Perseverance en el cráter Jezero?',
+      o: ['Señales de vida antigua en un lago ya seco', 'Lagos de agua líquida en la superficie actual', 'Petróleo y gas'],
+      f: 'El cráter Jezero tuvo un lago hace miles de millones de años, alimentado por un río que dejó un delta. Perseverance estudia sus rocas buscando rastros de vida microbiana antigua y guarda muestras en tubos. Este selfi se montó con 62 fotos tomadas con una cámara en su brazo robótico; el pequeño helicóptero de al lado llegó a hacer 72 vuelos.' } },
   { id: 'earth', img: 'img/paleblue.jpg', fit: 'cover', poi: [.5, .5], credit: 'NASA/JPL-Caltech', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
     en: { name: 'A pale blue dot', where: 'Earth seen by Voyager 1 · NASA', q: 'How long does sunlight take to reach Earth?',
       o: ['About 8 minutes', 'About 8 seconds', 'About 8 hours'],
@@ -329,9 +382,16 @@ const CARDS = [
       f: 'La Voyager 1 tomó esta foto el 14 de febrero de 1990, a unos 6.000 millones de kilómetros del Sol. La Tierra es el puntito azul dentro del rayo de luz: ocupa más o menos un píxel. Volver a casa era volver a ese punto.' } },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
-const N = CARDS.length, STOPS = 10, FINAL = 11;
-// the card won at each stop (level index = stop number)
-const LVCARD = [null, 'cmb', 'deep', 'sn', 'bullet', 'm31', 'sgra', 'pillars', 'crab', 'hltau', 'earth'];
+const N = CARDS.length, FINAL = 11;
+// the card won at each level (index into LEVELS)
+const LVCARD = [null, 'cmb', 'deep', 'sn', 'bullet', 'm31', 'sgra', 'pillars', 'crab', 'hltau', 'earth', null, 'gw', 'ant', 'exo', 'moon', 'ring', 'mars'];
+// each route is the sequence of levels it flies through (0 = prologue, FINAL = finale)
+const ROUTES = { b: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, FINAL], m: [0, 1, 2, 3, 4, 12, 13, 5, 6, 7, 14, 8, 9, 15, 16, 17, 10, FINAL] };
+let route = 'b', pos = 0;
+const stopsOf = r => ROUTES[r].length - 2;
+const MID = () => route === 'm';
+const HINT = () => (route === 'm' ? 2 : 1);   // hints take twice as long on the Intermediate route
+const routeCards = () => ROUTES[route].map(i => LVCARD[i]).filter(Boolean);
 function preCard(id) { const c = CARD[id]; if (!c || c.pre) return; const im = new Image(); im.decoding = 'async'; im.src = c.img; c.pre = im; }
 preCard('cmb');
 let album = {}; try { album = JSON.parse(localStorage.getItem('fe_album') || '{}') || {}; } catch (e) {}
@@ -341,14 +401,46 @@ let runCards = {}, newCards = {};
 const runCount = () => CARDS.filter(c => runCards[c.id]).length;
 // progress: saved on entering each stop, cleared at the end
 let save = null;
-try { save = JSON.parse(localStorage.getItem('fe_save') || 'null'); if (!save || save.v !== 2 || !(save.lvl >= 1 && save.lvl < FINAL)) save = null; } catch (e) { save = null; }
+try { save = JSON.parse(localStorage.getItem('fe_save') || 'null');
+  if (save && save.v === 2) save = { ...save, v: 3, route: 'b', pos: save.lvl };
+  if (!save || save.v !== 3 || !ROUTES[save.route] || !(save.pos >= 1 && save.pos < ROUTES[save.route].length - 1) || ROUTES[save.route][save.pos] !== save.lvl) save = null;
+} catch (e) { save = null; }
 function clearSave() { save = null; try { localStorage.removeItem('fe_save'); } catch (e) {} }
+// the Intermediate route opens once the Beginner route has been finished (?unlock opens it for testing)
+let unlocked = {}; try { unlocked = JSON.parse(localStorage.getItem('fe_unlock') || '{}') || {}; } catch (e) {}
+if (/[?&]unlock\b/.test(location.search)) unlocked.m = true;
+let selRoute = save ? save.route : 'b'; if (selRoute === 'm' && !unlocked.m) selRoute = 'b';
 
 // ---------------------------------------------------------------- language
 const TX = {
-  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Ten stops to get home: decode the signals on the way and collect real space photos.',
-    sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route', routes: [['Beginner', '20 min'], ['Intermediate', '40 min · soon'], ['Expert', '90 min · soon']],
-    stop: 'STOP', resume: n => `Continue · stop ${n}/10`, newg: 'New game',
+  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth: decode the signals on the way and collect real space photos.',
+    sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
+    routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
+    gold: 'GOLD CARD', noen: ['Out of energy: this stop starts again.', 'NO ENERGY'], nextR: 'Intermediate route',
+    soonB: 'Intermediate route unlocked: 16 stops, about 40 minutes. Expert (90 min): coming soon.', soonM: 'Expert route (90 min): coming soon.',
+    ligoL: 'LIGO image use policy',
+    binary: 'BLACK HOLES', ogw1: 'Two black holes orbit each other. Get close and listen', gw1: ['Every turn they lose energy as ripples in space: they spiral closer and faster.', 'INSPIRAL'],
+    ogw2: 'Listen to the chirp: they are about to merge', gw2: ['Merger! One black hole, and a burst of gravitational waves.', 'MERGER'], ogw3: 'Fly down to the grid and let 3 waves pass through you',
+    plane: 'GRID', gwbh: ['Too close to the black hole.', 'GRAVITY WARNING'],
+    gwc: [['Space itself stretched and squeezed as the wave went through.', 'WAVE 1/3'], ['By the time they reach Earth, these waves change distances by less than a proton.', 'WAVE 2/3'], ['In 2015, LIGO picked up waves like these for the first time.', 'WAVE 3/3']],
+    oant: 'Fly into the collision: collect 5 bursts of new stars. Avoid the hot gas (red)', knot: 'NEW STARS', nocol: ['Stars almost never hit each other: there is too much empty space between them.', 'NO CRASH'],
+    kn: ['Crashing gas clouds collapse into a cluster of new stars.', 'STARBURST'], shock: ['Gas heated by the collision: millions of degrees.', '−20 ENERGY'],
+    oexo: 'Hunt planets by their shadow: move until one passes in front of the star', star2: 'STAR', edge: 'EDGE-ON', lck: 'LIGHT CURVE', lcl: 'brightness', lcr: 'time →',
+    tr: [['Transit! The light dipped: a planet passed in front of its star.', 'TRANSIT 1/3'], ['The dip repeats every orbit: its rhythm gives the planet’s year.', 'TRANSIT 2/3'], ['How deep the dip is tells you how big the planet is.', 'TRANSIT 3/3']],
+    exoh: ['Hint: transits are only seen edge-on. Get level with the orbits.', 'HELP'], hot2: ['Too close to the star.', '−20 ENERGY'],
+    omoon1: 'A Mars-sized world is heading for the young Earth. Watch from outside the ring', safe: 'SAFE DISTANCE', theia: ['Theia hits the young Earth. Molten rock is flung into orbit.', 'IMPACT'],
+    blast: ['Caught in the blast.', '−30 ENERGY'], omoon2: 'Gather 6 clumps of debris to build the Moon. Avoid the molten pieces (red)', clump: 'DEBRIS', moonk: 'MOON',
+    mks: ['Debris in orbit starts to clump together.', 'Gravity pulls in more pieces.', 'A small moon is growing.', 'It sweeps up the ring as it orbits.', 'Almost there.', 'The Moon is born, much closer to Earth than today.'],
+    molten: ['Molten rock!', '−15 ENERGY'], surface: ['Too close to the surface.', '−20 ENERGY'],
+    ffw: ['Flash-forward: 5 billion years from now.', 'TO THE FUTURE'], ofut1: 'The Sun is swelling into a red giant. Escape: get far away', safek: 'SAFE ZONE',
+    sw1: ['Mercury is swallowed.', 'RED GIANT'], sw2: ['Venus is swallowed.', 'RED GIANT'], sw3: ['Earth may be swallowed too: astronomers are still not sure.', 'RED GIANT'],
+    burn: ['The red giant’s surface caught you.', '−25 ENERGY'], neb: ['Its outer layers drift away: a planetary nebula. At the centre, a white dwarf.', 'THE END OF THE SUN'],
+    ofut2: 'Fly through the glowing shells to the white dwarf', wd: 'WHITE DWARF',
+    omars: 'Scan 3 places on Mars where water left its mark. Fly low over each one', scan: 'SCAN', scank: 'SCAN',
+    mtx: ['North polar cap: water ice and frozen carbon dioxide.', 'Kasei Valles: huge floods carved these channels long ago.', 'Jezero crater: an ancient lake and river delta. Perseverance is here.'],
+    crash: ['Too low! You hit the Martian surface.', '−20 ENERGY'],
+
+    stop: 'STOP', resume: (n, t) => `Continue · stop ${n}/${t}`, newg: 'New game',
     osn1: 'A giant first-generation star is dying. Get close to watch', star: 'GIANT STAR', snb: ['Supernova! For a few weeks it outshines a whole galaxy.', 'THE STAR EXPLODES'],
     osn2: 'Collect the 5 new elements the explosion is scattering',
     el: { Fe: 'Iron: one day it will be in your blood.', C: 'Carbon: the basis of every living thing.', O: 'Oxygen: what you are breathing right now.', Si: 'Silicon: future rocks and sand.', Ca: 'Calcium: future bones and teeth.' },
@@ -363,7 +455,7 @@ const TX = {
     restart: ['Too many hits: this stop starts again.', 'RESTART'],
     now: ['Back to the present. The Sun is 4.6 billion years old.', 'TODAY'], jup: ['Jupiter: more than 300 times the mass of Earth.', 'JUPITER'], sat: ['Saturn: its rings are mostly water ice.', 'SATURN'],
  ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
-    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
+    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT, LIGO.',
     musk: 'MUSIC', musNote: 'J. S. Bach. Every piece is our own synthesized performance (organ, synths and 8D audio). The compositions are in the public domain.',
     musList: [['Prelude in C major, BWV 846', 'Original arrangement', ''], ['Fugue No. 2 in C minor, BWV 847', 'Score: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
       ['Canon a 2 cancrizans, BWV 1079', 'LilyPond transcription by Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
@@ -384,11 +476,36 @@ const TX = {
     cred: 'Credit', pd: 'public domain', notyet: 'NOT COLLECTED YET', lockedf: 'Answer this stop’s signal correctly to unlock it.', albumk: 'ALBUM', newk: 'NEW',
     fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', cl: 'cards this run', al: 'album', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
     share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Credits', acount: n => `${n} of ${N} space cards collected`,
-    credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using NASA images does not imply that NASA endorses this game.',
-    shareT: (t, c) => `I found Earth in ${t}, starting from the Big Bang · ${c}/${N} space cards · FIND EARTH` },
-  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Diez paradas para volver a casa: descifra las señales del camino y colecciona fotos reales del espacio.',
-    sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta', routes: [['Principiante', '20 min'], ['Intermedio', '40 min · pronto'], ['Experto', '90 min · pronto']],
-    stop: 'PARADA', resume: n => `Continuar · parada ${n}/10`, newg: 'Nueva partida',
+    credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using images from NASA, ESA, ESO or LIGO does not imply that they, Caltech or MIT endorse this game.',
+    shareT: (t, c, n) => `I found Earth in ${t}, starting from the Big Bang · ${c}/${n} space cards · FIND EARTH` },
+  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra: descifra las señales del camino y colecciona fotos reales del espacio.',
+    sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
+    routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
+    gold: 'CROMO DORADO', noen: ['Sin energía: la parada vuelve a empezar.', 'SIN ENERGÍA'], nextR: 'Ruta Intermedia',
+    soonB: 'Ruta Intermedia desbloqueada: 16 paradas, unos 40 minutos. Experta (90 min): muy pronto.', soonM: 'Ruta Experta (90 min): muy pronto.',
+    ligoL: 'política de imágenes de LIGO',
+    binary: 'AGUJEROS NEGROS', ogw1: 'Dos agujeros negros giran uno alrededor del otro. Acércate y escucha', gw1: ['En cada vuelta pierden energía en forma de ondas del espacio: se acercan cada vez más rápido.', 'ESPIRAL'],
+    ogw2: 'Escucha el gorjeo: están a punto de fundirse', gw2: ['¡Fusión! Un solo agujero negro y una ráfaga de ondas gravitacionales.', 'FUSIÓN'], ogw3: 'Baja hasta la cuadrícula y deja que 3 ondas te atraviesen',
+    plane: 'CUADRÍCULA', gwbh: ['Demasiado cerca del agujero negro.', 'ALERTA DE GRAVEDAD'],
+    gwc: [['El propio espacio se estiró y se encogió al pasar la onda.', 'ONDA 1/3'], ['Cuando llegan a la Tierra, estas ondas cambian las distancias menos que el tamaño de un protón.', 'ONDA 2/3'], ['En 2015, LIGO captó por primera vez ondas como estas.', 'ONDA 3/3']],
+    oant: 'Entra en el choque: recoge 5 estallidos de estrellas nuevas. Evita el gas caliente (rojo)', knot: 'ESTRELLAS NUEVAS', nocol: ['Las estrellas casi nunca chocan: hay demasiado espacio vacío entre ellas.', 'SIN CHOQUES'],
+    kn: ['Las nubes de gas chocan y se condensan en un cúmulo de estrellas nuevas.', 'ESTALLIDO'], shock: ['Gas calentado por el choque: millones de grados.', '−20 ENERGÍA'],
+    oexo: 'Caza planetas por su sombra: muévete hasta que uno pase por delante de la estrella', star2: 'ESTRELLA', edge: 'DE CANTO', lck: 'CURVA DE LUZ', lcl: 'brillo', lcr: 'tiempo →',
+    tr: [['¡Tránsito! La luz bajó: un planeta pasó por delante de su estrella.', 'TRÁNSITO 1/3'], ['La bajada se repite en cada órbita: su ritmo da el año del planeta.', 'TRÁNSITO 2/3'], ['Lo profunda que es la bajada indica el tamaño del planeta.', 'TRÁNSITO 3/3']],
+    exoh: ['Pista: los tránsitos solo se ven de canto. Ponte a la altura de las órbitas.', 'AYUDA'], hot2: ['Demasiado cerca de la estrella.', '−20 ENERGÍA'],
+    omoon1: 'Un mundo del tamaño de Marte va hacia la Tierra joven. Míralo desde fuera del anillo', safe: 'DISTANCIA SEGURA', theia: ['Theia choca con la Tierra joven. Roca fundida sale despedida a la órbita.', 'IMPACTO'],
+    blast: ['Te alcanzó la explosión.', '−30 ENERGÍA'], omoon2: 'Junta 6 trozos de escombros para formar la Luna. Evita los trozos fundidos (rojos)', clump: 'ESCOMBRO', moonk: 'LUNA',
+    mks: ['Los escombros en órbita empiezan a juntarse.', 'La gravedad atrae más trozos.', 'Crece una pequeña luna.', 'Barre el anillo mientras orbita.', 'Casi lista.', 'Nace la Luna, mucho más cerca de la Tierra que hoy.'],
+    molten: ['¡Roca fundida!', '−15 ENERGÍA'], surface: ['Demasiado cerca de la superficie.', '−20 ENERGÍA'],
+    ffw: ['Viaje al futuro: dentro de 5.000 millones de años.', 'AL FUTURO'], ofut1: 'El Sol se hincha como gigante roja. Escapa: aléjate', safek: 'ZONA SEGURA',
+    sw1: ['Mercurio es engullido.', 'GIGANTE ROJA'], sw2: ['Venus es engullido.', 'GIGANTE ROJA'], sw3: ['Quizá también engulla la Tierra: los astrónomos aún no lo saben seguro.', 'GIGANTE ROJA'],
+    burn: ['Te alcanzó la superficie de la gigante roja.', '−25 ENERGÍA'], neb: ['Sus capas externas se alejan: una nebulosa planetaria. En el centro, una enana blanca.', 'EL FINAL DEL SOL'],
+    ofut2: 'Atraviesa las capas brillantes hasta la enana blanca', wd: 'ENANA BLANCA',
+    omars: 'Escanea 3 lugares de Marte donde el agua dejó huella. Vuela bajo sobre cada uno', scan: 'ESCANEAR', scank: 'ESCANEO',
+    mtx: ['Casquete polar norte: hielo de agua y dióxido de carbono congelado.', 'Kasei Valles: grandes inundaciones excavaron estos cauces hace mucho.', 'Cráter Jezero: un antiguo lago con el delta de un río. Aquí está Perseverance.'],
+    crash: ['¡Demasiado bajo! Tocaste la superficie de Marte.', '−20 ENERGÍA'],
+
+    stop: 'PARADA', resume: (n, t) => `Continuar · parada ${n}/${t}`, newg: 'Nueva partida',
     osn1: 'Una estrella gigante de las primeras se muere. Acércate a verla', star: 'ESTRELLA GIGANTE', snb: ['¡Supernova! Durante unas semanas brilla más que una galaxia entera.', 'LA ESTRELLA EXPLOTA'],
     osn2: 'Recoge los 5 elementos nuevos que esparce la explosión',
     el: { Fe: 'Hierro: algún día estará en tu sangre.', C: 'Carbono: la base de todos los seres vivos.', O: 'Oxígeno: lo que respiras ahora mismo.', Si: 'Silicio: las futuras rocas y la arena.', Ca: 'Calcio: los futuros huesos y dientes.' },
@@ -403,7 +520,7 @@ const TX = {
     restart: ['Demasiados golpes: la parada vuelve a empezar.', 'REINICIO'],
     now: ['De vuelta al presente. El Sol tiene 4.600 millones de años.', 'HOY'], jup: ['Júpiter: más de 300 veces la masa de la Tierra.', 'JÚPITER'], sat: ['Saturno: sus anillos son sobre todo hielo de agua.', 'SATURNO'],
  ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
-    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
+    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT, LIGO.',
     musk: 'MÚSICA', musNote: 'J. S. Bach. Todas las piezas son interpretaciones sintetizadas propias (órgano, sintes y audio 8D). Las obras son de dominio público.',
     musList: [['Preludio en do mayor, BWV 846', 'Arreglo original', ''], ['Fuga nº 2 en do menor, BWV 847', 'Partitura: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
       ['Canon a 2 cancrizans, BWV 1079', 'Transcripción en LilyPond de Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
@@ -424,26 +541,34 @@ const TX = {
     cred: 'Crédito', pd: 'dominio público', notyet: 'AÚN NO CONSEGUIDO', lockedf: 'Responde bien la señal de esta parada para conseguirlo.', albumk: 'ÁLBUM', newk: 'NUEVO',
     fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', cl: 'cromos', al: 'álbum', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
     share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos', acount: n => `${n} de ${N} cromos del espacio conseguidos`,
-    credNote: 'Imágenes reducidas y, en algún caso, recortadas o giradas para el juego. Usar imágenes de la NASA no significa que la NASA respalde este juego.',
-    shareT: (t, c) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/${N} cromos del espacio · ENCUENTRA LA TIERRA` },
+    credNote: 'Imágenes reducidas y, en algún caso, recortadas o giradas para el juego. Usar imágenes de la NASA, la ESA, ESO o LIGO no significa que ellos, Caltech o el MIT respalden este juego.',
+    shareT: (t, c, n) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/${n} cromos del espacio · ENCUENTRA LA TIERRA` },
 };
 let lang = 'en';
 try { lang = localStorage.getItem('fe_lang') || ((navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
 const T = k => TX[lang][k];
-function goLabel() { $('go').textContent = $('go').disabled ? T('loading') : save ? T('resume')(save.lvl) : T('start'); }
-function stopLabel() { try { if (lvlIdx >= 1 && lvlIdx < FINAL) return `${T('obj')} · ${T('stop')} ${lvlIdx}/${STOPS}`; } catch (e) {} return T('obj'); }
+const canResume = () => !!(save && save.route === selRoute);
+function goLabel() { $('go').textContent = $('go').disabled ? T('loading') : canResume() ? T('resume')(save.pos, stopsOf(save.route)) : T('start'); $('t-new').hidden = !canResume(); }
+function stopLabel() { try { if (lvlIdx >= 1 && lvlIdx !== FINAL) return `${T('obj')} · ${T('stop')} ${pos}/${stopsOf(route)}`; } catch (e) {} return T('obj'); }
+function renderRoutes() {
+  T('routes').forEach(([a, b], i) => { const r = $(`r-${i}`); r.firstElementChild.textContent = a; r.lastElementChild.textContent = i === 1 && !unlocked.m ? `${b} · ${T('lockT')}` : b;
+    r.setAttribute('aria-checked', ['b', 'm', 'x'][i] === selRoute); });
+  $('r-1').disabled = !unlocked.m;
+}
 function applyLang() {
   $('l-en').setAttribute('aria-pressed', lang === 'en'); $('l-es').setAttribute('aria-pressed', lang === 'es');
   $('t-h1').textContent = T('h1'); $('t-sub').textContent = T('sub'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
-  $('t-routes').setAttribute('aria-label', T('route')); T('routes').forEach(([a, b], i) => { const r = $(`r-${i}`); r.firstElementChild.textContent = a; r.lastElementChild.textContent = b; });
-  goLabel(); $('t-new').textContent = T('newg'); $('t-new').hidden = !save;
+  $('t-routes').setAttribute('aria-label', T('route')); renderRoutes();
+  $('t-new').textContent = T('newg'); goLabel(); $('e-next').textContent = T('nextR');
   $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
-  $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T('soon');
+  $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T(route === 'm' ? 'soonM' : 'soonB');
   $('share').textContent = T('share'); $('again').textContent = T('again'); $('e-cred').textContent = $('t-cred').textContent = $('c-h').textContent = T('credits');
   $('t-alb').textContent = `${T('album')} ${albumCount()}/${N}`; $('t-alb').hidden = albumCount() === 0;
   $('a-h').textContent = T('album'); $('a-close').textContent = $('c-close').textContent = T('close');
   document.documentElement.lang = lang;
 }
+$('r-0').onclick = () => { selRoute = 'b'; renderRoutes(); goLabel(); };
+$('r-1').onclick = () => { if (!unlocked.m) return; selRoute = 'm'; renderRoutes(); goLabel(); };
 $('l-en').onclick = () => { lang = 'en'; try { localStorage.setItem('fe_lang', lang); } catch (e) {} applyLang(); };
 $('l-es').onclick = () => { lang = 'es'; try { localStorage.setItem('fe_lang', lang); } catch (e) {} applyLang(); };
 applyLang();
@@ -494,6 +619,9 @@ function label(txt, col) { const c = document.createElement('canvas'); c.width =
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(6, 3, 1); return s; }
 function wlabel(txt, col) { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'); g.font = '700 34px "JetBrains Mono", ui-monospace, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 8; g.fillText(txt, 256, 34);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(28, 3.5, 1); return s; }
+function noiseTex(w, h, base, cols, n, a, sz, extra) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) { g.fillStyle = cols[(rnd() * cols.length) | 0]; g.globalAlpha = a * rnd(); g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 2 + rnd() * sz, 1.5 + rnd() * sz * .6, rnd() * 3, 0, 6.283); g.fill(); }
+  g.globalAlpha = 1; if (extra) extra(g, w, h); return new THREE.CanvasTexture(c); }
 function galTex(spiral) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.globalCompositeOperation = 'lighter';
   const core = g.createRadialGradient(128, 128, 0, 128, 128, spiral ? 46 : 118); core.addColorStop(0, 'rgba(255,255,255,.95)'); core.addColorStop(.35, 'rgba(255,255,255,.32)'); core.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = core; g.fillRect(0, 0, 256, 256);
   if (spiral) for (let i = 0; i < 4200; i++) { const th = rnd() * 9.5, r = 6 * Math.exp(.3 * th) * (1 + gauss() * .08); if (r > 122) continue; const a = th + (i % 2) * Math.PI + gauss() * .22; g.fillStyle = `rgba(255,255,255,${.28 * (1 - r / 126)})`; g.fillRect(128 + r * Math.cos(a), 128 + r * Math.sin(a), 1.7, 1.7); }
@@ -617,6 +745,11 @@ function pulsarOn() {
 }
 function pulsarSet(v, pan) { if (!pulsar) return; const n = actx.currentTime; pulsar.g.gain.setTargetAtTime(v, n, .06); if (pulsar.p) pulsar.p.pan.setTargetAtTime(pan, n, .06); }
 function pulsarOff() { if (!pulsar) return; try { pulsar.s.stop(); } catch (e) {} pulsar = null; }
+// black-hole chirp: a rising tone, like LIGO's sound of a merger
+let chirp = null;
+function chirpOn() { if (!actx || chirp) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = 110; g.gain.value = 0; o.connect(g).connect(actx.destination); o.start(); chirp = { o, g }; }
+function chirpSet(f, v) { if (!chirp) return; const n = actx.currentTime; chirp.o.frequency.setTargetAtTime(f, n, .05); chirp.g.gain.setTargetAtTime(v, n, .08); }
+function chirpOff() { if (!chirp) return; const c = chirp, n = actx.currentTime; chirp = null; c.g.gain.setTargetAtTime(0, n, .04); try { c.o.stop(n + .4); } catch (e) {} }
 
 // ---------------------------------------------------------------- HUD helpers
 let toastT = 0;
@@ -626,6 +759,13 @@ function setObj(k) { $('obj-t').textContent = T(k); }
 function pushOut(c, r) { const d = ship.position.clone().sub(c); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();   // read the direction before moving the ship
   ship.position.copy(c).addScaledVector(d, r); yaw = Math.atan2(-d.x, -d.z); pitch = clamp(Math.asin(d.y), -1.2, 1.2); boostT = Math.max(boostT, 1.2); }
 // three hits on the same hazard within 10 s: the stop starts again
+// damage: on the Intermediate route, running out of energy restarts the stop; any hit also costs the gold card
+let stopHits = 0, assisted = false, noEnergy = false;
+function damage(n) { energy = Math.max(0, energy - n); stopHits++; if (MID() && energy <= 0) noEnergy = true; }
+function drawLC(hist, n) { const cv = $('lc-c'), g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(110,205,255,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 14); g.lineTo(W, 14); g.stroke();
+  g.strokeStyle = '#ffc478'; g.lineWidth = 2.5; g.beginPath(); hist.forEach((b, i) => { const x = W - (hist.length - 1 - i) * (W / 240), y = Math.min(H - 4, 14 + (1 - b) * (H - 20) * 2.4); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  $('lc-n').textContent = `${n}/3`; }
 let hits = [];
 function hazard(t) { hits = hits.filter(x => t - x < 10); hits.push(t); if (hits.length < 3) return false; hits = []; return true; }
 const tmpV = new THREE.Vector3();
@@ -662,11 +802,11 @@ function decode(id, after) {
 }
 function answer(id, k, b, box) {
   if (box.dataset.done) return; box.dataset.done = '1';
-  const ok = k === 0; runCards[id] = ok;
-  if (ok) { if (!album[id]) newCards[id] = true; album[id] = true; saveAlbum(); }
+  const ok = k === 0, gold = ok && MID() && stopHits === 0 && !assisted; runCards[id] = ok ? (gold ? 'gold' : true) : false;
+  if (ok) { if (!album[id]) newCards[id] = true; album[id] = gold || album[id] === 'gold' ? 'gold' : true; saveAlbum(); }
   [...box.children].forEach(x => { x.disabled = true; if (x.dataset.k === '0') x.classList.add('ok'); }); if (!ok) b.classList.add('bad');
   if (ok) chime(); else sfx(90, .7, 'sawtooth', .08, .7);
-  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? 'got' : 'lost', 'game'); }, ok ? 800 : 1500);
+  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? (gold ? 'gold' : 'got') : 'lost', 'game'); }, ok ? 800 : 1500);
 }
 function placePoi(c) {
   const m = $('rv-poi'), im = $('rv-img');
@@ -680,35 +820,36 @@ function reveal(id, state, mode) {
   const c = CARD[id], q = c[lang]; revealMode = mode;
   const rv = $('reveal'); rv.className = `st-${state} fit-${c.fit}${c.pan ? ' pan' : ''}`;
   const im = $('rv-img'); im.onload = null; im.src = c.img; im.alt = q.name;
-  $('rv-badge').textContent = state === 'got' ? `${T('got')} · ${runCount()}/${N}` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
+  const got = state === 'got' || state === 'gold';
+  $('rv-badge').textContent = got ? `${T(state)} · ${runCount()}/${routeCards().length}` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
   $('rv-name').textContent = q.name; $('rv-where').textContent = q.where;
   $('rv-fact').textContent = state === 'locked' ? T('lockedf') : q.f;
   $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
-  $('rv-cred').textContent = `${T('cred')}: ${c.credit} · ${c.lic === 'pd' ? T('pd') : 'CC BY 4.0'}`;
+  $('rv-cred').textContent = `${T('cred')}: ${c.credit} · ${c.lic === 'pd' ? T('pd') : c.lic === 'ligo' ? T('ligoL') : 'CC BY 4.0'}`;
   $('rv-corrupt').hidden = state !== 'lost'; $('rv-corrupt').textContent = state === 'lost' ? (lang === 'es' ? '▒▒ SEÑAL PERDIDA ▒▒' : '▒▒ SIGNAL LOST ▒▒') : '';
   $('rv-go').textContent = mode === 'game' ? T('cont') : T('close');
   $('rv-poi').hidden = true;
   rv.hidden = false; rv.classList.remove('in'); void rv.offsetWidth; rv.classList.add('in');
   $('rv-panel').scrollTop = 0;
-  if (state === 'got' || state === 'view') { setTimeout(() => placePoi(c), 60); if (state === 'got') fanfare(); }
+  if (got || state === 'view') { setTimeout(() => placePoi(c), 60); if (got) fanfare(); }
 }
 $('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') afterDecode(); };
 function afterDecode() {
   const a = decodeAfter; decodeAfter = null; duck(1);
   if (a === 'resume') phase = 'play';
   else if (a === 'warp') { phase = 'play'; startWarp(); }
-  else if (a === 'final') { enter(FINAL); phase = 'final'; }
+  else if (a === 'final') { pos = ROUTES[route].length - 1; enter(FINAL); phase = 'final'; }
 }
 function renderAlbum(el) {
   el.innerHTML = '';
-  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
+  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${album[c.id] === 'gold' ? ' gold' : ''}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
     const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; const s = document.createElement('span'); s.textContent = own ? c[lang].name : '?';
     b.append(im, s); b.onclick = () => reveal(c.id, own ? 'view' : 'locked', 'view'); el.append(b); });
 }
 function openCredits() {
   const ul = $('c-list'); ul.innerHTML = '';
   CARDS.forEach(c => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c[lang].name; const a = document.createElement('a'); a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.src.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-    li.append(b, `${c.credit} · `, c.lic === 'pd' ? T('pd') : '', ...(c.lic === 'by' ? [Object.assign(document.createElement('a'), { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY 4.0' })] : []), document.createElement('br'), a); ul.append(li); });
+    li.append(b, `${c.credit} · `, c.lic === 'pd' ? T('pd') : '', ...(c.lic === 'ligo' ? [Object.assign(document.createElement('a'), { href: 'https://www.ligo.caltech.edu/page/image-use-policy', target: '_blank', rel: 'noopener', textContent: T('ligoL') })] : []), ...(c.lic === 'by' ? [Object.assign(document.createElement('a'), { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY 4.0' })] : []), document.createElement('br'), a); ul.append(li); });
   const mh = document.createElement('li'); mh.innerHTML = `<b>${T('musk')}</b>${T('musNote')}`; ul.append(mh);
   T('musList').forEach(([w, src, href]) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = w; li.append(b, src);
     if (href) { li.append(document.createElement('br')); li.append(Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: href.replace(/^https?:\/\/(www\.)?/, '') })); } ul.append(li); });
@@ -751,7 +892,9 @@ function placeShip() { ship.position.set(0, 0, 0); yaw = 0; pitch = 0; speed = 1
 // what the cosmic clock does on the way into each level
 const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 2.05e8, warp: 1.6, show: 'age' }, 4: { age: 1.01e10, warp: 3, show: 'age' }, 5: { age: 13.8e9, warp: 2.4, show: 'age' },
   6: { dist: 26000, warp: 2.2, show: 'dist' }, 7: { dist: 6500, warp: 2, show: 'dist' }, 8: { dist: 6500, warp: 1.8, show: 'dist' },
-  9: { age: 9.2e9, hide: true, warp: 3, show: 'age' }, 10: { age: 13.8e9, warp: 2.6, show: 'age' } };
+  9: { age: 9.2e9, hide: true, warp: 3, show: 'age' }, 10: { age: 13.8e9, warp: 2.6, show: 'age' },
+  12: { age: 12.5e9, warp: 2.8, show: 'age' }, 13: { age: 13.75e9, warp: 2.4, show: 'age' }, 14: { dist: 130, warp: 2, show: 'dist' },
+  15: { age: 9.3e9, hide: true, warp: 1.6, show: 'age' }, 16: { age: 18.8e9, hide: true, warp: 3.2, show: 'age' }, 17: { age: 13.8e9, warp: 2.8, show: 'age' } };
 
 const LEVELS = [
   // 0 prologue: tesseract -> singularity -> bang
@@ -826,7 +969,7 @@ const LEVELS = [
         o.core.scale.setScalar(6.5 + 1.5 * Math.sin(t * 4 + o.p.x)); const d = o.p.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
         if (d < 9 && L.got < 5) { o.got = true; L.got++; o.lab.visible = false; o.core.material.color.set(0xfff6e0); energy = Math.min(100, energy + 20); chime(); flash = Math.max(flash, .35); toast([T('ign'), `${L.got}/5`]); } });
       L.bad.forEach(b => { if (b.hit) { b.g.scale.multiplyScalar(.9); return; } b.core.scale.setScalar(5 + Math.sin(t * 9 + b.p.y) * 1.2);
-        if (b.p.distanceTo(ship.position) < 7.5) { b.hit = true; energy = Math.max(0, energy - 30); shake = 1.2; flash = Math.max(flash, .2); sfx(110, .5, 'sawtooth', .09, .6); toast(T('metal')); } });
+        if (b.p.distanceTo(ship.position) < 7.5) { b.hit = true; damage(30); shake = 1.2; flash = Math.max(flash, .2); sfx(110, .5, 'sawtooth', .09, .6); toast(T('metal')); } });
       if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('deep', 'warp'); return; }
       marker(near ? near.p : null, `H/He ${L.got + 1}/5`);
       if (L.got >= 5) { L.done = true; L.wait = 1.8; }
@@ -919,7 +1062,7 @@ const LEVELS = [
     update(L, dt, t) {
       L.tt += dt; L.m31.material.opacity = .85 + .15 * Math.sin(t * 2);
       L.gals.forEach(g => { if (!g.seen && g.p.distanceTo(ship.position) < 55) { g.seen = true; if (t - L.warned > 5) { toast(T('red')); L.warned = t; sfx(330, .7, 'sine', .06, .5); } } });
-      if (L.tt > 18 && !L.hint) { L.hint = true; toast(T('hint3')); }
+      if (L.tt > 18 * HINT() && !L.hint) { L.hint = true; assisted = true; toast(T('hint3')); }
       marker(L.hint ? L.A : null, T('m31q'));
       if (L.A.distanceTo(ship.position) < 36) { marker(null); decode('m31', 'warp'); }
     } },
@@ -947,7 +1090,7 @@ const LEVELS = [
       L.disk.rotation.y += dt * .4; L.ring.rotation.z += dt * .2; L.tc.scale.setScalar(5 + 1.5 * Math.sin(t * 4));
       const toC = L.C.clone().sub(ship.position), d = toC.length();
       if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * Math.pow(1 - d / 150, 2) * dt);
-      if (d < 22) { pushOut(L.C, 36); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); if (hazard(t)) return 'restart'; }
+      if (d < 22) { pushOut(L.C, 36); damage(25); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); if (hazard(t)) return 'restart'; }
       if (L.stage === 0) { marker(L.C, 'SGR A*'); if (d < 44) { L.stage = 1; boostT = 11; energy = 100; flash = Math.max(flash, .5); sfx(140, 1.4, 'sawtooth', .07, 5); toast(T('sling')); L.ring.visible = false; L.wait = 1.4; } }
       else if (L.stage === 1) { marker(null); L.wait -= dt; if (L.wait <= 0) { L.stage = 2; setObj('o4b'); decode('sgra', 'resume'); } }
       else { marker(L.T, T('pil')); if (L.T.distanceTo(ship.position) < 22) return 'next'; }
@@ -1008,7 +1151,7 @@ const LEVELS = [
       const al = (fwd.dot(to) + 1) / 2, right = V3(1, 0, 0).applyQuaternion(ship.quaternion);
       if (L.done) { pulsarSet(0, 0); L.wait -= dt; if (L.wait <= 0) { pulsarOff(); decode('crab', 'warp'); } return; }
       pulsarSet(.03 + .6 * Math.pow(al, 6) * (.45 + .55 * clamp(1 - d / 260)), clamp(right.dot(to) * 1.3, -1, 1));
-      if (L.tt > 25 && !L.hint) { L.hint = true; toast(T('crh')); }
+      if (L.tt > 25 * HINT() && !L.hint) { L.hint = true; assisted = true; toast(T('crh')); }
       marker(L.hint ? L.P : null, T('pulsar'));
       if (d < 16) { L.done = true; L.wait = 2; marker(null); chime(); flash = Math.max(flash, .5); toast(T('crg')); }
     } },
@@ -1042,7 +1185,7 @@ const LEVELS = [
       L.rocks.forEach(o => { if (o.got) return; place(o); const d = o.g.position.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
         if (d < 8.5) { o.got = true; o.g.visible = false; L.got++; chime(); flash = Math.max(flash, .3); energy = Math.min(100, energy + 10); toast([T('rks')[L.got - 1], `${T('earthk')} ${L.got}/6`]); } });
       L.ices.forEach(o => { if (o.got) return; place(o); if (o.g.position.distanceTo(ship.position) < 8.5) { o.got = true; o.g.visible = false; sfx(880, .5, 'sine', .06); if (!L.iceSaid) { L.iceSaid = true; toast(T('ice')); } } });
-      if (L.C.distanceTo(ship.position) < 30) { pushOut(L.C, 46); energy = Math.max(0, energy - 20); shake = 1; flash = Math.max(flash, .3); sfx(100, .6, 'sawtooth', .08, .5); if (t - L.warn > 4) { L.warn = t; toast(T('hot')); } if (hazard(t)) return 'restart'; }
+      if (L.C.distanceTo(ship.position) < 30) { pushOut(L.C, 46); damage(20); shake = 1; flash = Math.max(flash, .3); sfx(100, .6, 'sawtooth', .08, .5); if (t - L.warn > 4) { L.warn = t; toast(T('hot')); } if (hazard(t)) return 'restart'; }
       // the young Earth grows beside the ship with every rock
       if (L.got) { const rt = V3(1, 0, 0).applyQuaternion(ship.quaternion); L.pe.visible = true; L.pe.position.copy(ship.position).addScaledVector(rt, 2.6).addScaledVector(fwd, -1.5); L.pe.scale.setScalar(1 + L.got * .55); }
       if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('hltau', 'warp'); return; }
@@ -1052,7 +1195,7 @@ const LEVELS = [
   // 10 solar system today: Jupiter, Saturn, the Moon, and Earth
   { build() {
       const L = { sunP: V3(0, 0, -320), orbits: [40, 65, 95, 125, 200, 270], ang: [.5, 2.6, 2.25, .9, 1.75, 1.42], said: {} };
-      if (cos.dist < 0) setDist(1.58e-5);
+      setDist(1.58e-5, cos.dist < 0 ? 0 : 2.5);
       const sun = glow(0xfff2d0, 70); sun.position.copy(L.sunP); const cor = glow(0xffb050, 220, .35, SOFT); cor.position.copy(L.sunP); world.add(sun, cor);
       const lamp = new THREE.PointLight(0xfff4e0, 1.5, 0); lamp.position.copy(L.sunP); world.add(lamp, new THREE.AmbientLight(0x1a1a24));
       const bands = cols => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); let y = 0; while (y < 128) { const bh = 3 + rnd() * 10; g.fillStyle = cols[(rnd() * cols.length) | 0]; g.fillRect(0, y, 256, bh + 1); y += bh; } return new THREE.CanvasTexture(c); };
@@ -1089,24 +1232,242 @@ const LEVELS = [
       $('big').innerHTML = `${T('fin1')}<br>${T('fin2')}`; $('big').style.opacity = L.t > 3 && L.t < 9.5 ? 1 : 0;
       if (L.t > 10.5) return 'end';
     } },
+  // 12 gravitational waves: two black holes spiral together; let the waves pass through you
+  { build() {
+      const L = { B: V3(0, -6, -230), st: 0, sep: 34, ang: 0, waves: [], caught: 0, emitT: 0, warn: -9 };
+      // a grid of points in the orbital plane: it ripples where a wave passes
+      const G = [], Gc = [], n = 90, span = 440; L.gr = [];
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = -span / 2 + span * i / (n - 1), z = -span / 2 + span * j / (n - 1); G.push(L.B.x + x, L.B.y, L.B.z + z); Gc.push(.22, .38, .7); L.gr.push(Math.hypot(x, z)); }
+      L.grid = cloud(G, Gc, 1.7, 1); L.grid.material.uniforms.uA.value = .6; world.add(L.grid);
+      const bh = s => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(4 * s, 24, 12), new THREE.MeshBasicMaterial({ color: 0 })), glow(0x9ec8ff, 34 * s, .42, SOFT));
+        const r = new THREE.Mesh(new THREE.TorusGeometry(4.7 * s, .14 * s, 6, 48), new THREE.MeshBasicMaterial({ color: 0xd8ecff, ...ADD, opacity: .85 })); g.add(r); g.userData.ring = r; world.add(g); return g; };
+      L.h1 = bh(1); L.h2 = bh(1); L.one = bh(1.5); L.one.visible = false; L.one.position.copy(L.B);
+      for (let i = 0; i < 30; i++) { const s = glow(rnd() < .5 ? 0x223060 : 0x302050, 90 + 120 * rnd(), .18, SOFT); s.position.set(gauss() * 260, gauss() * 120, -rnd() * 600); world.add(s); }
+      ship.position.set(0, 34, 30); pitch = -.12;
+      dustMat.uniforms.uC.value.setRGB(.6, .75, 1); dustMat.uniforms.uA.value = .3;
+      setObj('ogw1'); return L; },
+    update(L, dt, t) {
+      const d = L.B.distanceTo(ship.position);
+      [L.h1, L.h2, L.one].forEach(h => h.userData.ring.lookAt(cam.position));
+      const wave = amp => { const ln = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 128 }, (_, k) => V3(Math.cos(k / 128 * 6.2832), 0, Math.sin(k / 128 * 6.2832)))), new THREE.LineBasicMaterial({ color: 0x9fd8ff, ...ADD, opacity: amp * .6 }));
+        ln.position.copy(L.B); world.add(ln); L.waves.push({ R: 2, Rp: 2, amp, hit: false, ln }); };
+      if (L.st < 2) {   // inspiral: two waves per orbit
+        const w = 1.1 * Math.pow(34 / L.sep, 1.5); L.ang += w * dt;
+        const c = Math.cos(L.ang) * L.sep / 2, sn = Math.sin(L.ang) * L.sep / 2;
+        L.h1.position.set(L.B.x + c, L.B.y, L.B.z + sn); L.h2.position.set(L.B.x - c, L.B.y, L.B.z - sn);
+        L.emitT -= dt; if (L.emitT <= 0) { L.emitT = Math.PI / w; wave(.3); }
+      }
+      if (L.st === 0) { marker(L.B, T('binary')); if (d < 160) { L.st = 1; marker(null); setObj('ogw2'); chirpOn(); duck(.4); toast(T('gw1')); } }
+      else if (L.st === 1) {
+        L.sep = Math.max(3, L.sep - dt * (1.2 + (34 - L.sep) * .2));
+        const x = 1 - (L.sep - 3) / 31; chirpSet(110 + 520 * x * x * x, .04 + .22 * clamp(1 - d / 260));
+        if (L.sep <= 3) { L.st = 2; L.h1.visible = L.h2.visible = false; L.one.visible = true; flash = 1.8; shake = 1.6; chirpOff(); duck(1); sfx(70, 1.8, 'sawtooth', .1, 4); toast(T('gw2')); setObj('ogw3'); L.emitT = 0; }
+      } else {
+        L.emitT -= dt; if (L.emitT <= 0) { L.emitT = 2.6; wave(1); }
+        const dy = Math.abs(ship.position.y - L.B.y);
+        if (!L.done) marker(dy > 5 ? V3(ship.position.x + fwd.x * 30, L.B.y, ship.position.z + fwd.z * 30) : null, T('plane'));
+      }
+      if (d < 15) { pushOut(L.B, 30); damage(25); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('gwbh')); } if (hazard(t)) return 'restart'; }
+      // waves spread out at a fixed speed; a strong one counts when it passes the ship inside the grid plane
+      const rs = Math.hypot(ship.position.x - L.B.x, ship.position.z - L.B.z), inPlane = Math.abs(ship.position.y - L.B.y) < 5;
+      L.waves.forEach(w => { w.Rp = w.R; w.R += 30 * dt; w.ln.scale.set(w.R, 1, w.R); w.ln.material.opacity = w.amp * .6 * Math.max(0, 1 - w.R / 430);
+        if (w.amp > .9 && !w.hit && !L.done && inPlane && rs < 380 && w.Rp < rs && w.R >= rs) { w.hit = true; L.caught++; chime(); shake = Math.max(shake, .9); toast(T('gwc')[L.caught - 1]); } });
+      L.waves = L.waves.filter(w => { if (w.R < 430) return true; world.remove(w.ln); w.ln.geometry.dispose(); w.ln.material.dispose(); return false; });
+      const a = L.grid.geometry.attributes.position;
+      for (let k = 0; k < L.gr.length; k++) { const r = L.gr[k]; let y = 0; for (const w of L.waves) { const u = (r - w.R) / 7; if (u > -3 && u < 3) y += w.amp * 6 * Math.exp(-u * u) * Math.sin(u * 3) * (80 / (80 + w.R)); } a.setY(k, L.B.y + y); }
+      a.needsUpdate = true;
+      if (L.caught >= 3 && !L.done) { L.done = true; L.wait = 2.2; marker(null); }
+      if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('gw', 'warp'); }
+    } },
+  // 13 colliding galaxies: stars slip past each other, gas clouds crash and light up new stars
+  { build() {
+      const L = { C1: V3(-60, 0, -250), C2: V3(65, 10, -275), knots: [], shocks: [], got: 0, said: false, warn: -9 };
+      const disc = (c, tilt, tail, col) => { const P = [], Cc = [], q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...tilt)), side = V3(-tail.z, 0, tail.x);
+        for (let i = 0; i < 8000; i++) { let v;
+          if (rnd() < .7) { const ph = rnd() * 3 * Math.PI, r = 6 * Math.exp(.22 * ph) * (1 + gauss() * .08), a = ph + (i % 2) * Math.PI + gauss() * .15; v = V3(r * Math.cos(a), gauss() * 2, r * Math.sin(a)).applyQuaternion(q); Cc.push(...(rnd() < .1 ? [1, .5, .78] : col)); }
+          else { const u = rnd(); v = tail.clone().multiplyScalar(40 + u * 240).addScaledVector(side, Math.sin(u * 2.4) * 90).add(V3(gauss() * 6, gauss() * 4 + u * 30, gauss() * 6)); Cc.push(col[0] * .7, col[1] * .7, col[2] * .85); }
+          P.push(c.x + v.x, c.y + v.y, c.z + v.z); }
+        world.add(cloud(P, Cc, 2.2, 1)); const core = glow(0xffd8a0, 54, .5, SOFT); core.position.copy(c); world.add(core); };
+      disc(L.C1, [.5, 0, .3], V3(-1, 0, .3).normalize(), [.7, .8, 1]); disc(L.C2, [-.4, 0, -.5], V3(1, 0, -.4).normalize(), [.78, .86, 1]);
+      const mid = L.C1.clone().lerp(L.C2, .5);
+      for (let i = 0; i < 7; i++) { const p = mid.clone().add(V3(gauss() * 34, gauss() * 12, gauss() * 28)); const g = new THREE.Group(); g.position.copy(p); g.add(glow(rnd() < .5 ? 0xff7ac8 : 0x7ab8ff, 26, .38, SOFT), glow(0xffffff, 5)); world.add(g); L.knots.push({ g, p, got: false }); }
+      for (let i = 0; i < 6; i++) { const p = mid.clone().add(V3(gauss() * 40, gauss() * 14, gauss() * 34)); const g = glow(0xff4a2a, 18, .55, SOFT); g.position.copy(p); world.add(g); L.shocks.push({ g, p, cd: 0 }); }
+      dustMat.uniforms.uC.value.setRGB(.8, .85, 1); dustMat.uniforms.uA.value = .3;
+      setObj('oant'); return L; },
+    update(L, dt, t) {
+      let near = null, nd = 1e9;
+      L.knots.forEach(k => { if (k.got) return; k.g.children[1].scale.setScalar(5 + Math.sin(t * 4 + k.p.x)); const d = k.p.distanceTo(ship.position); if (d < nd) { nd = d; near = k; }
+        if (d < 9) { k.got = true; k.g.visible = false; L.got++; chime(); flash = Math.max(flash, .3); energy = Math.min(100, energy + 10); toast([T('kn')[0], `${T('kn')[1]} ${L.got}/5`]); } });
+      L.shocks.forEach(s => { s.cd -= dt; s.g.material.opacity = .45 + .15 * Math.sin(t * 6 + s.p.y);
+        if (s.cd <= 0 && s.p.distanceTo(ship.position) < 9) { s.cd = 3; damage(20); shake = 1; flash = Math.max(flash, .25); sfx(110, .5, 'sawtooth', .08, .6); if (t - L.warn > 3) { L.warn = t; toast(T('shock')); } } });
+      if (!L.said && (L.C1.distanceTo(ship.position) < 60 || L.C2.distanceTo(ship.position) < 60)) { L.said = true; toast(T('nocol')); }
+      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('ant', 'warp'); return; }
+      marker(near ? near.p : null, `${T('knot')} ${L.got + 1}/5`);
+      if (L.got >= 5) { L.done = true; L.wait = 1.8; }
+    } },
+  // 14 exoplanets: find planets by the dip in their star's light (transit method)
+  { build() {
+      const L = { S: V3(0, 0, -200), pl: [], n: 0, tt: 0, hint: false, hist: [], warn: -9, inT: [false, false, false] };
+      const st = glow(0xffd2a0, 38); st.position.copy(L.S); const co = glow(0xff9a50, 110, .3, SOFT); co.position.copy(L.S); world.add(st, co);
+      [[40, 2.2, .55, 0xc08060], [62, 3, .36, 0x6fa8ff], [90, 4.5, .22, 0xe0c090]].forEach(([r, R, w, col], k) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 10), new THREE.MeshBasicMaterial({ color: col })); world.add(m); L.pl.push({ m, r, R, w, a: k * 2.1 });
+        const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * 6.2832; pts.push(V3(L.S.x + r * Math.cos(a), L.S.y, L.S.z + r * Math.sin(a))); }
+        world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3c6c96, ...ADD, opacity: .3 }))); });
+      ship.position.set(0, 90, -70); pitch = -.6;
+      $('lc').hidden = false; $('lc-k').textContent = T('lck'); $('lc-l').textContent = T('lcl'); $('lc-r').textContent = T('lcr');
+      dustMat.uniforms.uC.value.setRGB(1, .9, .8); dustMat.uniforms.uA.value = .25;
+      setObj('oexo'); return L; },
+    update(L, dt, t) {
+      L.tt += dt;
+      L.pl.forEach(p => { p.a += p.w * dt; p.m.position.set(L.S.x + p.r * Math.cos(p.a), L.S.y, L.S.z + p.r * Math.sin(p.a)); });
+      // what the ship sees: a planet crossing the star's disc dims the light
+      const toS = L.S.clone().sub(ship.position), dS = toS.length(); toS.normalize();
+      const th = Math.atan(10 / dS); let depth = 0;
+      L.pl.forEach((p, k) => { const toP = p.m.position.clone().sub(ship.position), dP = toP.length(); let on = false;
+        if (dP < dS) { const sep = Math.acos(clamp(toP.dot(toS) / dP, -1, 1)), tp = Math.atan(p.R / dP); if (sep < th + tp * .5) { on = true; depth = Math.max(depth, Math.min(.35, 1.5 * (tp / th) * (tp / th) + .04)); } }
+        if (on && !L.inT[k] && !L.done) { L.n++; chime(); toast(T('tr')[Math.min(L.n, 3) - 1]); }
+        L.inT[k] = on; });
+      L.hist.push(1 - depth); if (L.hist.length > 240) L.hist.shift(); drawLC(L.hist, Math.min(L.n, 3));
+      if (dS < 26) { pushOut(L.S, 42); damage(20); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('hot2')); } if (hazard(t)) return 'restart'; }
+      if (L.done) { L.wait -= dt; if (L.wait <= 0) { $('lc').hidden = true; decode('exo', 'warp'); } return; }
+      if (L.tt > 20 * HINT() && !L.hint) { L.hint = true; assisted = true; toast(T('exoh')); }
+      marker(L.hint ? V3(L.S.x, L.S.y, L.S.z + 140) : L.S, L.hint ? T('edge') : T('star2'));
+      if (L.n >= 3) { L.done = true; L.wait = 2.2; marker(null); }
+    } },
+  // 15 the Moon is born: Theia hits the young Earth; gather the debris into the Moon
+  { build() {
+      const L = { E: V3(0, -4, -170), st: 0, tt: 0, clumps: [], hot: [], got: 0, warn: -9 };
+      cos.dist = -1;
+      L.earth = new THREE.Mesh(new THREE.SphereGeometry(12, 32, 16), new THREE.MeshBasicMaterial({ map: noiseTex(256, 128, '#3a0d06', ['#ff5a1a', '#ff8a2a', '#c02a08', '#1a0503'], 650, .7, 12) }));
+      L.earth.position.copy(L.E); const eg = glow(0xff6a30, 46, .35, SOFT); eg.position.copy(L.E); world.add(L.earth, eg);
+      L.theia = new THREE.Mesh(new THREE.SphereGeometry(7, 24, 12), new THREE.MeshBasicMaterial({ map: noiseTex(128, 64, '#6a6058', ['#4a4038', '#8a8078'], 220, .6, 8) }));
+      L.T0 = L.E.clone().add(V3(-170, 14, -30)); L.theia.position.copy(L.T0); world.add(L.theia);
+      const pts = Array.from({ length: 160 }, (_, k) => V3(L.E.x + 70 * Math.cos(k / 160 * 6.2832), L.E.y, L.E.z + 70 * Math.sin(k / 160 * 6.2832)));
+      L.ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5be38a, ...ADD, opacity: .6 })); world.add(L.ring);
+      L.safeL = wlabel(T('safe'), '#8ff0b0'); L.safeL.position.set(L.E.x, L.E.y + 8, L.E.z + 70); world.add(L.safeL);
+      const P = [], Cc = []; L.deb = []; for (let i = 0; i < 3500; i++) { L.deb.push({ r: 22 + 34 * Math.sqrt(rnd()), a: rnd() * 6.283, vy: gauss() * .9, w: 0 }); P.push(L.E.x, L.E.y, L.E.z); const h = rnd(); Cc.push(1, .45 + .35 * h, .2 + .2 * h); }
+      L.deb.forEach(o => { o.w = .35 * Math.pow(30 / o.r, 1.5); });
+      L.cl = cloud(P, Cc, 2.1, 1); L.cl.visible = false; world.add(L.cl);
+      L.pm = glow(0xd8d8d8, 1); L.pm.visible = false; world.add(L.pm);
+      ship.position.set(0, 16, 40); pitch = -.05;
+      dustMat.uniforms.uC.value.setRGB(1, .8, .7); dustMat.uniforms.uA.value = .3;
+      setObj('omoon1'); return L; },
+    update(L, dt, t) {
+      L.tt += dt; L.earth.rotation.y += dt * .2; const d = L.E.distanceTo(ship.position);
+      if (L.st === 0) {
+        const u = clamp((L.tt - 1) / 8); L.theia.position.lerpVectors(L.T0, L.E, ein(u, 2)); marker(L.theia.position, 'THEIA');
+        if (u >= 1) {
+          L.st = 1; L.ex = 0; flash = 2.4; shake = 2; L.theia.visible = false; L.cl.visible = true; L.ring.visible = L.safeL.visible = false; marker(null);
+          toast(T('theia')); sfx(50, 2.5, 'sawtooth', .12, .3); if (d < 70) { damage(30); setTimeout(() => toast(T('blast')), 1600); }
+          setObj('omoon2');
+          for (let i = 0; i < 8; i++) { const r = 30 + 20 * rnd(), g = new THREE.Group(); g.add(glow(0x9a9a9a, 14, .3, SOFT), glow(0xeeeeee, 4.5)); g.visible = false; world.add(g); L.clumps.push({ g, r, a: i * .785 + gauss() * .2, w: .3 * Math.pow(30 / r, 1.5), got: false }); }
+          for (let i = 0; i < 6; i++) { const r = 28 + 24 * rnd(), g = glow(0xff4020, 9, .9); g.visible = false; world.add(g); L.hot.push({ g, r, a: rnd() * 6.283, w: .42 * Math.pow(30 / r, 1.5), cd: 0 }); }
+        }
+      } else {
+        L.ex += dt; const a = L.cl.geometry.attributes.position, flat = 1 - sstep(L.ex / 4), grow = eout(Math.min(1, L.ex / 1.2));
+        L.deb.forEach((o, i) => { o.a += o.w * dt; const r = o.r * grow; a.setXYZ(i, L.E.x + r * Math.cos(o.a), L.E.y + o.vy * r * flat, L.E.z + r * Math.sin(o.a)); }); a.needsUpdate = true;
+        L.cl.material.uniforms.uA.value = Math.max(.35, 1 - L.got / 8);
+        const show = L.ex > 2.5; let near = null, nd = 1e9;
+        L.clumps.forEach(c => { if (c.got || L.got >= 6) return; c.a += c.w * dt; c.g.visible = show; c.g.position.set(L.E.x + c.r * Math.cos(c.a), L.E.y, L.E.z + c.r * Math.sin(c.a)); if (!show) return;
+          const dd = c.g.position.distanceTo(ship.position); if (dd < nd) { nd = dd; near = c; }
+          if (dd < 8) { c.got = true; c.g.visible = false; L.got++; chime(); flash = Math.max(flash, .3); toast([T('mks')[Math.min(L.got, 6) - 1], `${T('moonk')} ${Math.min(L.got, 6)}/6`]); } });
+        L.hot.forEach(h => { h.cd -= dt; h.a += h.w * dt; h.g.visible = show; h.g.position.set(L.E.x + h.r * Math.cos(h.a), L.E.y, L.E.z + h.r * Math.sin(h.a));
+          if (show && h.cd <= 0 && h.g.position.distanceTo(ship.position) < 6.5) { h.cd = 2.5; damage(15); shake = 1; flash = Math.max(flash, .25); sfx(120, .5, 'sawtooth', .08, .6); if (t - L.warn > 2.5) { L.warn = t; toast(T('molten')); } } });
+        if (L.got) { const rt = V3(1, 0, 0).applyQuaternion(ship.quaternion); L.pm.visible = !L.done; L.pm.position.copy(ship.position).addScaledVector(rt, 2.6).addScaledVector(fwd, -1.5); L.pm.scale.setScalar(1 + L.got * .5); }
+        if (!L.done) marker(near ? near.g.position : null, `${T('clump')} ${L.got + 1}/6`);
+        if (L.got >= 6 && !L.done) { L.done = true; L.wait = 2.6; marker(null);
+          L.moon = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 12), new THREE.MeshBasicMaterial({ map: noiseTex(128, 64, '#9a968e', ['#6e6a62', '#c4c0b8'], 160, .6, 7) })); world.add(L.moon); }
+        if (L.moon) L.moon.position.set(L.E.x + 64 * Math.cos(t * .4), L.E.y, L.E.z + 64 * Math.sin(t * .4));
+      }
+      if (d < 15) { pushOut(L.E, 26); damage(20); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('surface')); } if (hazard(t)) return 'restart'; }
+      if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('moon', 'warp'); }
+    } },
+  // 16 flash-forward: the Sun swells into a red giant, then gently sheds its layers
+  { build() {
+      const L = { C: V3(0, 0, -150), st: 0, tt: 0, R: 16, warn: -9, said: [false, false, false], shells: [] };
+      cos.dist = -1;
+      L.sun = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.MeshBasicMaterial({ color: 0xffd890 })); L.sun.scale.setScalar(L.R); L.sun.position.copy(L.C);
+      L.halo = glow(0xffb060, 60, .45, SOFT); L.halo.position.copy(L.C); world.add(L.sun, L.halo);
+      L.pl = [[30, 0xb0a090, 2], [50, 0xf0d0a0, 3], [72, 0x6fa8ff, 3.2]].map(([r, c, sz], k) => { const g = glow(c, sz * 1.6); g.position.set(L.C.x + r * Math.cos(1.2 + k), L.C.y, L.C.z + r * Math.sin(1.2 + k)); world.add(g); return { g, r }; });
+      ship.position.set(0, 12, -20); pitch = -.05;
+      dustMat.uniforms.uC.value.setRGB(1, .8, .6); dustMat.uniforms.uA.value = .3;
+      toast(T('ffw')); setObj('ofut1'); return L; },
+    update(L, dt, t) {
+      L.tt += dt; const d = L.C.distanceTo(ship.position);
+      if (L.st === 0) {
+        if (L.tt > 3) L.R = Math.min(240, L.R + 8.5 * dt);
+        const k = clamp((L.R - 16) / 120); L.sun.material.color.setRGB(1, lerp(.85, .32, k), lerp(.56, .18, k)); L.sun.scale.setScalar(L.R);
+        L.halo.scale.setScalar(L.R * 2.6); L.halo.material.color.setRGB(1, lerp(.7, .3, k), lerp(.4, .15, k));
+        L.pl.forEach((p, i) => { if (!L.said[i] && L.R > p.r) { L.said[i] = true; p.g.visible = false; toast(T(`sw${i + 1}`)); } });
+        if (d < L.R + 3) { pushOut(L.C, L.R + 16); damage(25); shake = 1; flash = Math.max(flash, .4); if (t - L.warn > 3) { L.warn = t; toast(T('burn')); } if (hazard(t)) return 'restart'; }
+        marker(L.C.clone().addScaledVector(ship.position.clone().sub(L.C).normalize(), L.R + 70), T('safek'));
+        if (L.R >= 170 && d > L.R + 20) {   // the giant lets go of its outer layers
+          L.st = 1; L.ct = 0; L.R0 = L.R; marker(null); setAge(21.4e9, 3); toast(T('neb')); setObj('ofut2'); flash = .6;
+          [[70, [.3, 1, .8]], [115, [.5, .7, 1]], [160, [1, .45, .3]]].forEach(([R, col]) => { const P = [], Cc = [], V = []; for (let i = 0; i < 2600; i++) { const v = runit(); v.y *= .75; V.push(v); P.push(L.C.x, L.C.y, L.C.z); const b = .5 + .5 * rnd(); Cc.push(col[0] * b, col[1] * b, col[2] * b); }
+            const c = cloud(P, Cc, 2.3, 1); world.add(c); L.shells.push({ c, V, R }); });
+          L.neb = [[0x30e0c0, 150, .32], [0xff7040, 330, .22]].map(([c, sz, o]) => { const g = glow(c, 1, o, SOFT); g.position.copy(L.C); g.userData.sz = sz; world.add(g); return g; });
+          L.wdg = glow(0xffffff, 6); L.wdg.position.copy(L.C); L.wdh = glow(0x9fd8ff, 40, .35, SOFT); L.wdh.position.copy(L.C); world.add(L.wdg, L.wdh);
+        }
+      } else {
+        L.ct += dt; const u = eout(Math.min(1, L.ct / 6));
+        L.sun.scale.setScalar(lerp(L.R0, 3, eout(Math.min(1, L.ct / 2)))); L.sun.material.color.setRGB(1, .9, .95); L.halo.material.opacity = .45 * (1 - u);
+        L.shells.forEach(sh => { const R = 8 + (sh.R - 8) * u, a = sh.c.geometry.attributes.position; sh.V.forEach((v, i) => a.setXYZ(i, L.C.x + v.x * R, L.C.y + v.y * R, L.C.z + v.z * R)); a.needsUpdate = true; sh.c.material.uniforms.uA.value = .75; });
+        L.neb.forEach(g => g.scale.setScalar(10 + g.userData.sz * u));
+        if (L.ct > 1.5) L.sun.visible = false;
+        if (!L.done) marker(L.C, T('wd'));
+        if (!L.done && L.ct > 2 && d < 12) { L.done = true; L.wait = 1.6; marker(null); chime(); }
+        if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('ring', 'warp'); }
+      }
+    } },
+  // 17 Mars today: scan the places where water left its mark
+  { build() {
+      const L = { M: V3(0, 0, -150), R: 26, rot: 0, got: 0, warn: -9 };
+      L.tg = [[84, 0], [24, -65], [18.4, 77.5]].map(([la, lo], k) => ({ v: ll2v(la, lo).multiplyScalar(L.R), k, got: false, p: V3(0, 0, 0) }));
+      setDist(2.38e-5);
+      const tex = noiseTex(512, 256, '#b0542e', ['#7a3419', '#c46a3c', '#8c4024', '#d8885a'], 900, .5, 22, (g, w, h) => {
+        g.fillStyle = 'rgba(246,246,250,.95)'; g.fillRect(0, 0, w, h * .06); g.fillRect(0, h * .95, w, h * .05);
+        g.strokeStyle = 'rgba(70,24,10,.75)'; g.lineWidth = 5; g.beginPath(); g.moveTo(w * .6, h * .55); g.bezierCurveTo(w * .65, h * .52, w * .72, h * .57, w * .79, h * .53); g.stroke(); });
+      L.mars = new THREE.Mesh(new THREE.SphereGeometry(L.R, 48, 24), new THREE.MeshLambertMaterial({ map: tex })); L.mars.position.copy(L.M);
+      const lamp = new THREE.DirectionalLight(0xffffff, 1.15); lamp.position.set(-1, .35, .8); const atm = glow(0xff9a70, L.R * 2.7, .16, SOFT); atm.position.copy(L.M);
+      world.add(L.mars, lamp, new THREE.AmbientLight(0x2a2222), atm);
+      L.moons = [[44, .5, 1.4], [72, .2, 1]].map(([r, w, sz]) => { const g = glow(0xbfb6a8, sz * 2); world.add(g); return { g, r, w, a: rnd() * 6 }; });
+      L.tg.forEach(o => { o.mk = glow(0x6fe0ff, 7, .9); world.add(o.mk); });
+      ship.position.set(0, 18, 40); pitch = -.1;
+      dustMat.uniforms.uC.value.setRGB(1, .85, .75); dustMat.uniforms.uA.value = .25;
+      setObj('omars'); return L; },
+    update(L, dt, t) {
+      L.rot += dt * .06; L.mars.rotation.y = L.rot;
+      L.moons.forEach(m => { m.a += m.w * dt; m.g.position.set(L.M.x + m.r * Math.cos(m.a), L.M.y + 4, L.M.z + m.r * Math.sin(m.a)); });
+      let near = null, nd = 1e9; const Y = V3(0, 1, 0);
+      L.tg.forEach(o => { const v = o.v.clone().applyAxisAngle(Y, L.rot); o.p.copy(v).add(L.M); o.mk.position.copy(o.p).addScaledVector(v.normalize(), 1.6); if (o.got) return;
+        o.mk.scale.setScalar(6 + 1.5 * Math.sin(t * 5)); const d = o.p.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
+        if (d < 13) { o.got = true; o.mk.material.color.set(0x5be38a); L.got++; chime(); flash = Math.max(flash, .3); toast([T('mtx')[o.k], `${T('scank')} ${L.got}/3`]); } });
+      if (L.M.distanceTo(ship.position) < L.R + 3) { pushOut(L.M, L.R + 12); damage(20); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('crash')); } if (hazard(t)) return 'restart'; }
+      if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('mars', 'warp'); return; }
+      marker(near ? near.p : null, `${T('scan')} ${L.got + 1}/3`);
+      if (L.got >= 3) { L.done = true; L.wait = 2; }
+    } },
 ];
 let finalTime = 0;
 
+// music by stretch of the route: Fugue No. 2, then the crab canon, then the Toccata
+const musFor = p => { const f = p / stopsOf(route); return f <= .3 ? 'fugue2' : f <= .5 ? 'crab' : 'toccata'; };
 function enter(i) {
-  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff();
-  const fly = i >= 1 && i < FINAL;
+  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; stopHits = 0; assisted = false; noEnergy = false;
+  $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true;
+  const fly = i >= 1 && i !== FINAL, R = ROUTES[route];
   if (fly) { $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
   scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
-  if (fly) { ship.visible = true; placeShip(); fadeTo(i < 4 ? 'fugue2' : i < 6 ? 'crab' : 'toccata'); preCard(LVCARD[i]); preCard(LVCARD[i + 1]); }
-  const WARM = { 3: 'crab', 5: 'toccata', 9: 'quaerendo' }; if (WARM[i]) warmTrack(WARM[i]);
+  if (fly) { ship.visible = true; placeShip(); fadeTo(musFor(pos)); preCard(LVCARD[i]); preCard(LVCARD[R[pos + 1]]); warmTrack(pos + 1 < R.length - 1 ? musFor(pos + 1) : 'quaerendo'); }
   lvl = LEVELS[i].build();
-  if (fly) { save = { v: 2, lvl: i, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
+  if (fly) { save = { v: 3, route, pos, lvl: i, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
     try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {} }
 }
+function restartStop(k) { energy = 100; flash = 1.4; enter(lvlIdx); toast(T(k)); }
 function startWarp() {
   phase = 'warp'; warpT = 0; marker(null); sfx(180, 1.3, 'sawtooth', .05, 4);
-  const m = META[lvlIdx + 1] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
+  const m = META[ROUTES[route][pos + 1]] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
   if (m.age) setAge(m.age, warpDur * .9);
   if (m.hide) cos.dist = -1;   // flashback: the distance home means nothing 4.6 billion years ago
   else if (m.dist !== undefined && cos.dist >= 0) setDist(m.dist, warpDur * .9);
@@ -1126,7 +1487,7 @@ function frame(now) {
   lvlT += dt;
   const clockT = actx && src && actx.state === 'running' ? actx.currentTime - tStart : lvlT;
   readInput(); tickCos(dt);
-  if (lvlIdx >= 1 && lvlIdx < FINAL && (phase === 'play' || phase === 'decode')) {
+  if (lvlIdx >= 1 && lvlIdx !== FINAL && (phase === 'play' || phase === 'decode')) {
     const ctl = phase === 'play', ix = ctl && steer ? inX : 0, iy = ctl && steer ? inY : 0;
     if (ctl) runT += dt;
     const wantBoost = ctl && boosting && energy > 1 && cap > 50;
@@ -1158,15 +1519,16 @@ function frame(now) {
     $('obj').style.opacity = warpShow ? 0 : 1;
     if (warpShow) { $('big').innerHTML = `<small>${T(warpShow)}</small><span class="num">${warpShow === 'age' ? fmtAge(cos.age) : fmtDist(cos.dist)}</span>`; $('big').style.opacity = u < .85 ? 1 : 0; }
     if (u > .85) flash = Math.max(flash, (u - .85) * 6);
-    if (u >= 1) { warpLines.material.opacity = 0; phase = 'play'; $('big').style.opacity = 0; $('obj').style.opacity = 1; enter(lvlIdx + 1); }
+    if (u >= 1) { warpLines.material.opacity = 0; phase = 'play'; $('big').style.opacity = 0; $('obj').style.opacity = 1; pos++; enter(ROUTES[route][pos]); }
   }
   if (lvl && (phase === 'play' || phase === 'prologue' || phase === 'final')) {
     const r = LEVELS[lvlIdx].update(lvl, dt, lvlIdx === 0 ? clockT : lvlT);
     if (r === 'next') {
-      if (lvlIdx === 0) { phase = 'play'; $('big').style.opacity = 0; $('hud').style.display = 'block'; enter(1); }
+      if (lvlIdx === 0) { phase = 'play'; $('big').style.opacity = 0; $('hud').style.display = 'block'; pos = 1; enter(ROUTES[route][1]); }
       else startWarp();
     }
-    if (r === 'restart') { const i = lvlIdx; energy = 100; flash = 1.4; enter(i); toast(T('restart')); }
+    if (r === 'restart') restartStop('restart');
+    else if (noEnergy && phase === 'play') { noEnergy = false; restartStop('noen'); }
     if (r === 'end') return finish();
   }
   // shared
@@ -1181,7 +1543,10 @@ requestAnimationFrame(frame);
 
 function finish() {
   phase = 'end'; $('hud').style.display = 'none'; marker(null); $('big').style.opacity = 0;
-  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/${N}`; $('e-alb').textContent = `${albumCount()}/${N}`;
+  const golds = CARDS.filter(c => runCards[c.id] === 'gold').length;
+  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/${routeCards().length}${golds ? ` ★${golds}` : ''}`; $('e-alb').textContent = `${albumCount()}/${N}`;
+  if (route === 'b' && !unlocked.m) { unlocked.m = true; try { localStorage.setItem('fe_unlock', JSON.stringify(unlocked)); } catch (e) {} }
+  $('e-next').hidden = !(route === 'b' && unlocked.m);
   clearSave(); renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
   fadeTo('quaerendo', 3);
 }
@@ -1193,15 +1558,16 @@ function start(resume) {
   g0 = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
   ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
   cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix();
-  const sv = resume && save;
+  const sv = resume && canResume() && save;
   if (sv) {   // continue at the saved stop: skip the prologue
-    runT = sv.runT || 0; runCards = sv.runCards || {}; newCards = sv.newCards || {}; energy = sv.energy == null ? 100 : sv.energy;
+    route = sv.route; pos = sv.pos; runT = sv.runT || 0; runCards = sv.runCards || {}; newCards = sv.newCards || {}; energy = sv.energy == null ? 100 : sv.energy;
     phase = 'play'; $('hud').style.display = 'block'; enter(sv.lvl); setAge(sv.age); cos.dist = sv.dist; cosShown = '';
-  } else { clearSave(); playMusic(); phase = 'prologue'; enter(0); }
+  } else { route = selRoute; pos = 0; clearSave(); playMusic(); phase = 'prologue'; enter(0); }
 }
 $('go').onclick = () => start(true); $('again').onclick = () => start(false); $('t-new').onclick = () => start(false);
+$('e-next').onclick = () => { selRoute = 'm'; renderRoutes(); start(false); };
 $('share').onclick = () => {
-  const txt = T('shareT')(fmt(finalTime), runCount()), url = location.href.split('#')[0];
+  const txt = T('shareT')(fmt(finalTime), runCount(), routeCards().length), url = location.href.split('#')[0];
   if (navigator.share) { navigator.share({ title: T('h1'), text: txt, url }).catch(() => {}); return; }
   try { navigator.clipboard.writeText(`${txt} ${url}`).then(() => { $('share').textContent = T('copied'); }).catch(() => {}); } catch (e) {}
 };
