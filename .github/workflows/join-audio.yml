@@ -1,0 +1,25 @@
+name: Join audio parts
+on:
+  push:
+    paths: ['music/parts/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join parts into whole files
+        run: |
+          set -e
+          for base in $(ls music/parts/*.part-* 2>/dev/null | sed 's/\.part-.*//' | sort -u); do
+            name=$(basename "$base")
+            cat $(ls "$base".part-* | sort) > "music/$name"
+            git rm -q "$base".part-*
+            git add "music/$name"
+            echo "joined $name $(stat -c %s music/$name) $(md5sum music/$name)"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || (git commit -qm "Join audio parts" && git push)
