@@ -1,0 +1,36 @@
+name: Fetch source images
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download images
+        run: |
+          mkdir -p src && cd src
+          get() {
+            out="$1"; shift
+            for u in "$@"; do
+              if curl -fsSL --retry 3 -A "Mozilla/5.0 (find-earth image fetch)" -o "$out" "$u"; then echo "OK $out <- $u"; return 0; fi
+              echo "FAIL $u"
+            done
+            return 1
+          }
+          get cmb.png https://map.gsfc.nasa.gov/media/121238/ilc_9yr_moll2048.png https://map.gsfc.nasa.gov/media/121238/ilc_9yr_moll4096.png || true
+          get deepfield.jpg https://cdn.esawebb.org/archives/images/publicationjpg/weic2209a.jpg https://cdn.esawebb.org/archives/images/screen/weic2209a.jpg || true
+          get andromeda.jpg https://cdn.esahubble.org/archives/images/publicationjpg/heic2501a.jpg https://cdn.esahubble.org/archives/images/screen/heic2501a.jpg || true
+          get sgra.jpg https://cdn.eso.org/images/large/eso2208-eht-mwa.jpg https://cdn.eso.org/images/screen/eso2208-eht-mwa.jpg || true
+          get pillars.jpg https://cdn.esawebb.org/archives/images/screen/weic2216b.jpg https://cdn.esawebb.org/archives/images/screen/weic2216a.jpg || true
+          get paleblue.jpg https://photojournal.jpl.nasa.gov/jpeg/PIA23645.jpg https://science.nasa.gov/wp-content/uploads/2023/09/PIA23645_PaleBlueDotRevisited_1600.jpg || true
+          ls -la
+          file *
+      - name: Push to assets-src branch
+        run: |
+          cd src
+          git init -q -b assets-src
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Source images: NASA, ESA, CSA, STScI, EHT Collaboration"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" assets-src
