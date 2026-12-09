@@ -360,6 +360,7 @@ const TX = {
     fb: ['Flashback: 4.6 billion years ago, the Sun is being born.', 'BACK IN TIME'], osun: 'Build Earth: collect 6 rocks inside the frost line', rock: 'ROCK', frost: 'FROST LINE', earthk: 'EARTH',
     rks: ['Dust and rock stick together, collision after collision.', 'Its gravity now pulls in more rock.', 'Halfway: a world the size of the Moon.', 'Heavy iron sinks to the centre: the core.', 'Almost a planet.', 'A rocky planet: the young Earth.'],
     ice: ['Beyond the frost line ice survives: giant planets like Jupiter grew there.', 'ICE'], hot: ['Too hot: rock melts this close to the young Sun.', '−20 ENERGY'],
+    restart: ['Too many hits: this stop starts again.', 'RESTART'],
     now: ['Back to the present. The Sun is 4.6 billion years old.', 'TODAY'], jup: ['Jupiter: more than 300 times the mass of Earth.', 'JUPITER'], sat: ['Saturn: its rings are mostly water ice.', 'SATURN'],
  ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
     start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
@@ -399,6 +400,7 @@ const TX = {
     fb: ['Viaje al pasado: hace 4.600 millones de años, el Sol está naciendo.', 'ATRÁS EN EL TIEMPO'], osun: 'Construye la Tierra: recoge 6 rocas dentro de la línea de hielo', rock: 'ROCA', frost: 'LÍNEA DE HIELO', earthk: 'TIERRA',
     rks: ['El polvo y la roca se pegan, choque tras choque.', 'Su gravedad ya atrae más roca.', 'A medio camino: un mundo del tamaño de la Luna.', 'El hierro, más pesado, se hunde al centro: el núcleo.', 'Casi un planeta.', 'Un planeta rocoso: la Tierra joven.'],
     ice: ['Más allá de la línea de hielo, el hielo sobrevive: allí crecieron gigantes como Júpiter.', 'HIELO'], hot: ['Demasiado calor: la roca se funde tan cerca del Sol joven.', '−20 ENERGÍA'],
+    restart: ['Demasiados golpes: la parada vuelve a empezar.', 'REINICIO'],
     now: ['De vuelta al presente. El Sol tiene 4.600 millones de años.', 'HOY'], jup: ['Júpiter: más de 300 veces la masa de la Tierra.', 'JÚPITER'], sat: ['Saturno: sus anillos son sobre todo hielo de agua.', 'SATURNO'],
  ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
     start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT.',
@@ -620,6 +622,12 @@ function pulsarOff() { if (!pulsar) return; try { pulsar.s.stop(); } catch (e) {
 let toastT = 0;
 function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.6; }
 function setObj(k) { $('obj-t').textContent = T(k); }
+// after a hit, put the ship outside the hazard, pointing away, so it cannot fall straight back in
+function pushOut(c, r) { const d = ship.position.clone().sub(c); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();   // read the direction before moving the ship
+  ship.position.copy(c).addScaledVector(d, r); yaw = Math.atan2(-d.x, -d.z); pitch = clamp(Math.asin(d.y), -1.2, 1.2); boostT = Math.max(boostT, 1.2); }
+// three hits on the same hazard within 10 s: the stop starts again
+let hits = [];
+function hazard(t) { hits = hits.filter(x => t - x < 10); hits.push(t); if (hits.length < 3) return false; hits = []; return true; }
 const tmpV = new THREE.Vector3();
 function marker(p, lab) {
   const mk = $('mk'), arw = $('arw');
@@ -939,7 +947,7 @@ const LEVELS = [
       L.disk.rotation.y += dt * .4; L.ring.rotation.z += dt * .2; L.tc.scale.setScalar(5 + 1.5 * Math.sin(t * 4));
       const toC = L.C.clone().sub(ship.position), d = toC.length();
       if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * Math.pow(1 - d / 150, 2) * dt);
-      if (d < 22) { ship.position.copy(L.C).addScaledVector(ship.position.clone().sub(L.C).normalize(), 34); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); }
+      if (d < 22) { pushOut(L.C, 36); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); if (hazard(t)) return 'restart'; }
       if (L.stage === 0) { marker(L.C, 'SGR A*'); if (d < 44) { L.stage = 1; boostT = 11; energy = 100; flash = Math.max(flash, .5); sfx(140, 1.4, 'sawtooth', .07, 5); toast(T('sling')); L.ring.visible = false; L.wait = 1.4; } }
       else if (L.stage === 1) { marker(null); L.wait -= dt; if (L.wait <= 0) { L.stage = 2; setObj('o4b'); decode('sgra', 'resume'); } }
       else { marker(L.T, T('pil')); if (L.T.distanceTo(ship.position) < 22) return 'next'; }
@@ -1008,7 +1016,7 @@ const LEVELS = [
   { build() {
       const L = { C: V3(0, -18, -210), rocks: [], ices: [], got: 0, warn: -9, iceSaid: false };
       cos.dist = -1;
-      L.sun = glow(0xffd7a8, 42); L.sun.position.copy(L.C); const cor = glow(0xff9a50, 140, .4, SOFT); cor.position.copy(L.C); world.add(L.sun, cor);
+      L.sun = glow(0xffd7a8, 42); L.sun.position.copy(L.C); L.cor = glow(0xff9a50, 140, .4, SOFT); L.cor.position.copy(L.C); world.add(L.sun, L.cor);
       const J = [], Jc = []; for (let i = 0; i < 1600; i++) { const sg = rnd() < .5 ? 1 : -1, h = Math.pow(rnd(), .7) * 170; J.push(gauss() * (1 + h * .03), sg * (8 + h), gauss() * (1 + h * .03)); Jc.push(.5, .7, 1); }
       const jets = cloud(J, Jc, 2, 1); jets.position.copy(L.C); world.add(jets);
       const D = [], Dc = [], GAPS = [[62, 4], [90, 3.5], [150, 6], [188, 5]];
@@ -1020,7 +1028,7 @@ const LEVELS = [
       world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(F), new THREE.LineBasicMaterial({ color: 0x8fe0ff, ...ADD, opacity: .6 })));
       const fl = wlabel(T('frost'), '#9fe6ff'); fl.position.set(L.C.x, L.C.y + 7, L.C.z + 110); world.add(fl);
       const mk = (col, halo, r, a) => { const g = new THREE.Group(); g.add(glow(halo, 16, .3, SOFT), glow(col, 5.5)); world.add(g); return { g, r, a, h: gauss() * 1.5, w: .025 * Math.pow(60 / r, 1.5), got: false }; };
-      for (let i = 0; i < 9; i++) L.rocks.push(mk(0xd8a878, 0x8a6040, 40 + 58 * rnd(), .25 + i * .33 + gauss() * .08));
+      for (let i = 0; i < 9; i++) L.rocks.push(mk(0xd8a878, 0x8a6040, 56 + 44 * rnd(), .25 + i * .33 + gauss() * .08));
       for (let i = 0; i < 9; i++) L.ices.push(mk(0xdaf4ff, 0x6fb8ff, 126 + 80 * rnd(), .2 + i * .34 + gauss() * .08));
       L.pe = glow(0xd8a878, 1); L.pe.visible = false; world.add(L.pe);
       ship.position.set(0, 26, 40); pitch = -.14;
@@ -1028,12 +1036,13 @@ const LEVELS = [
       toast(T('fb')); setObj('osun'); return L; },
     update(L, dt, t) {
       L.sun.scale.setScalar(42 + 3 * Math.sin(t * 2)); L.disc.rotation.y += dt * .03;
+      const glare = clamp((cam.position.distanceTo(L.C) - 40) / 90, .2, 1); L.sun.material.opacity = glare; L.cor.material.opacity = .4 * glare;   // so the young Sun never blinds the screen
       const place = o => { o.a += o.w * dt; o.g.position.set(L.C.x + o.r * Math.cos(o.a), L.C.y + o.h, L.C.z + o.r * Math.sin(o.a)); };
       let near = null, nd = 1e9;
       L.rocks.forEach(o => { if (o.got) return; place(o); const d = o.g.position.distanceTo(ship.position); if (d < nd) { nd = d; near = o; }
         if (d < 8.5) { o.got = true; o.g.visible = false; L.got++; chime(); flash = Math.max(flash, .3); energy = Math.min(100, energy + 10); toast([T('rks')[L.got - 1], `${T('earthk')} ${L.got}/6`]); } });
       L.ices.forEach(o => { if (o.got) return; place(o); if (o.g.position.distanceTo(ship.position) < 8.5) { o.got = true; o.g.visible = false; sfx(880, .5, 'sine', .06); if (!L.iceSaid) { L.iceSaid = true; toast(T('ice')); } } });
-      if (L.C.distanceTo(ship.position) < 34) { ship.position.copy(L.C).addScaledVector(ship.position.clone().sub(L.C).normalize(), 40); energy = Math.max(0, energy - 20); shake = 1; flash = Math.max(flash, .3); sfx(100, .6, 'sawtooth', .08, .5); if (t - L.warn > 4) { L.warn = t; toast(T('hot')); } }
+      if (L.C.distanceTo(ship.position) < 30) { pushOut(L.C, 46); energy = Math.max(0, energy - 20); shake = 1; flash = Math.max(flash, .3); sfx(100, .6, 'sawtooth', .08, .5); if (t - L.warn > 4) { L.warn = t; toast(T('hot')); } if (hazard(t)) return 'restart'; }
       // the young Earth grows beside the ship with every rock
       if (L.got) { const rt = V3(1, 0, 0).applyQuaternion(ship.quaternion); L.pe.visible = true; L.pe.position.copy(ship.position).addScaledVector(rt, 2.6).addScaledVector(fwd, -1.5); L.pe.scale.setScalar(1 + L.got * .55); }
       if (L.done) { marker(null); L.wait -= dt; if (L.wait <= 0) decode('hltau', 'warp'); return; }
@@ -1084,7 +1093,7 @@ const LEVELS = [
 let finalTime = 0;
 
 function enter(i) {
-  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff();
+  clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff();
   const fly = i >= 1 && i < FINAL;
   if (fly) { $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
@@ -1157,6 +1166,7 @@ function frame(now) {
       if (lvlIdx === 0) { phase = 'play'; $('big').style.opacity = 0; $('hud').style.display = 'block'; enter(1); }
       else startWarp();
     }
+    if (r === 'restart') { const i = lvlIdx; energy = 100; flash = 1.4; enter(i); toast(T('restart')); }
     if (r === 'end') return finish();
   }
   // shared
