@@ -24,6 +24,10 @@ jobs:
           get sgra.jpg https://cdn.eso.org/images/large/eso2208-eht-mwa.jpg https://cdn.eso.org/images/screen/eso2208-eht-mwa.jpg || true
           get pillars.jpg https://cdn.esawebb.org/archives/images/screen/weic2216b.jpg https://cdn.esawebb.org/archives/images/screen/weic2216a.jpg || true
           get paleblue.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/PIA23645-Earth-PaleBlueDot-6Bkm-Voyager1-orig19900214-upd20200212.jpg" https://science.nasa.gov/wp-content/uploads/2023/09/PIA23645_PaleBlueDotRevisited_1600.jpg || true
+          get sn.jpg https://cdn.esawebb.org/archives/images/screen/weic2330a.jpg https://cdn.esawebb.org/archives/images/publicationjpg/weic2330a.jpg || true
+          get crab.jpg https://cdn.esahubble.org/archives/images/large/heic0515a.jpg https://cdn.esahubble.org/archives/images/screen/heic0515a.jpg || true
+          get hltau.jpg https://cdn.eso.org/images/large/eso1436a.jpg https://cdn.eso.org/images/screen/eso1436a.jpg || true
+          get bullet.jpg "https://commons.wikimedia.org/wiki/Special:FilePath/1e0657_scale.jpg" || true
           ls -la
           file *
       - name: Push to assets-src branch
