@@ -55,6 +55,7 @@ a{color:var(--cy)}
 .cred ul{list-style:none;padding:0;margin:12px 0}
 .cred li{padding:10px 0;border-bottom:1px solid rgba(110,205,255,.18);font-size:13px;color:#d9e6ef}
 .cred li b{display:block;font-size:14px;color:var(--ink)}
+.cred a{overflow-wrap:anywhere}
 .cred p{font-size:12px!important;color:var(--dim)!important}
 </style>
 <section class="card" id="title"><div>
@@ -275,7 +276,12 @@ const runCount = () => CARDS.filter(c => runCards[c.id]).length;
 // ---------------------------------------------------------------- language
 const TX = {
   en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. 13.8 billion years to get home. Decode the signals on the way and collect real space photos.', ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
-    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach, Prelude in C major BWV 846, original arrangement. Photos: NASA, ESA, CSA, STScI, EHT. Prototype.', obj: 'OBJECTIVE', rc: 'Recenter',
+    start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, EHT. Prototype.',
+    musk: 'MUSIC', musNote: 'J. S. Bach. Every piece is our own synthesized performance (organ, synths and 8D audio). The compositions are in the public domain.',
+    musList: [['Prelude in C major, BWV 846', 'Original arrangement', ''], ['Fugue No. 2 in C minor, BWV 847', 'Score: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
+      ['Canon a 2 cancrizans, BWV 1079', 'LilyPond transcription by Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
+      ['Toccata and Fugue in D minor, BWV 565', 'Score: Mutopia Project (public domain, Bach-Gesellschaft 1867)', 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780'],
+      ['Canon a 2 "Quaerendo invenietis", BWV 1079', 'Realization: Marc Lanoiselée (Werner Icking Music Archive, via IMSLP)', 'https://imslp.org/wiki/Musikalisches_Opfer,_BWV_1079_(Bach,_Johann_Sebastian)']], obj: 'OBJECTIVE', rc: 'Recenter',
     age: 'UNIVERSE AGE', dist: 'DISTANCE TO EARTH', home: 'home',
     p1: 'Everything ends in a single point.', p2: 'And everything begins there.',
     o1: 'Escape the plasma: fly through 3 light gates',
@@ -290,11 +296,16 @@ const TX = {
     qk: 'SIGNAL INTERCEPTED', qs: 'Pick the right frequency to decode it', got: 'CARD COLLECTED', lost: 'CORRUPTED SIGNAL · CARD LOST', ansk: 'Right answer:', cont: 'Continue', close: 'Close',
     cred: 'Credit', pd: 'public domain', notyet: 'NOT COLLECTED YET', lockedf: 'Answer this stop’s signal correctly to unlock it.', albumk: 'ALBUM', newk: 'NEW',
     fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', cl: 'cards this run', al: 'album', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
-    share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Image credits', acount: n => `${n} of 6 space cards collected`,
+    share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Credits', acount: n => `${n} of 6 space cards collected`,
     credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using NASA images does not imply that NASA endorses this game.',
     shareT: (t, c) => `I found Earth in ${t}, starting from the Big Bang · ${c}/6 space cards · FIND EARTH` },
   es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. 13.800 millones de años para volver a casa. Descifra las señales del camino y colecciona fotos reales del espacio.', ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
-    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach, Preludio en do mayor BWV 846, arreglo original. Fotos: NASA, ESA, CSA, STScI, EHT. Prototipo.', obj: 'OBJETIVO', rc: 'Recentrar',
+    start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, EHT. Prototipo.',
+    musk: 'MÚSICA', musNote: 'J. S. Bach. Todas las piezas son interpretaciones sintetizadas propias (órgano, sintes y audio 8D). Las obras son de dominio público.',
+    musList: [['Preludio en do mayor, BWV 846', 'Arreglo original', ''], ['Fuga nº 2 en do menor, BWV 847', 'Partitura: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
+      ['Canon a 2 cancrizans, BWV 1079', 'Transcripción en LilyPond de Nate Eldredge', 'https://github.com/captbaritone/crab_canon'],
+      ['Tocata y fuga en re menor, BWV 565', 'Partitura: Mutopia Project (dominio público, Bach-Gesellschaft 1867)', 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780'],
+      ['Canon a 2 «Quaerendo invenietis», BWV 1079', 'Realización: Marc Lanoiselée (Werner Icking Music Archive, vía IMSLP)', 'https://imslp.org/wiki/Musikalisches_Opfer,_BWV_1079_(Bach,_Johann_Sebastian)']], obj: 'OBJETIVO', rc: 'Recentrar',
     age: 'EDAD DEL UNIVERSO', dist: 'DISTANCIA A LA TIERRA', home: 'en casa',
     p1: 'Todo termina en un único punto.', p2: 'Y ahí empieza todo.',
     o1: 'Escapa del plasma: atraviesa 3 puertas de luz',
@@ -309,7 +320,7 @@ const TX = {
     qk: 'SEÑAL INTERCEPTADA', qs: 'Elige la frecuencia correcta para descifrarla', got: 'CROMO CONSEGUIDO', lost: 'SEÑAL CORRUPTA · CROMO PERDIDO', ansk: 'Respuesta correcta:', cont: 'Continuar', close: 'Cerrar',
     cred: 'Crédito', pd: 'dominio público', notyet: 'AÚN NO CONSEGUIDO', lockedf: 'Responde bien la señal de esta parada para conseguirlo.', albumk: 'ÁLBUM', newk: 'NUEVO',
     fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', cl: 'cromos', al: 'álbum', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
-    share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos de las imágenes', acount: n => `${n} de 6 cromos del espacio conseguidos`,
+    share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos', acount: n => `${n} de 6 cromos del espacio conseguidos`,
     credNote: 'Imágenes reducidas y, en algún caso, recortadas o giradas para el juego. Usar imágenes de la NASA no significa que la NASA respalde este juego.',
     shareT: (t, c) => `Encontré la Tierra en ${t}, desde el Big Bang · ${c}/6 cromos del espacio · ENCUENTRA LA TIERRA` },
 };
@@ -442,18 +453,40 @@ spBar.addEventListener('pointerup', () => { specDrag = null; }); spBar.addEventL
 $('spec').addEventListener('pointerdown', e => e.stopPropagation());
 
 // ---------------------------------------------------------------- audio (Bach, looped) + sfx
-let actx = null, buf = null, mGain = null, src = null, tStart = 0;
-try { actx = new (window.AudioContext || window.webkitAudioContext)(); mGain = actx.createGain(); mGain.connect(actx.destination); } catch (e) {}
+let actx = null, buf = null, mGain = null, bus = null, src = null, tStart = 0;
+try { actx = new (window.AudioContext || window.webkitAudioContext)(); bus = actx.createGain(); bus.connect(actx.destination); mGain = actx.createGain(); mGain.connect(bus); } catch (e) {}
+// longer pieces stream from <audio> elements (decoding 8 minutes of PCM would be too heavy for a phone)
+const TR = {
+  fugue2: { src: 'music/bwv847.mp3' }, crab: { src: 'music/crab.mp3' },
+  toccata: { src: 'music/bwv565.mp3', loop: [102.47, 478] }, quaerendo: { src: 'music/quaerendo.mp3', loop: [34.545, 69.09] },
+};
+let curTrack = null;
+Object.keys(TR).forEach(k => { const t = TR[k], a = new Audio(); a.preload = 'none'; a.src = t.src; a.loop = !t.loop; t.el = a;
+  a.addEventListener('timeupdate', () => { if (t.loop && a.currentTime >= t.loop[1]) a.currentTime = t.loop[0]; });
+  a.addEventListener('ended', () => { if (t.loop && curTrack === k) { a.currentTime = t.loop[0]; a.play().catch(() => {}); } });
+  if (actx) { try { const g = actx.createGain(); g.gain.value = 0; actx.createMediaElementSource(a).connect(g).connect(bus); t.g = g; } catch (e) {} } });
+function warmTrack(k) { const a = TR[k] && TR[k].el; if (a && a.preload !== 'auto') { a.preload = 'auto'; try { a.load(); } catch (e) {} } }
+function unlockTracks() { Object.values(TR).forEach(t => { const a = t.el; if (t.g) t.g.gain.value = 0; else a.volume = 0; const p = a.play(); if (p) p.then(() => { if (curTrack !== Object.keys(TR).find(k => TR[k] === t)) a.pause(); }).catch(() => {}); }); }
+function ramp(g, v, dur) { const n = actx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(v, n + dur); }
+function fadeTo(k, dur = 2.5) {
+  if (curTrack === k) return;
+  const prev = curTrack; curTrack = k;
+  if (prev === 'p846' && actx && mGain) { ramp(mGain, 0, dur); const s = src; setTimeout(() => { if (curTrack !== 'p846') { try { s && s.stop(); } catch (e) {} } }, dur * 1000 + 300); }
+  else if (prev && TR[prev]) { const t = TR[prev]; if (t.g) ramp(t.g, 0, dur); else t.el.volume = 0; setTimeout(() => { if (curTrack !== prev) t.el.pause(); }, dur * 1000 + 300); }
+  if (k && TR[k]) { const t = TR[k]; try { t.el.currentTime = 0; } catch (e) {} if (t.g) { t.g.gain.cancelScheduledValues(actx.currentTime); t.g.gain.setValueAtTime(0, actx.currentTime); ramp(t.g, 1, dur * .8); } else t.el.volume = 1; t.el.play().catch(() => {}); }
+}
+function stopTracks() { Object.values(TR).forEach(t => { t.el.pause(); if (t.g) { t.g.gain.cancelScheduledValues(0); t.g.gain.value = 0; } }); curTrack = null; }
 const musicReady = actx ? fetch('music.mp3').then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => actx.decodeAudioData(ab, res, rej))).then(b => { buf = b; }).catch(() => {}) : Promise.resolve();
 function playMusic() {
   if (!actx || !buf) return; try { if (src) src.stop(); } catch (e) {}
   src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 31.8; src.loopEnd = 106.2;
   src.connect(mGain); mGain.gain.cancelScheduledValues(actx.currentTime); mGain.gain.setValueAtTime(1, actx.currentTime); src.start(); tStart = actx.currentTime;
+  curTrack = 'p846';
 }
-function duck(v) { if (!actx || !mGain) return; const n = actx.currentTime; mGain.gain.cancelScheduledValues(n); mGain.gain.setValueAtTime(mGain.gain.value, n); mGain.gain.linearRampToValueAtTime(v, n + .6); }
+function duck(v) { if (!actx || !bus) return; ramp(bus, v, .6); }
 function playFinale() {
+  fadeTo(null, 1.6); if (bus) ramp(bus, 1, .3);
   if (!actx || !buf) return; const now = actx.currentTime;
-  mGain.gain.cancelScheduledValues(now); mGain.gain.setValueAtTime(mGain.gain.value, now); mGain.gain.linearRampToValueAtTime(0, now + 1.6);
   const s2 = actx.createBufferSource(), g2 = actx.createGain(); s2.buffer = buf; s2.connect(g2).connect(actx.destination);
   g2.gain.setValueAtTime(0, now); g2.gain.linearRampToValueAtTime(1, now + 1.2); s2.start(now, 112.5);
 }
@@ -551,6 +584,9 @@ function openCredits() {
   const ul = $('c-list'); ul.innerHTML = '';
   CARDS.forEach(c => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c[lang].name; const a = document.createElement('a'); a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.src.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
     li.append(b, `${c.credit} · `, c.lic === 'pd' ? T('pd') : '', ...(c.lic === 'by' ? [Object.assign(document.createElement('a'), { href: 'https://creativecommons.org/licenses/by/4.0/', target: '_blank', rel: 'noopener', textContent: 'CC BY 4.0' })] : []), document.createElement('br'), a); ul.append(li); });
+  const mh = document.createElement('li'); mh.innerHTML = `<b>${T('musk')}</b>${T('musNote')}`; ul.append(mh);
+  T('musList').forEach(([w, src, href]) => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = w; li.append(b, src);
+    if (href) { li.append(document.createElement('br')); li.append(Object.assign(document.createElement('a'), { href, target: '_blank', rel: 'noopener', textContent: href.replace(/^https?:\/\/(www\.)?/, '') })); } ul.append(li); });
   $('c-note').textContent = T('credNote'); $('cred').hidden = false;
 }
 $('t-cred').onclick = openCredits; $('e-cred').onclick = openCredits; $('c-close').onclick = () => { $('cred').hidden = true; };
@@ -791,6 +827,8 @@ function enter(i) {
   if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
   scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
   if (i >= 1 && i <= 6) { ship.visible = true; placeShip(); }
+  const MUS = { 1: 'fugue2', 3: 'crab', 4: 'toccata' }; if (MUS[i]) fadeTo(MUS[i]);
+  const WARM = { 1: 'crab', 3: 'toccata', 6: 'quaerendo' }; if (WARM[i]) warmTrack(WARM[i]);
   lvl = LEVELS[i].build();
 }
 function startWarp() {
@@ -870,10 +908,12 @@ function finish() {
   phase = 'end'; $('hud').style.display = 'none'; marker(null); $('big').style.opacity = 0;
   $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/6`; $('e-alb').textContent = `${albumCount()}/6`;
   renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
+  fadeTo('quaerendo', 3);
 }
 function start() {
   $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
   try { if (actx) actx.resume(); } catch (e) {}
+  stopTracks(); if (bus) { bus.gain.cancelScheduledValues(0); bus.gain.value = 1; } unlockTracks(); warmTrack('fugue2');
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
   g0 = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
   ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
