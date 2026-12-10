@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jpobletedev.github.io/find-earth/">
 <meta property="og:title" content="Find Earth · Encuentra la Tierra">
-<meta property="og:description" content="Born in the Big Bang, fly home to Earth in 10 stops. · Nacida en el Big Bang, vuelve a la Tierra en 10 paradas.">
+<meta property="og:description" content="Born in the Big Bang, fly home to Earth. · Nacida en el Big Bang, vuelve a la Tierra.">
 <meta property="og:image" content="https://jpobletedev.github.io/find-earth/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -62,8 +62,16 @@ a{color:var(--cy)}
 .tile.locked img{filter:blur(8px) grayscale(1) brightness(.35)}
 .tile span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:600 11px/1.2 Archivo,sans-serif;background:linear-gradient(transparent,rgba(0,0,0,.85));text-align:center}
 .tile.new{border-color:var(--am);box-shadow:0 0 12px rgba(255,196,120,.45)}
-.tile.gold{border-color:#ffd36a;box-shadow:0 0 14px rgba(255,211,106,.5)}
-.tile.gold::before{content:'★';position:absolute;top:4px;left:7px;color:#ffd36a;font-size:15px;text-shadow:0 0 6px #000;z-index:1}
+.tile.t-g{border-color:#ffd36a;box-shadow:0 0 14px rgba(255,211,106,.5)}
+.tile.t-s{border-color:#d5dee8;box-shadow:0 0 10px rgba(213,222,232,.35)}
+.tile.t-b{border-color:#d08a52;box-shadow:0 0 10px rgba(208,138,82,.35)}
+.tile.t-g::before,.tile.t-s::before,.tile.t-b::before{content:'';position:absolute;top:7px;left:7px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 6px #000;z-index:1}
+.tile.t-g::before{background:#ffd36a}.tile.t-s::before{background:#d5dee8}.tile.t-b::before{background:#d08a52}
+.tile.cp::before{content:'⟲';position:absolute;top:3px;left:7px;color:var(--cy);font-size:16px;text-shadow:0 0 6px #000;z-index:1}
+.md{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 12px}.md:first-child{margin-left:0}
+.md.g{background:#ffd36a}.md.s{background:#d5dee8}.md.b{background:#d08a52}
+#e-tiers{font-size:13px;margin:8px 0 0}
+#a-tt{font-size:12.5px;color:var(--cy);margin:2px 0 0}
 .tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:semi-condensed 700 9px/1 Archivo,sans-serif;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
 .cred{text-align:left!important}
 .cred ul{list-style:none;padding:0;margin:12px 0}
@@ -108,13 +116,14 @@ a{color:var(--cy)}
 <section class="card" id="end" hidden><div>
   <h1 id="e-h1">You found Earth</h1>
   <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/10</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/10</b><span id="e-al">album</span></div></div>
+  <p class="mono" id="e-tiers" hidden></p>
   <div class="alb" id="e-grid"></div>
   <p id="e-soon">Intermediate and Expert routes: coming soon.</p>
   <div class="row"><button id="e-next" hidden>Intermediate route</button><button id="share">Share result</button><button id="again">Play again</button></div>
   <div class="row"><button class="ghost" id="e-cred">Image credits</button></div>
 </div></section>
 <section class="card" id="alb" hidden style="background:rgba(0,4,10,.96)"><div>
-  <h2 id="a-h">Album</h2><p id="a-c"></p>
+  <h2 id="a-h">Album</h2><p id="a-c"></p><p class="small" id="a-tt"></p>
   <div class="alb" id="a-grid"></div>
   <button id="a-close">Close</button>
 </div></section>
@@ -201,7 +210,10 @@ a{color:var(--cy)}
 #rv-fact{font-size:15px;line-height:1.45;color:#e4edf4;margin:10px 0}
 #rv-ans{font-size:14px;color:var(--ok);margin:8px 0}
 #rv-cred{font-size:10.5px;color:var(--dim);margin:8px 0 14px}
-#reveal.st-gold #rv-badge{color:#ffd36a}
+#reveal.tier-g #rv-badge{color:#ffd36a}#reveal.tier-s #rv-badge{color:#d5dee8}#reveal.tier-b #rv-badge{color:#e09a62}
+#rv-pts{font-size:11px;color:var(--dim);margin:4px 0 0}
+#rv-tta{font-size:11px;color:var(--cy);margin:2px 0 8px}
+#rv-tt{margin:0 0 10px;border-color:var(--am)}
 /* light curve (exoplanet stop) */
 #lc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(40px,env(safe-area-inset-bottom)) + 124px);width:min(92vw,440px);z-index:5;padding:10px 14px;border:1px solid rgba(110,205,255,.45);border-radius:14px;background:rgba(3,10,22,.8);pointer-events:none}
 #lc canvas{position:static;inset:auto;display:block;width:100%;height:70px;margin:6px 0 2px}
@@ -244,11 +256,13 @@ a{color:var(--cy)}
   <div id="rv-wrap"><img id="rv-img" alt=""><i id="rv-poi" hidden></i><div id="rv-scan"></div><div id="rv-corrupt" hidden></div></div>
   <div id="rv-panel"><div>
     <div class="mono" id="rv-badge"></div>
+    <div class="mono" id="rv-pts" hidden></div>
     <div id="rv-name"></div>
     <div class="mono" id="rv-where"></div>
     <div id="rv-ans" hidden></div>
     <div id="rv-fact"></div>
     <div class="mono" id="rv-cred"></div>
+    <p class="mono" id="rv-tta" hidden></p><button id="rv-tt" hidden>Time travel</button>
     <button id="rv-go">Continue</button>
   </div></div>
 </div>
@@ -396,11 +410,28 @@ let route = 'b', pos = 0;
 const stopsOf = r => ROUTES[r].length - 2;
 const MID = () => route === 'm';
 const HINT = () => (route === 'm' ? 2 : 1);   // hints take twice as long on the Intermediate route
+const GRAV = () => ({ b: .25, m: .5 })[route] || 1;   // gravity pulls: 25 % on Beginner, 50 % on Intermediate, 100 % (the original pull) for Expert
+// checkpoint cards: each card is bronze, silver or gold by the points won at its stop (max 100):
+// signal 40, no hits 25 (-8 per hit), no hints 15, speed 20 (full up to the par time, none at 3x par)
+const TIER = { b: 1, s: 2, g: 3 };
+const PAR = { 6: 45, 7: 75, 9: 90, 15: 90, 16: 90, 17: 90 };   // seconds a good run needs to reach the signal (default 60)
+function scoreOf(st, ok) {
+  if (!ok) return { pts: 0, tier: null, parts: [0, 0, 0, 0] };
+  const par = PAR[st.lv] || 60, parts = [40, Math.max(0, 25 - 8 * st.hits), st.hint ? 0 : 15, Math.round(20 * clamp((3 * par - st.t) / (2 * par)))];
+  const pts = parts[0] + parts[1] + parts[2] + parts[3];
+  return { pts, parts, tier: pts >= 85 ? 'g' : pts >= 60 ? 's' : 'b' };
+}
+let stopAcc = { hits: 0, hint: false, t: 0 }, restarting = false, qStat = { hits: 0, hint: false, t: 0, lv: 0 }, lastScore = { pts: 0, tier: 'b', parts: [0, 0, 0, 0] }, ttCur = null;
 const routeCards = () => ROUTES[route].map(i => LVCARD[i]).filter(Boolean);
 function preCard(id) { const c = CARD[id]; if (!c || c.pre) return; const im = new Image(); im.decoding = 'async'; im.src = c.img; c.pre = im; }
 preCard('cmb');
+// album: 'b' | 's' | 'g' = bronze, silver, gold (best result so far); older saves stored true or 'gold'
 let album = {}; try { album = JSON.parse(localStorage.getItem('fe_album') || '{}') || {}; } catch (e) {}
-const saveAlbum = () => { try { localStorage.setItem('fe_album', JSON.stringify(album)); } catch (e) {} };
+const tierOf = v => v === 'gold' ? 'g' : v === true ? 'b' : TIER[v] ? v : null;
+for (const k in album) { album[k] = tierOf(album[k]); if (!album[k]) delete album[k]; }
+let best = {}; try { best = JSON.parse(localStorage.getItem('fe_best') || '{}') || {}; } catch (e) {}   // best points per card
+const saveAlbum = () => { try { localStorage.setItem('fe_album', JSON.stringify(album)); localStorage.setItem('fe_best', JSON.stringify(best)); } catch (e) {} };
+saveAlbum();
 const albumCount = () => CARDS.filter(c => album[c.id]).length;
 let runCards = {}, newCards = {};
 const runCount = () => CARDS.filter(c => runCards[c.id]).length;
@@ -415,13 +446,39 @@ function clearSave() { save = null; try { localStorage.removeItem('fe_save'); } 
 let unlocked = {}; try { unlocked = JSON.parse(localStorage.getItem('fe_unlock') || '{}') || {}; } catch (e) {}
 if (/[?&]unlock\b/.test(location.search)) unlocked.m = true;
 let selRoute = save ? save.route : 'b'; if (selRoute === 'm' && !unlocked.m) selRoute = 'b';
+// checkpoints (time travel): the stops each route has reached; from the album you can jump back to any of them
+let cps = null; try { cps = JSON.parse(localStorage.getItem('fe_cp') || 'null'); } catch (e) {}
+if (!cps || typeof cps !== 'object') {   // first visit with checkpoints: work out what older saves had already reached
+  cps = { b: {}, m: {} };
+  if (unlocked.m) ROUTES.b.forEach(l => { if (l >= 1 && l !== FINAL) cps.b[l] = 1; });
+  if (save) ROUTES[save.route].slice(1, save.pos + 1).forEach(l => { if (l !== FINAL) cps[save.route][l] = 1; });
+  Object.keys(album).forEach(id => { const l = LVCARD.indexOf(id); if (l < 1) return; if (ROUTES.b.includes(l)) cps.b[l] = 1; else if (ROUTES.m.includes(l)) cps.m[l] = 1; });
+}
+cps.b = cps.b || {}; cps.m = cps.m || {};
+const saveCps = () => { try { localStorage.setItem('fe_cp', JSON.stringify(cps)); } catch (e) {} };
+saveCps();
+const hasCps = () => Object.keys(cps.b).length + Object.keys(cps.m).length > 0;
+let runFrom = 1;   // the stop this run started from (1 = from the Big Bang; more after a time travel)
+const runTotal = () => ROUTES[route].slice(Math.max(1, runFrom)).map(i => LVCARD[i]).filter(Boolean).length;
+// where a card's stop can be replayed: the selected route first, and only if that stop was already reached there
+function ttTarget(id) {
+  const l = LVCARD.indexOf(id); if (l < 1) return null;
+  for (const r of selRoute === 'm' ? ['m', 'b'] : ['b', 'm']) { const p = ROUTES[r].indexOf(l); if (p > 0 && cps[r][l] && (r === 'b' || unlocked.m)) return { r, p }; }
+  return null;
+}
 
 // ---------------------------------------------------------------- language
 const TX = {
   en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth: decode the signals on the way and collect real space photos.',
     sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
     routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
-    gold: 'GOLD CARD', noen: ['Out of energy: this stop starts again.', 'NO ENERGY'], nextR: 'Intermediate route',
+    tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS',
+    ptsParts: p => `Signal ${p[0]} · No hits ${p[1]} · No hints ${p[2]} · Speed ${p[3]}`,
+    lostTT: 'You can travel back to this stop from the album and win the card.',
+    ttgo: (p, n) => `Time travel · stop ${p}/${n}`, ttage: (a, r) => `${r} · universe age ${a}`,
+    tthint: 'Tap a card to travel back in time to its stop. Bronze, silver or gold depends on your points.',
+    tlFrom: p => `time from stop ${p}`,
+    shareF: (t, c, n, p) => `I flew home to Earth in ${t} from stop ${p} · ${c}/${n} space cards · FIND EARTH`, noen: ['Out of energy: this stop starts again.', 'NO ENERGY'], nextR: 'Intermediate route',
     soonB: 'Intermediate route unlocked: 16 stops, about 40 minutes. Expert (90 min): coming soon.', soonM: 'Expert route (90 min): coming soon.',
     ligoL: 'LIGO image use policy',
     binary: 'BLACK HOLES', ogw1: 'Two black holes orbit each other. Get close and listen', gw1: ['Every turn they lose energy as ripples in space: they spiral closer and faster.', 'INSPIRAL'],
@@ -489,7 +546,13 @@ const TX = {
   es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra: descifra las señales del camino y colecciona fotos reales del espacio.',
     sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
     routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
-    gold: 'CROMO DORADO', noen: ['Sin energía: la parada vuelve a empezar.', 'SIN ENERGÍA'], nextR: 'Ruta Intermedia',
+    tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS',
+    ptsParts: p => `Señal ${p[0]} · Sin golpes ${p[1]} · Sin pistas ${p[2]} · Rapidez ${p[3]}`,
+    lostTT: 'Puedes volver a esta parada desde el álbum y ganar el cromo.',
+    ttgo: (p, n) => `Viajar en el tiempo · parada ${p}/${n}`, ttage: (a, r) => `${r} · el universo tiene ${a}`,
+    tthint: 'Toca un cromo para viajar en el tiempo a su parada. Bronce, plata u oro según tus puntos.',
+    tlFrom: p => `tiempo desde la parada ${p}`,
+    shareF: (t, c, n, p) => `Volví a la Tierra en ${t} desde la parada ${p} · ${c}/${n} cromos del espacio · ENCUENTRA LA TIERRA`, noen: ['Sin energía: la parada vuelve a empezar.', 'SIN ENERGÍA'], nextR: 'Ruta Intermedia',
     soonB: 'Ruta Intermedia desbloqueada: 16 paradas, unos 40 minutos. Experta (90 min): muy pronto.', soonM: 'Ruta Experta (90 min): muy pronto.',
     ligoL: 'política de imágenes de LIGO',
     binary: 'AGUJEROS NEGROS', ogw1: 'Dos agujeros negros giran uno alrededor del otro. Acércate y escucha', gw1: ['En cada vuelta pierden energía en forma de ondas del espacio: se acercan cada vez más rápido.', 'ESPIRAL'],
@@ -572,9 +635,9 @@ function applyLang() {
   $('t-routes').setAttribute('aria-label', T('route')); renderRoutes();
   $('t-new').textContent = T('newg'); goLabel(); $('e-next').textContent = T('nextR');
   $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
-  $('e-h1').textContent = T('found'); $('e-tl').textContent = T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T(route === 'm' ? 'soonM' : 'soonB');
+  $('e-h1').textContent = T('found'); $('e-tl').textContent = runFrom > 1 ? T('tlFrom')(runFrom) : T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T(route === 'm' ? 'soonM' : 'soonB');
   $('share').textContent = T('share'); $('again').textContent = T('again'); $('e-cred').textContent = $('t-cred').textContent = $('c-h').textContent = T('credits');
-  $('t-alb').textContent = `${T('album')} ${albumCount()}/${N}`; $('t-alb').hidden = albumCount() === 0;
+  $('t-alb').textContent = `${hasCps() ? '⟲ ' : ''}${T('album')} ${albumCount()}/${N}`; $('t-alb').hidden = albumCount() === 0 && !hasCps();
   $('a-h').textContent = T('album'); $('a-close').textContent = $('c-close').textContent = T('close');
   document.documentElement.lang = lang;
 }
@@ -676,9 +739,28 @@ let yaw = 0, pitch = 0, speed = 18, energy = 100, cap = 99, steer = true, boostT
 const fwd = new THREE.Vector3();
 
 // ---------------------------------------------------------------- input: gyro + stick + keys
-let inX = 0, inY = 0, boosting = false, gyroOK = false, g0 = null, b0 = null, gNow = 0, bNow = 0;
-addEventListener('deviceorientation', e => { if (e.gamma == null || e.beta == null) return; gyroOK = true; gNow = e.gamma; bNow = e.beta; if (g0 === null) { g0 = gNow; b0 = bNow; } });
-$('rc').onclick = () => { g0 = gNow; b0 = bNow; };
+// tilt works with the direction of gravity as the phone sees it, not with raw beta/gamma: gamma jumps around when the phone
+// is held upright (iPhone held vertically), while the gravity vector stays smooth in any pose. Steering = tilt away from the
+// pose captured at calibration, which happens at the start of every stop, on Recenter and when the screen rotates.
+let inX = 0, inY = 0, boosting = false, gyroOK = false, gv = null, gRef = null, gEx = null, gEy = null;
+const D2R = Math.PI / 180;
+const gravOf = (b, g) => { b *= D2R; g *= D2R; return V3(Math.cos(b) * Math.sin(g), -Math.sin(b), -Math.cos(b) * Math.cos(g)); };
+function scrAngle() { let a = 0; try { a = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +(window.orientation || 0); } catch (e) {} return ((a % 360) + 360) % 360; }
+function recenter() {
+  if (!gv) { gRef = null; return; }
+  const a = scrAngle() * D2R, sx = V3(Math.cos(a), -Math.sin(a), 0);   // the screen's right, in phone coordinates
+  gRef = gv.clone(); gEy = gRef.clone().cross(sx);
+  if (gEy.lengthSq() < .04) gEy = gRef.clone().cross(V3(0, 0, 1));   // phone on its side with the rotation locked
+  gEy.normalize(); gEx = gEy.clone().cross(gRef).normalize();
+}
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null || e.beta == null) return;
+  const v = gravOf(e.beta, e.gamma); gv = gv ? gv.lerp(v, .5).normalize() : v; gyroOK = true;
+  if (!gRef) recenter();
+});
+addEventListener('orientationchange', () => { gRef = null; });
+try { screen.orientation.addEventListener('change', () => { gRef = null; }); } catch (e) {}
+$('rc').onclick = recenter;
 let stickId = null, sx0 = 0, sy0 = 0, sdx = 0, sdy = 0;
 canvas.addEventListener('pointerdown', e => { if (stickId !== null) return; stickId = e.pointerId; sx0 = e.clientX; sy0 = e.clientY; sdx = sdy = 0; });
 addEventListener('pointermove', e => { if (e.pointerId !== stickId) return; sdx = e.clientX - sx0; sdy = e.clientY - sy0; });
@@ -692,7 +774,8 @@ const keys = {}; addEventListener('keydown', e => { keys[e.key] = true; if (e.ke
 function readInput() {
   let x = 0, y = 0;
   if (stickId !== null) { x = clamp(sdx / 60, -1, 1); y = clamp(-sdy / 60, -1, 1); }
-  else if (gyroOK && g0 !== null) { const dz = (v, z) => Math.abs(v) < z ? 0 : v - Math.sign(v) * z; x = clamp(dz(gNow - g0, 3) / 20, -1, 1); y = clamp(dz(bNow - b0, 3) / 20, -1, 1); }
+  else if (gyroOK && gRef) { const dz = (v, z) => Math.abs(v) < z ? 0 : v - Math.sign(v) * z, c = gv.dot(gRef);
+    x = clamp(dz(Math.atan2(gv.dot(gEx), c) / D2R, 3) / 20, -1, 1); y = clamp(dz(Math.atan2(gv.dot(gEy), c) / D2R, 3) / 20, -1, 1); }
   if (keys.ArrowLeft || keys.a) x = -1; if (keys.ArrowRight || keys.d) x = 1; if (keys.ArrowUp || keys.w) y = 1; if (keys.ArrowDown || keys.s) y = -1;
   inX = lerp(inX, x, .25); inY = lerp(inY, y, .25);
   $('knob').style.transform = `translate(${inX * 33}px,${-inY * 33}px)`;
@@ -810,6 +893,7 @@ function drawSpec(nm, line, lock) {
 // ---------------------------------------------------------------- signal quiz and photo reveal
 let decodeAfter = null, revealMode = 'game';
 function decode(id, after) {
+  qStat = { hits: stopAcc.hits + stopHits, hint: stopAcc.hint || assisted, t: stopAcc.t + lvlT, lv: lvlIdx };
   phase = 'decode'; decodeAfter = after; marker(null); hideSpec(); duck(.35);
   const c = CARD[id], q = c[lang];
   $('q-k').textContent = T('qk'); $('q-s').textContent = T('qs'); $('q-t').textContent = q.q;
@@ -820,11 +904,11 @@ function decode(id, after) {
 }
 function answer(id, k, b, box) {
   if (box.dataset.done) return; box.dataset.done = '1';
-  const ok = k === 0, gold = ok && MID() && stopHits === 0 && !assisted; runCards[id] = ok ? (gold ? 'gold' : true) : false;
-  if (ok) { if (!album[id]) newCards[id] = true; album[id] = gold || album[id] === 'gold' ? 'gold' : true; saveAlbum(); }
+  const ok = k === 0, sc = scoreOf(qStat, ok); lastScore = sc; runCards[id] = ok ? sc.tier : false;
+  if (ok) { if (!album[id]) newCards[id] = true; if (!album[id] || TIER[sc.tier] > TIER[album[id]]) album[id] = sc.tier; best[id] = Math.max(best[id] || 0, sc.pts); saveAlbum(); }
   [...box.children].forEach(x => { x.disabled = true; if (x.dataset.k === '0') x.classList.add('ok'); }); if (!ok) b.classList.add('bad');
   if (ok) chime(); else sfx(90, .7, 'sawtooth', .08, .7);
-  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? (gold ? 'gold' : 'got') : 'lost', 'game'); }, ok ? 800 : 1500);
+  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? 'got' : 'lost', 'game'); }, ok ? 800 : 1500);
 }
 function placePoi(c) {
   const m = $('rv-poi'), im = $('rv-img');
@@ -836,10 +920,15 @@ function placePoi(c) {
 }
 function reveal(id, state, mode) {
   const c = CARD[id], q = c[lang]; revealMode = mode;
-  const rv = $('reveal'); rv.className = `st-${state} fit-${c.fit}${c.pan ? ' pan' : ''}`;
+  const tier = state === 'got' ? lastScore.tier : state === 'view' ? album[id] : '';
+  const rv = $('reveal'); rv.className = `st-${state} fit-${c.fit}${c.pan ? ' pan' : ''}${tier ? ` tier-${tier}` : ''}`;
   const im = $('rv-img'); im.onload = null; im.src = c.img; im.alt = q.name;
-  const got = state === 'got' || state === 'gold';
-  $('rv-badge').textContent = got ? `${T(state)} · ${runCount()}/${routeCards().length}` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet') : T('albumk');
+  const got = state === 'got';
+  $('rv-badge').textContent = got ? `${T('tierN')[tier]} · ${lastScore.pts} ${T('ptsk')} · ${runCount()}/${runTotal()}` : state === 'lost' ? T('lost') : state === 'locked' ? T('notyet')
+    : `${T('albumk')}${tier ? ` · ${T('tierN')[tier]}` : ''}${best[id] ? ` · ${best[id]} ${T('ptsk')}` : ''}`;
+  $('rv-pts').hidden = !(got || state === 'lost'); $('rv-pts').textContent = got ? T('ptsParts')(lastScore.parts) : state === 'lost' ? T('lostTT') : '';
+  const tt = mode === 'view' ? ttTarget(id) : null; ttCur = tt; $('rv-tt').hidden = $('rv-tta').hidden = !tt;
+  if (tt) { $('rv-tt').textContent = T('ttgo')(tt.p, stopsOf(tt.r)); $('rv-tta').textContent = T('ttage')(fmtAge(clockAt(tt.r, tt.p).age), T('routes')[tt.r === 'm' ? 1 : 0][0]); }
   $('rv-name').textContent = q.name; $('rv-where').textContent = q.where;
   $('rv-fact').textContent = state === 'locked' ? T('lockedf') : q.f;
   $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
@@ -852,6 +941,7 @@ function reveal(id, state, mode) {
   if (got || state === 'view') { setTimeout(() => placePoi(c), 60); if (got) fanfare(); }
 }
 $('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') afterDecode(); };
+$('rv-tt').onclick = () => { const tt = ttCur; if (!tt) return; $('reveal').hidden = true; start(false, tt); };
 function afterDecode() {
   const a = decodeAfter; decodeAfter = null; duck(1);
   if (a === 'resume') phase = 'play';
@@ -860,7 +950,7 @@ function afterDecode() {
 }
 function renderAlbum(el) {
   el.innerHTML = '';
-  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${album[c.id] === 'gold' ? ' gold' : ''}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
+  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${own ? ` t-${album[c.id]}` : ttTarget(c.id) ? ' cp' : ''}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
     const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; const s = document.createElement('span'); s.textContent = own ? c[lang].name : '?';
     b.append(im, s); b.onclick = () => reveal(c.id, own ? 'view' : 'locked', 'view'); el.append(b); });
 }
@@ -876,7 +966,7 @@ function openCredits() {
   $('c-note').textContent = T('credNote'); $('cred').hidden = false;
 }
 $('t-cred').onclick = openCredits; $('e-cred').onclick = openCredits; $('c-close').onclick = () => { $('cred').hidden = true; };
-$('t-alb').onclick = () => { renderAlbum($('a-grid')); $('a-c').textContent = T('acount')(albumCount()); $('alb').hidden = false; };
+$('t-alb').onclick = () => { renderAlbum($('a-grid')); $('a-c').textContent = T('acount')(albumCount()); $('a-tt').textContent = T('tthint'); $('alb').hidden = false; };
 $('a-close').onclick = () => { $('alb').hidden = true; };
 
 // ---------------------------------------------------------------- tesseract (prologue)
@@ -915,6 +1005,16 @@ const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 2.05e8, warp: 
   9: { age: 9.2e9, hide: true, warp: 3, show: 'age' }, 10: { age: 13.8e9, warp: 2.6, show: 'age' },
   12: { age: 12.5e9, warp: 2.8, show: 'age' }, 13: { age: 13.75e9, warp: 2.4, show: 'age' }, 14: { dist: 130, warp: 2, show: 'dist' },
   15: { age: 9.3e9, hide: true, warp: 1.6, show: 'age' }, 16: { age: 18.8e9, hide: true, warp: 3.2, show: 'age' }, 17: { age: 13.8e9, warp: 2.8, show: 'age' } };
+// what each stop leaves on the cosmic clock when it ends; with META this rebuilds the clock for a time travel
+const CLK_END = { 1: { age: 3.8e5 }, 5: { dist: 2.5e6 }, 9: { dist: -1 }, 10: { dist: 1.58e-5 }, 15: { dist: -1 }, 16: { age: 21.4e9, dist: -1 }, 17: { dist: 2.38e-5 } };
+function clockAt(r, p) {   // the clock just before entering stop p of route r
+  const R = ROUTES[r], c = { age: 1e4, dist: -1 };
+  for (let k = 2; k <= p; k++) {
+    const e = CLK_END[R[k - 1]]; if (e) { if (e.age !== undefined) c.age = e.age; if (e.dist !== undefined) c.dist = e.dist; }
+    const m = META[R[k]] || {}; if (m.age) c.age = m.age; if (m.hide) c.dist = -1; else if (m.dist !== undefined && c.dist >= 0) c.dist = m.dist;
+  }
+  return c;
+}
 
 const LEVELS = [
   // 0 prologue: tesseract -> singularity -> bang
@@ -1057,7 +1157,7 @@ const LEVELS = [
       if (L.done) { L.wait -= dt; if (L.wait <= 0) decode('bullet', 'warp'); return; }
       const g = L.rings[L.idx], rel = ship.position.clone().sub(g.position), dist = rel.length(), s = rel.dot(g.userData.n);
       // an invisible mass: you feel the pull, but there is nothing to see
-      if (dist < 70 && dist > 2) { ship.position.addScaledVector(rel.clone().normalize(), -8 * (1 - dist / 70) * dt); if (!L.pulled) { L.pulled = true; toast(T('pull')); } }
+      if (dist < 70 && dist > 2) { ship.position.addScaledVector(rel.clone().normalize(), -8 * GRAV() * (1 - dist / 70) * dt); if (!L.pulled) { L.pulled = true; toast(T('pull')); } }
       if (g.userData.side > 0 && s <= 0) { const lat = rel.clone().addScaledVector(g.userData.n, -s).length();
         if (lat < 9.5) { L.idx++; chime(); flash = Math.max(flash, .35); toast(T(`m${L.idx}`)); }
         else { g.position.copy(ship.position).addScaledVector(fwd, 110).add(V3(gauss() * 8, gauss() * 5, 0)); g.lookAt(ship.position); g.userData.n = ship.position.clone().sub(g.position).normalize(); } }
@@ -1109,7 +1209,7 @@ const LEVELS = [
     update(L, dt, t) {
       L.disk.rotation.y += dt * .4; L.ring.rotation.z += dt * .2; L.tc.scale.setScalar(5 + 1.5 * Math.sin(t * 4));
       const toC = L.C.clone().sub(ship.position), d = toC.length();
-      if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * Math.pow(1 - d / 150, 2) * dt);
+      if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * GRAV() * Math.pow(1 - d / 150, 2) * dt);
       if (d < 22) { pushOut(L.C, 36); damage(25); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); if (hazard(t)) return 'restart'; }
       if (L.stage === 0) { marker(L.C, 'SGR A*'); if (d < 44) { L.stage = 1; boostT = 11; energy = 100; flash = Math.max(flash, .5); sfx(140, 1.4, 'sawtooth', .07, 5); toast(T('sling')); L.ring.visible = false; L.wait = 1.4; } }
       else if (L.stage === 1) { marker(null); L.wait -= dt; if (L.wait <= 0) { L.stage = 2; setObj('o4b'); decode('sgra', 'resume'); } }
@@ -1505,20 +1605,24 @@ let finalTime = 0;
 // music by stretch of the route: Fugue No. 2, then the crab canon, then the Toccata
 const musFor = p => { const f = p / stopsOf(route); return f <= .3 ? 'fugue2' : f <= .5 ? 'crab' : 'toccata'; };
 function enter(i) {
+  // the points of a stop survive a restart of that same stop: hits, hints and time add up
+  if (restarting) { stopAcc.hits += stopHits; stopAcc.hint = stopAcc.hint || assisted; stopAcc.t += lvlT; } else stopAcc = { hits: 0, hint: false, t: 0 };
+  restarting = false;
   clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; stopHits = 0; assisted = false; noEnergy = false;
   $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true;
   const fly = i >= 1 && i !== FINAL, R = ROUTES[route];
-  if (fly) { $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
-  if (i === 1) { g0 = null; setAge(1e4); cos.dist = -1; }
+  if (fly) { gRef = null; $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
+  if (i === 1) { setAge(1e4); cos.dist = -1; }
   scene.background = null; sky.visible = true; skyPts.material.uniforms.uA.value = 1;
   if (R[pos + 1] === 17 || i === 17) loadMars();
   $('fire').hidden = true; fireReq = false;
   if (fly) { ship.visible = true; placeShip(); fadeTo(musFor(pos)); preCard(LVCARD[i]); preCard(LVCARD[R[pos + 1]]); warmTrack(pos + 1 < R.length - 1 ? musFor(pos + 1) : 'quaerendo'); }
   lvl = LEVELS[i].build();
-  if (fly) { save = { v: 3, route, pos, lvl: i, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
-    try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {} }
+  if (fly) { save = { v: 3, route, pos, lvl: i, from: runFrom, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
+    try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {}
+    if (!cps[route][i]) { cps[route][i] = 1; saveCps(); } }
 }
-function restartStop(k) { energy = 100; flash = 1.4; enter(lvlIdx); toast(T(k)); }
+function restartStop(k) { energy = 100; flash = 1.4; restarting = true; enter(lvlIdx); toast(T(k)); }
 function startWarp() {
   phase = 'warp'; warpT = 0; marker(null); sfx(180, 1.3, 'sawtooth', .05, 4);
   const m = META[ROUTES[route][pos + 1]] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
@@ -1598,31 +1702,38 @@ requestAnimationFrame(frame);
 
 function finish() {
   phase = 'end'; $('hud').style.display = 'none'; marker(null); $('big').style.opacity = 0;
-  const golds = CARDS.filter(c => runCards[c.id] === 'gold').length;
-  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/${routeCards().length}${golds ? ` ★${golds}` : ''}`; $('e-alb').textContent = `${albumCount()}/${N}`;
+  $('e-time').textContent = fmt(finalTime); $('e-cards').textContent = `${runCount()}/${runTotal()}`; $('e-alb').textContent = `${albumCount()}/${N}`;
+  const et = $('e-tiers'); et.innerHTML = '';
+  ['g', 's', 'b'].forEach(k => { const n = CARDS.filter(c => runCards[c.id] === k).length; if (n) { const i = document.createElement('i'); i.className = `md ${k}`; et.append(...(et.childNodes.length ? [' '] : []), i, `${n} ${T('tierS')[k]}`); } });
+  et.hidden = !et.childNodes.length;
   if (route === 'b' && !unlocked.m) { unlocked.m = true; try { localStorage.setItem('fe_unlock', JSON.stringify(unlocked)); } catch (e) {} }
   $('e-next').hidden = !(route === 'b' && unlocked.m);
   clearSave(); renderAlbum($('e-grid')); applyLang(); $('end').hidden = false;
   fadeTo('quaerendo', 3);
 }
-function start(resume) {
+function start(resume, tt) {
   $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
   try { if (actx) actx.resume(); } catch (e) {}
   stopTracks(); if (bus) { bus.gain.cancelScheduledValues(0); bus.gain.value = 1; } unlockTracks(); warmTrack('fugue2');
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
-  g0 = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
+  gRef = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
   ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
   cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix();
-  const sv = resume && canResume() && save;
-  if (sv) {   // continue at the saved stop: skip the prologue
-    route = sv.route; pos = sv.pos; runT = sv.runT || 0; runCards = sv.runCards || {}; newCards = sv.newCards || {}; energy = sv.energy == null ? 100 : sv.energy;
+  const sv = !tt && resume && canResume() && save;
+  if (tt) {   // time travel: straight to a stop already reached, with the cosmic clock of that moment
+    route = selRoute = tt.r; renderRoutes(); pos = tt.p; runFrom = tt.p; clearSave();
+    const c = clockAt(tt.r, tt.p); setAge(c.age); cos.dist = c.dist; cos.dd = 0; cosShown = '';
+    phase = 'play'; $('hud').style.display = 'block'; enter(ROUTES[route][pos]);
+  } else if (sv) {   // continue at the saved stop: skip the prologue
+    route = sv.route; pos = sv.pos; runFrom = sv.from || 1; runT = sv.runT || 0; newCards = sv.newCards || {}; energy = sv.energy == null ? 100 : sv.energy;
+    runCards = {}; for (const k in sv.runCards || {}) runCards[k] = sv.runCards[k] === false ? false : tierOf(sv.runCards[k]) || false;
     phase = 'play'; $('hud').style.display = 'block'; enter(sv.lvl); setAge(sv.age); cos.dist = sv.dist; cosShown = '';
-  } else { route = selRoute; pos = 0; clearSave(); playMusic(); phase = 'prologue'; enter(0); }
+  } else { route = selRoute; pos = 0; runFrom = 1; clearSave(); playMusic(); phase = 'prologue'; enter(0); }
 }
 $('go').onclick = () => start(true); $('again').onclick = () => start(false); $('t-new').onclick = () => start(false);
 $('e-next').onclick = () => { selRoute = 'm'; renderRoutes(); start(false); };
 $('share').onclick = () => {
-  const txt = T('shareT')(fmt(finalTime), runCount(), routeCards().length), url = location.href.split('#')[0];
+  const txt = runFrom > 1 ? T('shareF')(fmt(finalTime), runCount(), runTotal(), runFrom) : T('shareT')(fmt(finalTime), runCount(), runTotal()), url = location.href.split('#')[0];
   if (navigator.share) { navigator.share({ title: T('h1'), text: txt, url }).catch(() => {}); return; }
   try { navigator.clipboard.writeText(`${txt} ${url}`).then(() => { $('share').textContent = T('copied'); }).catch(() => {}); } catch (e) {}
 };
