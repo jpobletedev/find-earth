@@ -767,6 +767,96 @@ function andromeda() {
   pa.add(sat(900, 1.6, 1.4, 1.4, 9, -15, 4, .22), sat(1600, 5.5, 3.5, 3, -24, 34, -6, .08));   // M32 and M110
   return { top, disk, knots, core };
 }
+// Pillars of Creation (M16) in 3D: three bent, knobbly dust columns lit from above by the hot stars of NGC 6611, with
+// finger-like tips (EGGs), gas boiling off the tops, red jets from newborn stars, the glowing cavity behind and stars with
+// Webb's six-pointed spikes. It starts in Webb's infrared colours; tuning hydrogen adds its red rims and oxygen its teal veil
+let spikeT = null;
+function spikeTex() {
+  if (spikeT) return spikeT;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 22); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); g.globalCompositeOperation = 'lighter';
+  const spike = (a, len, w, al) => { g.save(); g.translate(64, 64); g.rotate(a); const lg = g.createLinearGradient(0, 0, len, 0); lg.addColorStop(0, `rgba(255,255,255,${al})`); lg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(0, -w); g.lineTo(len, 0); g.lineTo(0, w); g.closePath(); g.fill(); g.restore(); };
+  for (let k = 0; k < 6; k++) spike(Math.PI / 2 + k * Math.PI / 3, 62, 2.4, .9);
+  spike(0, 38, 1.3, .45); spike(Math.PI, 38, 1.3, .45);
+  return (spikeT = new THREE.CanvasTexture(c));
+}
+function pillarsM16() {
+  const Ld = V3(.38, 1, .5).normalize(), B = [], BC = [], D = [], DC = [], H = [], HC = [], E = [], G = new THREE.Group(), rims = [], ov = [];
+  const dark = (x, y, z, sz, op) => { const m = new THREE.SpriteMaterial({ map: SOFT, color: 0x070403, transparent: true, depthWrite: false, opacity: op }); const sp = new THREE.Sprite(m); sp.scale.setScalar(sz); sp.position.set(x, y, z); sp.renderOrder = 2; G.add(sp); };
+  const rim = (q, sz, op, c = 0xffa860) => { const sp = glow(c, sz, op, SOFT); sp.position.copy(q); sp.renderOrder = 3; G.add(sp); rims.push(sp); };
+  const col = (pts, n, dim = 1, seed = rnd() * 9) => {   // one column (or finger) along a bent spine: [x, y, z, radius] control points
+    const cv = new THREE.CatmullRomCurve3(pts.map(q => V3(q[0], q[1], q[2]))), rs = pts.map(q => q[3]), rmax = Math.max(...rs);
+    const rad = t => { const u = t * (rs.length - 1), i = Math.min(rs.length - 2, Math.floor(u)); return lerp(rs[i], rs[i + 1], u - i); };
+    const rimP = (40 * dim * rmax / 16) / (n * .24);   // about 40 soft rim glows on a big column, a handful on a finger
+    const steps = Math.max(8, Math.round(cv.getLength() / Math.max(2.5, rmax * .35)));   // dark body: soft opaque blobs along the spine
+    for (let k = 0; k <= steps; k++) { const t = k / steps, c = cv.getPointAt(t), r = rad(t); dark(c.x + gauss() * r * .15, c.y, c.z, r * 2.5, .5 + .2 * dim); }
+    for (let k = 0; k < n;) {
+      const t = rnd(), r0 = rad(t); if (rnd() > r0 / rmax) continue; k++;
+      const c = cv.getPointAt(t), T = cv.getTangentAt(t), U = T.clone().cross(V3(0, 0, 1)).normalize(), W = T.clone().cross(U), th = rnd() * 6.2832;
+      const lump = 1 + .17 * Math.sin(3 * th + 9 * t + seed) * Math.sin(13 * t + 2 * th) + .09 * Math.sin(23 * t + 5 * th + 2 * seed) + .05 * gauss();
+      const shell = rnd() < .78, f = shell ? 1 - .1 * rnd() : Math.sqrt(rnd()) * .8, R = r0 * lump * f;
+      const nrm = U.clone().multiplyScalar(Math.cos(th)).addScaledVector(W, Math.sin(th)).addScaledVector(T, 1.6 * seg(t, .82, 1)).normalize();
+      const pos = c.clone().addScaledVector(U, Math.cos(th) * R).addScaledVector(W, Math.sin(th) * R * .85);
+      const lit = Math.max(0, nrm.dot(Ld));
+      if (!shell) { D.push(pos.x, pos.y, pos.z); DC.push(.03, .018, .012); continue; }
+      const b = Math.pow(lit, 1.3), hi = Math.max(0, b - .75) * 4;
+      B.push(pos.x, pos.y, pos.z);
+      BC.push(dim * (lerp(.07, 1, b) + .35 * hi) * .6, dim * (lerp(.04, .6, b) + .3 * hi) * .6, dim * (lerp(.025, .32, b) + .22 * hi) * .6);
+      if (lit > .55 && rnd() < rimP) rim(pos.clone().addScaledVector(nrm, 1.2), 4 + r0 * .6 * (.5 + rnd()), .06 + .1 * lit * dim);
+      if (lit > .3 && rnd() < .6) { const q = pos.clone().addScaledVector(nrm, .8); H.push(q.x, q.y, q.z); HC.push(lit * .95, lit * .16, lit * .2); }
+      if (t > .72 && lit > .5 && rnd() < .2) E.push([pos, nrm]);
+    }
+  };
+  // the big left column, the middle one (further away) and the right one, plus the fingers on their tips
+  col([[-54, -140, -300, 24], [-47, -75, -298, 19], [-39, -10, -296, 16], [-33, 45, -294, 15], [-35, 88, -293, 17], [-39, 104, -292, 9]], 16000);
+  col([[-38, 92, -293, 4.5], [-45, 106, -292, 3], [-50, 118, -291, 1.4]], 800);
+  col([[-30, 96, -292, 4], [-25, 108, -292, 2.6], [-20, 116, -291, 1.2]], 700);
+  col([[-44, 70, -290, 4], [-55, 74, -288, 2.4], [-61, 79, -287, 1]], 500);
+  col([[7, -75, -322, 14], [10, -28, -320, 11], [8, 18, -318, 9], [4, 46, -317, 10], [6, 56, -317, 5]], 8000, .8);
+  col([[4, 52, -317, 3.4], [-1, 63, -317, 2.2], [-4, 72, -316, 1]], 500, .8);
+  col([[9, 53, -317, 3], [13, 62, -317, 2], [15, 69, -316, .9]], 450, .8);
+  col([[55, -75, -286, 13], [49, -32, -285, 11], [43, 3, -284, 11], [39, 27, -284, 13], [37, 38, -284, 7]], 7500);
+  col([[38, 34, -284, 3.2], [33, 42, -284, 2], [30, 48, -283, .9]], 400);
+  for (let i = 0; i < 26; i++) dark(gauss() * 55, -134 + gauss() * 6, -302 + gauss() * 10, 34 + 20 * rnd(), .6);   // the dusty ridge they rise from
+  for (let i = 0; i < 6000; i++) {
+    const x = gauss() * 58, y = -128 + gauss() * 8 + 7 * Math.sin(x * .06) + 4 * Math.sin(x * .17), z = -302 + gauss() * 15, top = seg(y, -136, -114);
+    B.push(x, y, z); BC.push((.05 + .45 * top) * .5, (.03 + .28 * top) * .5, (.02 + .15 * top) * .5);
+  }
+  const dust = cloud(D, DC, 7, 1); dust.material.blending = THREE.NormalBlending; dust.material.uniforms.uA.value = .22; dust.renderOrder = 2;
+  const body = cloud(B, BC, 3, 1); body.renderOrder = 4;
+  const hl = cloud(H, HC, 3.2, 1); hl.material.uniforms.uA.value = 0; hl.renderOrder = 5;
+  const O = [], OC = []; for (let i = 0; i < 5200; i++) { const x = gauss() * 72, y = -30 + gauss() * 75, z = -306 + gauss() * 26, k = .14 + .16 * seg(y, -60, 90); O.push(x, y, z); OC.push(.06 * k, .62 * k, .52 * k); }
+  for (let i = 0; i < 70; i++) { const v = glow(i % 4 ? 0x2fd0b0 : 0x4aa8ff, 60 + 90 * rnd(), 0, SOFT); v.position.set(gauss() * 90, -10 + gauss() * 75, -335 - 50 * rnd()); v.userData.op = .1 + .1 * rnd(); v.renderOrder = 1; G.add(v); ov.push(v); }
+  const ol = cloud(O, OC, 4.5, 1); ol.material.uniforms.uA.value = 0; ol.renderOrder = 6;
+  G.add(dust, body, hl, ol);
+  // gas evaporating off the lit tops (photoevaporation), animated in update
+  const NW = 1600, WP = new Float32Array(NW * 3), WC = new Float32Array(NW * 3), wisp = [];
+  for (let i = 0; i < NW && E.length; i++) { const [p0, n] = E[(rnd() * E.length) | 0]; wisp.push({ p0, d: n.clone().multiplyScalar(.6).add(Ld).normalize().multiplyScalar(10 + 12 * rnd()), ph: rnd(), sp: .05 + .05 * rnd() }); }
+  const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.BufferAttribute(WP, 3)); wg.setAttribute('color', new THREE.BufferAttribute(WC, 3));
+  const wp = new THREE.Points(wg, pointsMat(2.6, 1)); wp.renderOrder = 7; wp.frustumCulled = false; G.add(wp);
+  // bipolar red jets from newborn stars hidden in the columns (Herbig-Haro objects), and a few protostars peeking out
+  const jets = [];
+  [[-41, 99, -285, .5], [-31, 62, -282, -.4], [5, 49, -309, .2], [41, 31, -276, .7], [-47, 22, -284, -.2], [11, 10, -309, .3]].forEach(([x, y, z, a]) => {
+    [1, -1].forEach(sg => { const j = glow(0xff3a2e, 1, .7); j.scale.set(2.6, 11, 1); j.material.rotation = a; j.position.set(x - sg * Math.sin(a) * 6, y + sg * Math.cos(a) * 6, z); j.renderOrder = 8; G.add(j); jets.push(j); });
+    const st = glow(0xffd9c0, 2.6, .9); st.position.set(x, y, z); st.renderOrder = 8; G.add(st);
+  });
+  // the glowing cavity behind: blue-teal above, amber below, brightest behind the tops (lit by the hot stars)
+  for (let i = 0; i < 70; i++) { const y = gauss() * 120 + 20, up = y > 25; const h = glow(up ? 0x3a86a8 : 0x8a5426, 110 + 170 * rnd(), up ? .17 : .12, SOFT); h.position.set(gauss() * 180, y, -380 - rnd() * 160); G.add(h); }
+  const cav = glow(0xb4dcec, 460, .2, SOFT); cav.position.set(40, 110, -470); const low = glow(0xffb874, 340, .11, SOFT); low.position.set(-20, -80, -430);
+  const back = glow(0xd8c6a8, 420, .07, SOFT); back.position.set(-5, 30, -420); G.add(cav, low, back);
+  // stars: a field, and bright ones with diffraction spikes (the hot cluster NGC 6611 up and to the right)
+  const S = [], SC = []; for (let i = 0; i < 800; i++) { S.push(gauss() * 200, gauss() * 150 + 10, -250 - rnd() * 280); const w = rnd(); SC.push(.8 + .2 * w, .78 + .15 * w, .7 + .3 * (1 - w)); }
+  G.add(cloud(S, SC, 2, 1));
+  for (let i = 0; i < 30; i++) {
+    const cl = i < 9, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: spikeTex(), color: cl ? 0xcfe2ff : [0xfff1dc, 0xffe2c0, 0xdfe9ff][i % 3], ...ADD, opacity: .9 }));
+    sp.scale.setScalar(cl ? 16 + 14 * rnd() : 6 + 9 * rnd()); sp.material.rotation = .1; sp.renderOrder = 8;
+    if (cl) sp.position.set(62 + 50 * rnd(), 72 + 50 * rnd(), -400 - 50 * rnd()); else sp.position.set(gauss() * 160, gauss() * 120 + 10, -260 - 220 * rnd());
+    G.add(sp);
+  }
+  G.position.z = -130;   // the whole scene sits further away so the three columns fit on screen at the signal
+  return { G, hl, ol, wisp, WP, WC, wg, jets, rims, ov, c0: new THREE.Color(0xffa860), c1: new THREE.Color(0xff3d5a) };
+}
 function cloud(pos, col, size = 2.4, att = 1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const p = new THREE.Points(g, pointsMat(size, att)); p.frustumCulled = false; return p; }
 
 // starfield that follows the camera
@@ -1361,22 +1451,27 @@ const LEVELS = [
     } },
   // 7 Pillars of Creation: tune the spectrograph to hydrogen and oxygen
   { build() {
-      const L = { beacon: V3(4, 46, -280), stage: 0, nm: 550, lock: 0, line: 0 };
-      const P = [], Cc = [];
-      [[-46, 120, .12], [2, 165, -.05], [48, 105, .16]].forEach(([x0, h, tilt]) => { for (let i = 0; i < 8000; i++) { const u = rnd(), r = lerp(18, 6, u) * (.55 + .45 * Math.sqrt(rnd())), a = rnd() * 6.283;
-        const x = x0 + Math.cos(a) * r + tilt * u * h + gauss() * 1.2, y = -90 + u * h, z = -290 + Math.sin(a) * r * .8;
-        P.push(x, y, z); const edge = r / lerp(18, 6, u), tip = seg(u, .85, 1); const k = .25 + .75 * Math.pow(edge, 3);
-        Cc.push(lerp(.22, 1, k) + tip * .3, lerp(.11, .62, k) + tip * .2, lerp(.07, .35, k) + tip * .15); } });
-      const pil = cloud(P, Cc, 2.6, 1); pil.material.uniforms.uA.value = .85; world.add(pil);
-      for (let i = 0; i < 90; i++) { const s = glow(rnd() < .6 ? 0x2f8f80 : 0xc8a050, 90 + 140 * rnd(), .2, SOFT); s.position.set(gauss() * 160, gauss() * 110 + 10, -360 - rnd() * 160); world.add(s); }
-      const Ys = [], Yc = []; for (let i = 0; i < 400; i++) { Ys.push(gauss() * 120, gauss() * 90, -250 - rnd() * 150); Yc.push(1, .95, .85); } world.add(cloud(Ys, Yc, 2.2, 1));
+      const L = { beacon: V3(2, -6, -160), stage: 0, nm: 550, lock: 0, line: 0 };
+      L.m = pillarsM16(); world.add(L.m.G);
       L.bc = glow(0xffc478, 6); L.bc.position.copy(L.beacon); L.bh = glow(0xffc478, 30, .25, SOFT); L.bh.position.copy(L.beacon); world.add(L.bc, L.bh);
-      L.gH = glow(0xff2a2a, 300, 0, SOFT); L.gH.position.set(0, -10, -300); L.gO = glow(0x2affb0, 260, 0, SOFT); L.gO.position.set(0, 20, -300); world.add(L.gH, L.gO);
+      L.gH = glow(0xff2a2a, 300, 0, SOFT); L.gH.position.set(-10, 0, -450); L.gO = glow(0x2affb0, 280, 0, SOFT); L.gO.position.set(10, 40, -460); world.add(L.gH, L.gO);
       dustMat.uniforms.uC.value.setRGB(.6, .9, .8); dustMat.uniforms.uA.value = .4;
       setObj('o5'); return L; },
     update(L, dt, t) {
       L.bc.scale.setScalar(5 + 2 * Math.sin(t * 5)); const d = L.beacon.distanceTo(ship.position);
-      L.gH.material.opacity = lerp(L.gH.material.opacity, L.line >= 1 ? .3 : 0, .04); L.gO.material.opacity = lerp(L.gO.material.opacity, L.line >= 2 ? .22 : 0, .04);
+      if (L.stage > 0) { L.bc.material.opacity = lerp(L.bc.material.opacity, 0, .05); L.bh.material.opacity = lerp(L.bh.material.opacity, 0, .05); }   // signal reached: its light fades
+      L.gH.material.opacity = lerp(L.gH.material.opacity, L.line >= 1 ? .16 : 0, .04); L.gO.material.opacity = lerp(L.gO.material.opacity, L.line >= 2 ? .12 : 0, .04);
+      const M = L.m, hu = M.hl.material.uniforms.uA, ou = M.ol.material.uniforms.uA;   // tuned lines light up their layer
+      hu.value = lerp(hu.value, L.line >= 1 ? 1 : 0, .03); ou.value = lerp(ou.value, L.line >= 2 ? 1 : 0, .03);
+      M.rims.forEach(r => r.material.color.copy(M.c0).lerp(M.c1, hu.value * .85)); M.ov.forEach(v => { v.material.opacity = v.userData.op * ou.value; });
+      M.wisp.forEach((w, i) => { const f = (w.ph + t * w.sp) % 1, a = f * (1 - f) * 4 * .32, j = i * 3;
+        M.WP[j] = w.p0.x + w.d.x * f; M.WP[j + 1] = w.p0.y + w.d.y * f; M.WP[j + 2] = w.p0.z + w.d.z * f; M.WC[j] = a; M.WC[j + 1] = a * .78; M.WC[j + 2] = a * .62; });
+      M.wg.attributes.position.needsUpdate = true; M.wg.attributes.color.needsUpdate = true;
+      M.jets.forEach((j, i) => { j.material.opacity = .4 + .3 * Math.sin(t * 3.1 + (i >> 1) * 2.3); });
+      if (L.stage > 0) {   // at the signal, the view turns to frame the three pillars
+        const v = V3(-2, cam.aspect < 1 ? -32 : -15, -430).sub(ship.position), yt = Math.atan2(-v.x, -v.z), pt = Math.asin(v.y / v.length()), k = 1 - Math.exp(-dt * 1.6);
+        yaw += ((((yt - yaw + Math.PI) % 6.2832) + 6.2832) % 6.2832 - Math.PI) * k; pitch += (pt - pitch) * k;
+      }
       if (L.stage === 0) {
         cap = d < 36 ? 4 : 99; if (d < 36) ship.position.lerp(L.beacon, 1 - Math.exp(-dt * .6));
         marker(L.beacon, T('signal'));
