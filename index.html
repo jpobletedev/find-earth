@@ -73,6 +73,17 @@ a{color:var(--cy)}
 #e-tiers{font-size:13px;margin:8px 0 0}
 #a-tt{font-size:12.5px;color:var(--cy);margin:2px 0 0}
 .tile.new::after{content:attr(data-new);position:absolute;top:6px;right:6px;font:semi-condensed 700 9px/1 Archivo,sans-serif;background:var(--am);color:#000;padding:3px 5px;border-radius:4px}
+.tl{text-align:left;margin:4px 0 14px}
+.tl h4{display:flex;align-items:center;gap:8px;margin:14px 0 7px;font:semi-condensed 700 10.5px/1.3 Archivo,sans-serif;color:var(--cy);letter-spacing:.09em;text-transform:uppercase}
+.tl h4::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(110,205,255,.45),transparent)}
+.tl-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 7px}
+.tl-it{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tl-it small{font:semi-condensed 600 10px/1.2 Archivo,sans-serif;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums;text-wrap:balance}
+.tl .tile span{font-size:10px;padding:14px 4px 4px}
+.tile.dark{background:#000;border-color:rgba(110,205,255,.14)}
+.tl.static .tile{pointer-events:none}
+.tile.fresh{border-color:var(--am);animation:fresh 1.5s ease-in-out 3}
+@keyframes fresh{50%{box-shadow:0 0 24px rgba(255,196,120,.85);transform:scale(1.07)}}
 .cred{text-align:left!important}
 .cred ul{list-style:none;padding:0;margin:12px 0}
 .cred li{padding:10px 0;border-bottom:1px solid rgba(110,205,255,.18);font-size:13px;color:#d9e6ef}
@@ -117,15 +128,20 @@ a{color:var(--cy)}
   <h1 id="e-h1">You found Earth</h1>
   <div class="stats"><div><b id="e-time">0:00</b><span id="e-tl">time</span></div><div><b id="e-cards">0/10</b><span id="e-cl">cards</span></div><div><b id="e-alb">0/10</b><span id="e-al">album</span></div></div>
   <p class="mono" id="e-tiers" hidden></p>
-  <div class="alb" id="e-grid"></div>
+  <div class="tl" id="e-grid"></div>
   <p id="e-soon">Intermediate and Expert routes: coming soon.</p>
   <div class="row"><button id="e-next" hidden>Intermediate route</button><button id="share">Share result</button><button id="again">Play again</button></div>
   <div class="row"><button class="ghost" id="e-cred">Image credits</button></div>
 </div></section>
 <section class="card" id="alb" hidden style="background:rgba(0,4,10,.96)"><div>
   <h2 id="a-h">Album</h2><p id="a-c"></p><p class="small" id="a-tt"></p>
-  <div class="alb" id="a-grid"></div>
+  <div class="tl" id="a-grid"></div>
   <button id="a-close">Close</button>
+</div></section>
+<section class="card" id="tl" hidden style="background:rgba(0,4,10,.95)"><div>
+  <h2 id="tl-h">Timeline</h2><p id="tl-c"></p>
+  <div class="tl static" id="tl-g"></div>
+  <button id="tl-go">Continue</button>
 </div></section>
 <section class="card" id="cred" hidden style="z-index:9;background:rgba(0,4,10,.97)"><div class="cred">
   <h2 id="c-h">Image credits</h2>
@@ -143,6 +159,16 @@ a{color:var(--cy)}
 #tmr{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));font:semi-condensed 700 18px/1 Archivo,sans-serif}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(16px,4.4vw,21px)/1.3 Archivo,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
 #toast small{display:block;font:semi-condensed 400 12px/1.4 Archivo,sans-serif;color:var(--cy);margin-top:6px}
+#intro{position:fixed;left:0;top:0;width:min(86vw,520px);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 14px #000;transform-origin:0 0;opacity:0}
+#intro b{display:block;font:semi-condensed 700 13px/1.3 Archivo,sans-serif;color:var(--am);letter-spacing:.1em;margin-bottom:8px}
+#intro span{display:block;font:semi-expanded 800 clamp(20px,5.6vw,30px)/1.22 Archivo,sans-serif;text-wrap:balance}
+#obj.wait{opacity:0!important}
+#log{margin-top:4px}
+#log div{font-size:12px;line-height:1.35;color:#e4edf4;margin-top:7px;padding-left:8px;border-left:2px solid var(--am);animation:lgin .5s ease-out both}
+#log div.old{opacity:.62;border-left-color:rgba(110,205,255,.5)}
+#log b{display:block;font:semi-condensed 700 10px/1.3 Archivo,sans-serif;color:var(--cy);letter-spacing:.06em}
+@keyframes lgin{from{opacity:0;transform:translateY(-4px)}}
+#fire small{display:block;font-size:9px;opacity:.7;margin-top:4px;letter-spacing:.08em}
 #en{position:absolute;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);width:120px;height:6px;border-radius:3px;background:rgba(110,205,255,.18);overflow:hidden}
 #en i{display:block;height:100%;width:100%;background:var(--cy)}
 #stick{position:absolute;left:24px;bottom:max(40px,env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:1px solid rgba(110,205,255,.35)}
@@ -151,6 +177,9 @@ a{color:var(--cy)}
 #fire.ready{border-color:var(--ok);background:rgba(91,227,138,.3);color:var(--ink);box-shadow:0 0 18px rgba(91,227,138,.65)}
 #boost{position:absolute;right:20px;bottom:max(40px,env(safe-area-inset-bottom));width:86px;height:86px;border-radius:50%;pointer-events:auto;font:semi-condensed 700 13px/1 Archivo,sans-serif;padding:0;border-color:var(--am);background:rgba(255,196,120,.14)}
 #rc{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 30px);pointer-events:auto;min-height:36px;font-size:12px;padding:0 12px}
+#quit{position:absolute;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 74px);pointer-events:auto;min-height:36px;font-size:12px;padding:0 12px;background:rgba(0,0,0,.35)}
+#quit.arm{border-color:var(--am);color:var(--am);background:rgba(255,196,120,.14)}
+#quit small{margin-left:6px;font-size:9.5px;opacity:.6;letter-spacing:.08em}
 #mk{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:none;font:semi-condensed 700 11px/1 Archivo,sans-serif;color:var(--am);text-align:center;width:140px;margin-left:-70px}
 #mk i{display:block;width:16px;height:16px;margin:0 auto 4px;border:2px solid var(--am);transform:rotate(45deg)}
 #arw{position:fixed;left:0;top:0;width:30px;height:30px;z-index:3;pointer-events:none;display:none}
@@ -222,9 +251,12 @@ a{color:var(--cy)}
   <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t"></span>
     <div class="cos mono"><span id="age-k">UNIVERSE AGE</span><b id="age-v">—</b></div>
     <div class="cos mono" id="dist-r" hidden><span id="dist-k">DISTANCE TO EARTH</span><b id="dist-v"></b></div>
+    <div id="log"></div>
   </div>
+  <div id="intro" hidden><b class="mono" id="in-k"></b><span id="in-t"></span></div>
   <div id="tmr">0:00</div>
   <button id="rc" class="mono">Recenter</button>
+  <button id="quit" class="mono">Exit</button>
   <div id="toast"></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="fire" hidden>SCAN</button>
@@ -472,7 +504,7 @@ const TX = {
   en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth: decode the signals on the way and collect real space photos.',
     sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
     routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
-    tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS',
+    tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS', tlH: 'Timeline', tlY: 'The young universe · its age', tlM: 'Billions of years later', tlN: 'Today, 13.8 billion years · distance home', tlT: 'Trips to the past and the future', quit: 'Exit', quitQ: 'Exit? Tap again',
     ptsParts: p => `Signal ${p[0]} · No hits ${p[1]} · No hints ${p[2]} · Speed ${p[3]}`,
     lostTT: 'You can travel back to this stop from the album and win the card.',
     ttgo: (p, n) => `Time travel · stop ${p}/${n}`, ttage: (a, r) => `${r} · universe age ${a}`,
@@ -546,7 +578,7 @@ const TX = {
   es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra: descifra las señales del camino y colecciona fotos reales del espacio.',
     sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
     routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
-    tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS',
+    tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS', tlH: 'Línea del tiempo', tlY: 'El universo joven · su edad', tlM: 'Miles de millones de años después', tlN: 'Hoy, 13.800 millones de años · distancia a casa', tlT: 'Viajes al pasado y al futuro', quit: 'Salir', quitQ: '¿Salir? Toca otra vez',
     ptsParts: p => `Señal ${p[0]} · Sin golpes ${p[1]} · Sin pistas ${p[2]} · Rapidez ${p[3]}`,
     lostTT: 'Puedes volver a esta parada desde el álbum y ganar el cromo.',
     ttgo: (p, n) => `Viajar en el tiempo · parada ${p}/${n}`, ttage: (a, r) => `${r} · el universo tiene ${a}`,
@@ -634,7 +666,7 @@ function applyLang() {
   $('t-h1').textContent = T('h1'); $('t-sub').textContent = T('sub'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
   $('t-routes').setAttribute('aria-label', T('route')); renderRoutes();
   $('t-new').textContent = T('newg'); goLabel(); $('e-next').textContent = T('nextR');
-  $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
+  $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); quitLabel(); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
   $('e-h1').textContent = T('found'); $('e-tl').textContent = runFrom > 1 ? T('tlFrom')(runFrom) : T('tl'); $('e-cl').textContent = T('cl'); $('e-al').textContent = T('al'); $('e-soon').textContent = T(route === 'm' ? 'soonM' : 'soonB');
   $('share').textContent = T('share'); $('again').textContent = T('again'); $('e-cred').textContent = $('t-cred').textContent = $('c-h').textContent = T('credits');
   $('t-alb').textContent = `${hasCps() ? '⟲ ' : ''}${T('album')} ${albumCount()}/${N}`; $('t-alb').hidden = albumCount() === 0 && !hasCps();
@@ -710,6 +742,31 @@ function pointsMat(size = 2.4, sizeAtt = 1) {
   return new THREE.ShaderMaterial({ ...ADD, uniforms: { uPx: { value: PR * size }, uA: { value: 1 }, uAtt: { value: sizeAtt } },
     vertexShader: `uniform float uPx,uA,uAtt; attribute vec3 color; varying vec3 vC; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float d=-mv.z; vC=color; vA=uA; gl_Position=projectionMatrix*mv; gl_PointSize=uPx*clamp(mix(1.,60./max(d,1.),uAtt),1.,6.); }`, fragmentShader: FRAG });
 }
+// Andromeda (M31) in particles: bulge, two-armed disk, its star-forming ring with dark dust lanes, pink and blue knots, and its
+// satellites M32 and M110. Tilted about 72° as we see it, and bluish: it is coming towards us (blueshift), unlike the other galaxies
+function andromeda() {
+  const top = new THREE.Group(), pa = new THREE.Group(), inc = new THREE.Group(), disk = new THREE.Group();
+  top.add(pa); pa.add(inc); inc.add(disk); pa.rotation.z = .6; inc.rotation.x = 1.25;
+  const P = [], C = [], add = (x, y, z, k, r, g, b) => { P.push(x, y, z); C.push(k * r, k * g, k * b); };
+  for (let i = 0; i < 5200; i++) { const r = Math.abs(gauss()) * 6.5 * Math.pow(rnd(), .35), v = runit().multiplyScalar(r); add(v.x, v.y, v.z * .7, .16 + .26 * Math.exp(-r / 4), .92, .95, 1); }   // bulge
+  for (let n = 0; n < 17000;) {   // disk with two logarithmic arms
+    const r = Math.min(-15 * Math.log(1 - rnd() * .995), 80), th = rnd() * 6.2832; if (r < 5) continue;
+    const arm = Math.pow(Math.abs(Math.cos(th - Math.log(r / 6) / .32)), 6); if (rnd() > .25 + .75 * arm) continue; n++;
+    add(r * Math.cos(th), r * Math.sin(th), gauss() * (.8 + r * .015), (.07 + .13 * arm) * (1 - r / 95), .62, .78, 1.15);
+  }
+  for (let i = 0; i < 5500; i++) { const th = rnd() * 6.2832, r = 40 + gauss() * 2.6 + 3 * Math.cos(th * 2); add(r * Math.cos(th), r * Math.sin(th), gauss() * .7, .12 + .1 * rnd(), .55, .75, 1.2); }   // star-forming ring
+  for (let i = 0; i < 3500; i++) { const r = 55 + Math.abs(gauss()) * 18, th = rnd() * 6.2832; add(r * Math.cos(th), r * Math.sin(th), gauss() * 1.6, .05, .6, .75, 1.1); }   // faint outer disk
+  disk.add(cloud(P, C, 2.2, 1));
+  const D = [], DC = [];   // dust lanes along the ring, drawn dark over the light
+  for (let n = 0; n < 3200;) { const th = rnd() * 6.2832; if (Math.cos(th - .8) < -.35 * rnd()) continue; n++; const r = (n % 3 ? 35.5 : 27) + gauss() * .9 + 3 * Math.cos(th * 2); D.push(r * Math.cos(th), r * Math.sin(th), gauss() * .4); DC.push(.01, .01, .02); }
+  const dust = cloud(D, DC, 3, 1); dust.material.blending = THREE.NormalBlending; dust.material.uniforms.uA.value = .3; dust.renderOrder = 2; disk.add(dust);
+  const knots = [];
+  for (let i = 0; i < 28; i++) { const th = rnd() * 6.2832, r = 40 + gauss() * 2 + 3 * Math.cos(th * 2), s = glow(i % 3 ? 0x9cc4ff : 0xff8fc8, 3 + rnd() * 3, .55); s.position.set(r * Math.cos(th), r * Math.sin(th), 0); disk.add(s); knots.push(s); }
+  const core = glow(0xeef4ff, 26, .9); disk.add(core); top.add(glow(0x7fb0ff, 230, .2, SOFT));
+  const sat = (n, sx, sy, sz, x, y, z, k) => { const Q = [], E = []; for (let i = 0; i < n; i++) { Q.push(x + gauss() * sx, y + gauss() * sy, z + gauss() * sz); E.push(k, k * .95, k * .9); } return cloud(Q, E, 2, 1); };
+  pa.add(sat(900, 1.6, 1.4, 1.4, 9, -15, 4, .22), sat(1600, 5.5, 3.5, 3, -24, 34, -6, .08));   // M32 and M110
+  return { top, disk, knots, core };
+}
 function cloud(pos, col, size = 2.4, att = 1) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const p = new THREE.Points(g, pointsMat(size, att)); p.frustumCulled = false; return p; }
 
 // starfield that follows the camera
@@ -761,6 +818,8 @@ addEventListener('deviceorientation', e => {
 addEventListener('orientationchange', () => { gRef = null; });
 try { screen.orientation.addEventListener('change', () => { gRef = null; }); } catch (e) {}
 $('rc').onclick = recenter;
+$('quit').addEventListener('pointerdown', e => e.stopPropagation()); $('quit').onclick = quitPress;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat && $('hud').style.display === 'block') quitPress(); });
 let stickId = null, sx0 = 0, sy0 = 0, sdx = 0, sdy = 0;
 canvas.addEventListener('pointerdown', e => { if (stickId !== null) return; stickId = e.pointerId; sx0 = e.clientX; sy0 = e.clientY; sdx = sdy = 0; });
 addEventListener('pointermove', e => { if (e.pointerId !== stickId) return; sdx = e.clientX - sx0; sdy = e.clientY - sy0; });
@@ -769,8 +828,9 @@ addEventListener('pointerup', endStick); addEventListener('pointercancel', endSt
 const bt = $('boost');
 bt.addEventListener('pointerdown', e => { e.stopPropagation(); boosting = true; }); bt.addEventListener('pointerup', () => boosting = false); bt.addEventListener('pointerleave', () => boosting = false);
 let fireReq = false;
+function scanLabel() { const b = $('fire'); b.textContent = T('scan'); try { if (matchMedia('(pointer: fine)').matches) { const k = document.createElement('small'); k.textContent = 'CTRL'; b.append(k); } } catch (e) {} }
 $('fire').addEventListener('pointerdown', e => { e.stopPropagation(); fireReq = true; });
-const keys = {}; addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') boosting = true; if (e.key === 'f' || e.key === 'F') fireReq = true; }); addEventListener('keyup', e => { keys[e.key] = false; if (e.key === ' ') boosting = false; });
+const keys = {}; addEventListener('keydown', e => { keys[e.key] = true; if (e.key === ' ') boosting = true; if (!e.repeat && (e.key === 'Control' || e.key === 'f' || e.key === 'F')) fireReq = true; }); addEventListener('keyup', e => { keys[e.key] = false; if (e.key === ' ') boosting = false; });
 function readInput() {
   let x = 0, y = 0;
   if (stickId !== null) { x = clamp(sdx / 60, -1, 1); y = clamp(-sdy / 60, -1, 1); }
@@ -854,7 +914,57 @@ function chirpOff() { if (!chirp) return; const c = chirp, n = actx.currentTime;
 
 // ---------------------------------------------------------------- HUD helpers
 let toastT = 0;
-function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.6; }
+function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.6; logMsg(pair); }
+// the messages of the stop pile up under the objective (last 4, newest at the bottom) so they can be read calmly;
+// warnings and damage do not, and a message that repeats with a new counter (1/5, 2/5...) updates its line
+const WARN = ['metal', 'bh', 'gwbh', 'shock', 'hot', 'hot2', 'molten', 'burn', 'oor', 'lowalt', 'surface', 'blast', 'restart', 'noen', 'retry'];
+function logMsg(pair) {
+  if (WARN.some(k => TX.en[k] === pair || TX.es[k] === pair)) return;
+  const lg = $('log'), txt = String(pair[0]), lab = pair[1] ? String(pair[1]) : '';
+  let d = [...lg.children].find(x => x.dataset.t === txt);
+  if (d) d.remove(); else { d = document.createElement('div'); d.dataset.t = txt; }
+  d.textContent = ''; if (lab) { const b = document.createElement('b'); b.textContent = lab; d.append(b); } d.append(txt); lg.append(d);
+  while (lg.children.length > 4) lg.firstChild.remove();
+  [...lg.children].forEach((x, i) => x.classList.toggle('old', i < lg.children.length - 1));
+}
+const clearLog = () => { $('log').innerHTML = ''; };
+let quitArm = 0;
+function quitLabel() { const b = $('quit'); b.classList.remove('arm'); b.textContent = `✕ ${T('quit')}`; try { if (matchMedia('(pointer: fine)').matches) { const k = document.createElement('small'); k.textContent = 'ESC'; b.append(k); } } catch (e) {} }
+function quitPress() {
+  if (quitArm > performance.now()) { quitArm = 0; quitLabel(); quitToTitle(); return; }
+  quitArm = performance.now() + 3000; $('quit').classList.add('arm'); $('quit').textContent = T('quitQ');
+  setTimeout(() => { if (quitArm && quitArm <= performance.now()) { quitArm = 0; quitLabel(); } }, 3100);
+}
+// back to the title screen; the run stays saved at the start of the current stop, so «Continue» picks it up there
+function quitToTitle() {
+  hideIntro(); marker(null); hideSpec(); pulsarOff(); chirpOff(); stopTracks(); try { if (src) src.stop(); } catch (e) {} src = null;
+  ['quiz', 'reveal', 'tl', 'lc', 'fire'].forEach(id => { $(id).hidden = true; }); toastT = 0; $('toast').style.opacity = 0; $('big').style.opacity = 0; flash = 0; shake = 0;
+  phase = 'title'; lvl = null; lvlIdx = -1; clearWorld(); ship.visible = false; warpLines.material.opacity = 0; scene.background = null; sky.visible = true;
+  $('hud').style.display = 'none'; if (save) selRoute = save.route;
+  applyLang(); $('title').hidden = false;
+}
+let introAnim = null;
+function hideIntro() { if (introAnim) { introAnim.onfinish = null; introAnim.cancel(); introAnim = null; } $('intro').hidden = true; $('obj').classList.remove('wait'); }
+function showIntro() {
+  hideIntro();
+  const el = $('intro'), obj = $('obj');
+  $('in-k').textContent = $('obj-k').textContent; $('in-t').textContent = $('obj-t').textContent;
+  if (!el.animate || !$('in-t').textContent) return;
+  obj.classList.add('wait'); el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight, o = obj.getBoundingClientRect();
+  const x0 = (innerWidth - w) / 2, y0 = innerHeight * .42 - h / 2;
+  const s = parseFloat(getComputedStyle($('obj-t')).fontSize) / parseFloat(getComputedStyle($('in-t')).fontSize);
+  const at = (x, y, k) => `translate(${x}px, ${y}px) scale(${k})`;
+  introAnim = el.animate([
+    { opacity: 0, transform: at(x0, y0 + 10, .96) },
+    { opacity: 1, transform: at(x0, y0, 1), offset: .12 },
+    { opacity: 1, transform: at(x0, y0, 1), offset: .72 },
+    { opacity: .9, transform: at(o.left, o.top, s), offset: .94 },
+    { opacity: 0, transform: at(o.left, o.top, s) }
+  ], { duration: 3800, easing: 'ease-in-out', fill: 'forwards' });
+  introAnim.onfinish = hideIntro;
+  setTimeout(() => { if (introAnim) obj.classList.remove('wait'); }, 3500);
+}
 function setObj(k) { $('obj-t').textContent = T(k); }
 // after a hit, put the ship outside the hazard, pointing away, so it cannot fall straight back in
 function pushOut(c, r) { const d = ship.position.clone().sub(c); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();   // read the direction before moving the ship
@@ -904,7 +1014,7 @@ function decode(id, after) {
 }
 function answer(id, k, b, box) {
   if (box.dataset.done) return; box.dataset.done = '1';
-  const ok = k === 0, sc = scoreOf(qStat, ok); lastScore = sc; runCards[id] = ok ? sc.tier : false;
+  const ok = k === 0, sc = scoreOf(qStat, ok); lastScore = sc; lastWon = ok ? id : null; runCards[id] = ok ? sc.tier : false;
   if (ok) { if (!album[id]) newCards[id] = true; if (!album[id] || TIER[sc.tier] > TIER[album[id]]) album[id] = sc.tier; best[id] = Math.max(best[id] || 0, sc.pts); saveAlbum(); }
   [...box.children].forEach(x => { x.disabled = true; if (x.dataset.k === '0') x.classList.add('ok'); }); if (!ok) b.classList.add('bad');
   if (ok) chime(); else sfx(90, .7, 'sawtooth', .08, .7);
@@ -934,13 +1044,13 @@ function reveal(id, state, mode) {
   $('rv-ans').hidden = state !== 'lost'; $('rv-ans').textContent = `${T('ansk')} ${q.o[0]}`;
   $('rv-cred').textContent = `${T('cred')}: ${c.credit} · ${c.lic === 'pd' ? T('pd') : c.lic === 'ligo' ? T('ligoL') : 'CC BY 4.0'}`;
   $('rv-corrupt').hidden = state !== 'lost'; $('rv-corrupt').textContent = state === 'lost' ? (lang === 'es' ? '▒▒ SEÑAL PERDIDA ▒▒' : '▒▒ SIGNAL LOST ▒▒') : '';
-  $('rv-go').textContent = mode === 'game' ? T('cont') : T('close'); $('fire').textContent = T('scan');
+  $('rv-go').textContent = mode === 'game' ? T('cont') : T('close'); scanLabel();
   $('rv-poi').hidden = true;
   rv.hidden = false; rv.classList.remove('in'); void rv.offsetWidth; rv.classList.add('in');
   $('rv-panel').scrollTop = 0;
   if (got || state === 'view') { setTimeout(() => placePoi(c), 60); if (got) fanfare(); }
 }
-$('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') afterDecode(); };
+$('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') { if (lastWon) showTimeline(lastWon); else afterDecode(); } };
 $('rv-tt').onclick = () => { const tt = ttCur; if (!tt) return; $('reveal').hidden = true; start(false, tt); };
 function afterDecode() {
   const a = decodeAfter; decodeAfter = null; duck(1);
@@ -948,12 +1058,46 @@ function afterDecode() {
   else if (a === 'warp') { phase = 'play'; startWarp(); }
   else if (a === 'final') { pos = ROUTES[route].length - 1; enter(FINAL); phase = 'final'; }
 }
-function renderAlbum(el) {
-  el.innerHTML = '';
-  CARDS.forEach(c => { const own = !!album[c.id]; const b = document.createElement('button'); b.className = `tile${own ? '' : ' locked'}${own ? ` t-${album[c.id]}` : ttTarget(c.id) ? ' cp' : ''}${newCards[c.id] ? ' new' : ''}`; b.dataset.new = T('newk');
-    const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; const s = document.createElement('span'); s.textContent = own ? c[lang].name : '?';
-    b.append(im, s); b.onclick = () => reveal(c.id, own ? 'view' : 'locked', 'view'); el.append(b); });
+// the album is a cosmic timeline: cards grouped and ordered by the age of the universe they show (the ones from today by
+// their distance home), with the trips to the past and to the future at the end. Won cards are lit, the rest stay black.
+const TLG = [['tlY', ['cmb', 'deep', 'sn']], ['tlM', ['bullet', 'gw', 'ant']], ['tlN', ['m31', 'sgra', 'pillars', 'crab', 'exo', 'mars', 'earth']], ['tlT', ['hltau', 'moon', 'ring']]];
+const TLA = { cmb: 3.8e5, deep: 2e8, sn: 2.05e8, bullet: 1.01e10, gw: 1.25e10, ant: 1.375e10, hltau: 9.2e9, moon: 9.3e9, ring: 18.8e9 };
+const TLD = { m31: 2.5e6, sgra: 26000, pillars: 6500, crab: 6500, exo: 130, mars: 2.38e-5, earth: 0 };
+function tlCap(id) {
+  const es = lang === 'es', d = TLD[id], a = TLA[id];
+  if (d !== undefined) {
+    if (d <= 0) return T('home');
+    if (d >= 1e6) return es ? `${String(d / 1e6).replace('.', ',')} M años luz` : `${d / 1e6} M light-years`;
+    if (d >= 1) return es ? `${grp(d, '.')} años luz` : `${grp(d, ',')} light-years`;
+    const m = (d * 525960).toFixed(1); return es ? `${m.replace('.', ',')} min luz` : `${m} light-min`;
+  }
+  if (a > 13.8e9) return es ? `dentro de ${grp((a - 13.8e9) / 1e6, '.')} M años` : `in ${parseFloat(((a - 13.8e9) / 1e9).toFixed(1))} B years`;
+  if (id === 'hltau' || id === 'moon') return es ? `hace ${grp((13.8e9 - a) / 1e6, '.')} M años` : `${((13.8e9 - a) / 1e9).toFixed(1)} B years ago`;
+  if (a < 1e6) return es ? `${grp(a, '.')} años` : `${grp(a, ',')} years`;
+  if (a < 1e9) return es ? `${grp(a / 1e6, '.')} M años` : `${grp(a / 1e6, ',')} M years`;
+  return es ? `${grp(Math.round(a / 1e7) * 10, '.')} M años` : `${parseFloat((a / 1e9).toFixed(2))} B years`;
 }
+function renderAlbum(el, fresh) {   // fresh: the card just won (screen shown during a run, not clickable)
+  el.innerHTML = ''; const run = fresh !== undefined;
+  TLG.forEach(([k, ids]) => {
+    const h = document.createElement('h4'); h.textContent = T(k); const row = document.createElement('div'); row.className = 'tl-row';
+    ids.forEach(id => {
+      const c = CARD[id], own = !!album[id], it = document.createElement('div'), b = document.createElement('button'); it.className = 'tl-it';
+      b.className = `tile${own ? ` t-${album[id]}` : ' dark'}${!own && !run && ttTarget(id) ? ' cp' : ''}${newCards[id] ? ' new' : ''}${id === fresh ? ' fresh' : ''}`; b.dataset.new = T('newk');
+      if (own) { const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; const sp = document.createElement('span'); sp.textContent = c[lang].name; b.append(im, sp); }
+      b.setAttribute('aria-label', own ? c[lang].name : T('notyet'));
+      if (run) b.tabIndex = -1; else b.onclick = () => reveal(id, own ? 'view' : 'locked', 'view');
+      const cap = document.createElement('small'); cap.textContent = tlCap(id); it.append(b, cap); row.append(it);
+    });
+    el.append(h, row);
+  });
+}
+let lastWon = null;
+function showTimeline(id) {
+  renderAlbum($('tl-g'), id); $('tl-h').textContent = T('tlH'); $('tl-c').textContent = T('acount')(albumCount()); $('tl-go').textContent = T('cont');
+  $('tl').hidden = false; $('tl').scrollTop = 0;
+}
+$('tl-go').onclick = () => { $('tl').hidden = true; afterDecode(); };
 function openCredits() {
   const ul = $('c-list'); ul.innerHTML = '';
   CARDS.forEach(c => { const li = document.createElement('li'); const b = document.createElement('b'); b.textContent = c[lang].name; const a = document.createElement('a'); a.href = c.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = c.src.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -1175,12 +1319,12 @@ const LEVELS = [
         const sz = 26 + 50 * rnd(); s.scale.set(sz, sz * (sp ? .45 + .55 * rnd() : .7), 1); s.material.rotation = rnd() * 3.14; s.position.copy(p); world.add(s); L.gals.push({ p, seen: false });
       }
       L.A = V3(-250, 70, -260);
-      L.m31 = new THREE.Sprite(new THREE.SpriteMaterial({ map: tS, color: new THREE.Color(.55, .75, 1), ...ADD })); L.m31.scale.set(110, 40, 1); L.m31.material.rotation = .6; L.m31.position.copy(L.A);
-      const halo = glow(0x7fb0ff, 160, .22, SOFT); halo.position.copy(L.A); world.add(L.m31, halo);
+      L.and = andromeda(); L.and.top.position.copy(L.A); L.and.top.lookAt(0, 0, 0); world.add(L.and.top);
       dustMat.uniforms.uC.value.setRGB(.7, .75, 1); dustMat.uniforms.uA.value = .25;
       setDist(2.5e6); setObj('o3'); return L; },
     update(L, dt, t) {
-      L.tt += dt; L.m31.material.opacity = .85 + .15 * Math.sin(t * 2);
+      L.tt += dt; L.and.disk.rotation.z += dt * .015; L.and.core.material.opacity = .8 + .15 * Math.sin(t * 2);
+      L.and.knots.forEach((k, i) => { k.material.opacity = .4 + .3 * Math.sin(t * 2 + i * 1.7); });
       L.gals.forEach(g => { if (!g.seen && g.p.distanceTo(ship.position) < 55) { g.seen = true; if (t - L.warned > 5) { toast(T('red')); L.warned = t; sfx(330, .7, 'sine', .06, .5); } } });
       if (L.tt > 18 * HINT() && !L.hint) { L.hint = true; assisted = true; toast(T('hint3')); }
       marker(L.hint ? L.A : null, T('m31q'));
@@ -1557,7 +1701,7 @@ const LEVELS = [
       L.beamC = new THREE.Mesh(bg.clone(), new THREE.MeshBasicMaterial({ color: 0xffffff, ...ADD, opacity: 0, side: THREE.DoubleSide })); L.beamC.frustumCulled = false; L.beamC.scale.set(.35, 1, .35); L.beam.add(L.beamC);
       L.hitG = glow(0x8ff0ff, 1, 0, SOFT); world.add(L.hitG);
       ship.position.set(0, 18, 40); pitch = -.1;
-      $('fire').hidden = false; $('fire').textContent = T('scan');
+      $('fire').hidden = false; scanLabel();
       dustMat.uniforms.uC.value.setRGB(1, .85, .75); dustMat.uniforms.uA.value = .25;
       setObj('omars'); return L; },
     update(L, dt, t) {
@@ -1606,10 +1750,11 @@ let finalTime = 0;
 const musFor = p => { const f = p / stopsOf(route); return f <= .3 ? 'fugue2' : f <= .5 ? 'crab' : 'toccata'; };
 function enter(i) {
   // the points of a stop survive a restart of that same stop: hits, hints and time add up
+  const again = restarting; hideIntro();
   if (restarting) { stopAcc.hits += stopHits; stopAcc.hint = stopAcc.hint || assisted; stopAcc.t += lvlT; } else stopAcc = { hits: 0, hint: false, t: 0 };
   restarting = false;
   clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; stopHits = 0; assisted = false; noEnergy = false;
-  $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true;
+  $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true; clearLog();
   const fly = i >= 1 && i !== FINAL, R = ROUTES[route];
   if (fly) { gRef = null; $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { setAge(1e4); cos.dist = -1; }
@@ -1618,6 +1763,7 @@ function enter(i) {
   $('fire').hidden = true; fireReq = false;
   if (fly) { ship.visible = true; placeShip(); fadeTo(musFor(pos)); preCard(LVCARD[i]); preCard(LVCARD[R[pos + 1]]); warmTrack(pos + 1 < R.length - 1 ? musFor(pos + 1) : 'quaerendo'); }
   lvl = LEVELS[i].build();
+  if (fly && !again) showIntro();   // the objective of a new stop is presented in the centre first
   if (fly) { save = { v: 3, route, pos, lvl: i, from: runFrom, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
     try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {}
     if (!cps[route][i]) { cps[route][i] = 1; saveCps(); } }
@@ -1712,12 +1858,12 @@ function finish() {
   fadeTo('quaerendo', 3);
 }
 function start(resume, tt) {
-  $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
+  $('title').hidden = true; $('end').hidden = true; $('alb').hidden = true; $('tl').hidden = true; $('cred').hidden = true; $('reveal').hidden = true; $('quiz').hidden = true;
   try { if (actx) actx.resume(); } catch (e) {}
   stopTracks(); if (bus) { bus.gain.cancelScheduledValues(0); bus.gain.value = 1; } unlockTracks(); warmTrack('fugue2');
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
   gRef = null; runT = 0; energy = 100; flash = 0; toastT = 0; runCards = {}; newCards = {}; $('toast').style.opacity = 0;
-  ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); $('big').style.opacity = 0;
+  ['stick', 'boost', 'en', 'obj', 'rc'].forEach(id => $(id).style.display = ''); quitArm = 0; quitLabel(); $('big').style.opacity = 0;
   cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix();
   const sv = !tt && resume && canResume() && save;
   if (tt) {   // time travel: straight to a stop already reached, with the cosmic clock of that moment
