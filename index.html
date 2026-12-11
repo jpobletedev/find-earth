@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Find Earth</title>
-<meta name="description" content="A space-flight game in 10 stops: born as a signal in the Big Bang, you pilot a small craft home to Earth, decoding signals and collecting real space photos from NASA, ESA, ESO and the Event Horizon Telescope. In English and Spanish.">
+<meta name="description" content="A space-flight game from the Big Bang to Earth: born as a signal in the Big Bang, you pilot a small craft home to Earth, decoding signals and collecting real space photos from NASA, ESA, ESO and the Event Horizon Telescope. In English and Spanish.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jpobletedev.github.io/find-earth/">
@@ -258,7 +258,7 @@ a{color:var(--cy)}
 #lc canvas{position:static;inset:auto;display:block;width:100%;height:70px;margin:6px 0 2px}
 </style>
 <div id="hud">
-  <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t"></span>
+  <div id="obj"><b id="obj-k" class="mono">OBJECTIVE</b><span id="obj-t" aria-live="polite"></span>
     <div class="cos mono"><span id="age-k">UNIVERSE AGE</span><b id="age-v">—</b></div>
     <div class="cos mono" id="dist-r" hidden><span id="dist-k">DISTANCE TO EARTH</span><b id="dist-v"></b></div>
     <div id="log"></div>
@@ -270,7 +270,7 @@ a{color:var(--cy)}
     <p class="mono" id="gwq-k"></p><div class="row"><button id="gwq-c0"></button><button id="gwq-c1"></button><button id="gwq-c2"></button></div></div>
   <button id="rc" class="mono">Recenter</button>
   <button id="quit" class="mono">Exit</button>
-  <div id="toast"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
   <div id="stick"><div id="knob"></div></div>
   <button id="fire" hidden>SCAN</button>
   <button id="boost">BOOST</button>
@@ -296,7 +296,7 @@ a{color:var(--cy)}
   <div id="q-s"></div>
   <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="q-t"></div>
-  <div id="q-o"></div>
+  <div id="q-o" aria-live="assertive"></div>
 </div></div>
 <div id="reveal" hidden>
   <div id="rv-wrap"><div id="fc"><div class="fc-face" id="fc-f"><div id="fc-h"><span class="px" id="fc-no"></span><i id="fc-gem"></i></div><img id="rv-img" alt="">
@@ -305,11 +305,11 @@ a{color:var(--cy)}
   <div class="px" id="fc-hint"></div>
   <div id="rv-panel"><div>
     <div class="mono" id="rv-badge"></div>
-    <div class="mono" id="rv-pts" hidden></div>
     <div id="rv-name"></div>
     <div class="mono" id="rv-where"></div>
     <div id="rv-ans" hidden></div>
     <div id="rv-fact"></div>
+    <div class="mono" id="rv-pts" hidden></div>
     <div class="mono" id="rv-cred"></div>
     <p class="mono" id="rv-tta" hidden></p><button id="rv-tt" hidden>Time travel</button>
     <button id="rv-go">Continue</button>
@@ -414,6 +414,15 @@ button.ghost{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
 #hs-t td{padding:0 4px}#hs-t td:last-child{text-align:right;color:var(--am)}#hs-t tr.me td{color:var(--mg)}
 #hs-h{font:400 10px/1 'Press Start 2P',monospace;color:var(--neon);margin:14px 0 4px}
 </style>
+<style id="ux">
+#fc-st span{font-size:8px}.tl .tile .no{font-size:8px}#fc-hint{font-size:9px}#t-hs{font-size:10px}
+#fc-c,#fc-bc{font-size:11px}#tdil span{font-size:11px}.cos{font-size:11px}#log b{font-size:11px}#rv-cred{font-size:11.5px}
+#log div{font-size:13px}#obj{font-size:15px}#log div.old{opacity:.75}
+#rc,#quit,#hs-in button,#hs-ok,#gwq button{min-height:44px}
+#quit{top:calc(max(12px,env(safe-area-inset-top)) + 84px)}
+#toast small.ex{color:var(--am);font-size:13px;font-weight:700}
+@media (orientation:portrait){#toast{top:22%}}
+</style>
 <div id="big"></div>
 <div id="fl"></div>
 <div id="rg" hidden></div>
@@ -438,116 +447,116 @@ const runit = () => V3(gauss(), gauss(), gauss()).normalize();
 const CARDS = [
   { id: 'cmb', img: 'img/cmb.jpg', fit: 'contain', credit: 'NASA / WMAP Science Team', lic: 'pd', src: 'https://map.gsfc.nasa.gov/media/121238/index.html',
     en: { name: 'The first light', where: 'Cosmic microwave background · WMAP satellite', q: 'Why could light travel freely 380,000 years after the Big Bang?',
-      o: ['The universe cooled and the first atoms formed', 'The first stars switched on', 'Gravity stopped working'],
-      f: 'That first light still reaches us from every direction: it is the cosmic microwave background, now just 2.7 degrees above absolute zero. The spots are tiny temperature differences, the seeds of future galaxies.' },
+      o: ['The universe cooled and atoms formed', 'The first stars switched on', 'Gravity stopped working'],
+      f: 'That first light still reaches us from every direction, now just 2.7 degrees above absolute zero. Its spots are tiny temperature differences: the seeds of future galaxies.' },
     es: { name: 'La primera luz', where: 'Fondo cósmico de microondas · satélite WMAP', q: '¿Por qué la luz pudo viajar libre 380.000 años después del Big Bang?',
-      o: ['El universo se enfrió y se formaron los primeros átomos', 'Se encendieron las primeras estrellas', 'La gravedad dejó de funcionar'],
-      f: 'Esa primera luz todavía nos llega desde todas direcciones: es el fondo cósmico de microondas, hoy a solo 2,7 grados sobre el cero absoluto. Las manchas son pequeñísimas diferencias de temperatura, las semillas de las futuras galaxias.' } },
+      o: ['El universo se enfrió y se formaron átomos', 'Se encendieron las primeras estrellas', 'La gravedad dejó de funcionar'],
+      f: 'Esa primera luz aún nos llega desde todas direcciones, hoy a solo 2,7 grados sobre el cero absoluto. Sus manchas son pequeñas diferencias de temperatura: las semillas de las futuras galaxias.' } },
   { id: 'deep', img: 'img/deepfield.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI', lic: 'by', src: 'https://esawebb.org/images/weic2209a/',
-    en: { name: 'Early galaxies', where: 'Webb’s First Deep Field · James Webb Space Telescope', q: 'What were the first stars made of?',
+    en: { name: 'Early galaxies', where: 'Webb’s First Deep Field · James Webb Space Telescope · infrared, colours assigned', q: 'What were the first stars made of?',
       o: ['Almost only hydrogen and helium', 'Mostly iron and carbon', 'Water and dust'],
-      f: 'Almost every smudge in this Webb image is a galaxy. The most distant ones are seen as they were less than a billion years after the Big Bang. Carbon, oxygen and iron came later: they were forged inside stars.' },
-    es: { name: 'Las primeras galaxias', where: 'Primer Campo Profundo del Webb · telescopio James Webb', q: '¿De qué estaban hechas las primeras estrellas?',
+      f: 'Almost every smudge here is a galaxy; the farthest are seen as they were less than a billion years after the Big Bang. Carbon, oxygen and iron came later, forged inside stars.' },
+    es: { name: 'Las primeras galaxias', where: 'Primer Campo Profundo del Webb · telescopio James Webb · infrarrojo, colores asignados', q: '¿De qué estaban hechas las primeras estrellas?',
       o: ['Casi solo de hidrógeno y helio', 'Sobre todo de hierro y carbono', 'De agua y polvo'],
-      f: 'Casi cada mancha de esta imagen del Webb es una galaxia. Las más lejanas se ven como eran menos de mil millones de años después del Big Bang. El carbono, el oxígeno y el hierro llegaron después: se fabricaron dentro de las estrellas.' } },
+      f: 'Casi cada mancha es una galaxia; las más lejanas se ven como eran menos de mil millones de años después del Big Bang. El carbono, el oxígeno y el hierro llegaron después, fabricados dentro de las estrellas.' } },
   { id: 'sn', img: 'img/sn.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)', lic: 'by', src: 'https://esawebb.org/images/weic2330a/',
-    en: { name: 'Supernova remnant', where: 'Cassiopeia A · James Webb Space Telescope', q: 'Where was the iron in your blood made?',
-      o: ['Inside stars, scattered by their explosions', 'In the Big Bang', 'In the centre of the Earth'],
-      f: 'Cassiopeia A is what is left of a star that exploded. Its light reached Earth about 340 years ago, from 11,000 light-years away. The glowing gas carries elements made inside the star, now spreading out to build new stars and planets. Webb sees infrared light, so the colours are assigned.' },
-    es: { name: 'Restos de una supernova', where: 'Casiopea A · telescopio James Webb', q: '¿Dónde se fabricó el hierro de tu sangre?',
-      o: ['Dentro de las estrellas, y lo esparcieron sus explosiones', 'En el Big Bang', 'En el centro de la Tierra'],
-      f: 'Casiopea A es lo que queda de una estrella que explotó. Su luz llegó a la Tierra hace unos 340 años, desde 11.000 años luz. El gas brillante lleva elementos fabricados dentro de la estrella, que ahora se esparcen para formar nuevas estrellas y planetas. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+    en: { name: 'Supernova remnant', where: 'Cassiopeia A · James Webb Space Telescope · infrared, colours assigned', q: 'Where was the iron in your blood made?',
+      o: ['Inside stars, scattered when they exploded', 'In the Big Bang', 'In the centre of the Earth'],
+      f: 'What is left of a star that exploded 11,000 light-years away; its light reached Earth about 340 years ago. The glowing gas carries elements made inside the star, now spreading out to build new stars and planets.' },
+    es: { name: 'Restos de una supernova', where: 'Casiopea A · telescopio James Webb · infrarrojo, colores asignados', q: '¿Dónde se fabricó el hierro de tu sangre?',
+      o: ['Dentro de estrellas, esparcido al explotar', 'En el Big Bang', 'En el centro de la Tierra'],
+      f: 'Lo que queda de una estrella que explotó a 11.000 años luz; su luz llegó a la Tierra hace unos 340 años. Su gas lleva elementos fabricados en la estrella, que ahora se esparcen para formar estrellas y planetas nuevos.' } },
   { id: 'bullet', img: 'img/bullet.jpg', fit: 'contain', credit: 'X-ray: NASA/CXC/CfA/M. Markevitch et al.; optical: NASA/STScI, Magellan/U. Arizona/D. Clowe et al.; lensing map: NASA/STScI, ESO WFI, Magellan/U. Arizona/D. Clowe et al.', lic: 'pd', src: 'https://commons.wikimedia.org/wiki/File:1e0657_scale.jpg',
     en: { name: 'The Bullet Cluster', where: 'Galaxy cluster 1E 0657-56 · Chandra, Hubble and Magellan', q: 'How do we know dark matter exists if we cannot see it?',
       o: ['Its gravity bends light and moves galaxies', 'It blocks the light of stars', 'It glows in X-rays'],
-      f: 'Two clusters of galaxies crashed into each other. The pink is hot gas seen in X-rays: normal matter. The blue shows where most of the mass is, measured by how much it bends light. They are in different places, so most of the mass is something we cannot see. There is about five times more dark matter than normal matter.' },
+      f: 'Two galaxy clusters crashed. The hot gas (pink, normal matter) lagged behind, but most of the mass (blue, found by how it bends light) is somewhere else, and invisible: dark matter.' },
     es: { name: 'El Cúmulo Bala', where: 'Cúmulo de galaxias 1E 0657-56 · Chandra, Hubble y Magallanes', q: '¿Cómo sabemos que existe la materia oscura si no la vemos?',
       o: ['Su gravedad curva la luz y mueve galaxias', 'Tapa la luz de las estrellas', 'Brilla en rayos X'],
-      f: 'Dos cúmulos de galaxias chocaron entre sí. Lo rosa es gas caliente visto en rayos X: materia normal. Lo azul marca dónde está la mayor parte de la masa, medida por cuánto curva la luz. Están en sitios distintos: casi toda la masa es algo que no vemos. Hay unas cinco veces más materia oscura que materia normal.' } },
+      f: 'Dos cúmulos de galaxias chocaron. El gas caliente (rosa, materia normal) se quedó atrás, pero casi toda la masa (azul, medida por cómo curva la luz) está en otro sitio y no se ve: materia oscura.' } },
   { id: 'gw', img: 'img/gw.jpg', fit: 'contain', credit: 'Courtesy Caltech/MIT/LIGO Laboratory', lic: 'ligo', src: 'https://www.ligo.caltech.edu/image/ligo20150731f',
     en: { name: 'Hearing gravity', where: 'LIGO Hanford detector, Washington (USA) · each arm is 4 km long', q: 'What did LIGO detect for the first time in 2015?',
-      o: ['Gravitational waves from two merging black holes', 'Radio signals from another planet', 'The light of the Big Bang'],
-      f: 'Two black holes about 1.3 billion light-years away spiralled together and merged. The ripples in space they sent out reached Earth on 14 September 2015, and LIGO’s laser arms, each 4 kilometres long, stretched and squeezed by less than the width of a proton. Einstein had predicted these waves a century earlier.' },
+      o: ['Gravitational waves from black holes', 'Radio signals from another planet', 'The light of the Big Bang'],
+      f: 'Two black holes about 1.3 billion light-years away merged, sending ripples through space, as Einstein had predicted. In 2015 they stretched LIGO’s 4-kilometre arms by less than the width of a proton.' },
     es: { name: 'Escuchar la gravedad', where: 'Detector LIGO Hanford, Washington (EE. UU.) · cada brazo mide 4 km', q: '¿Qué detectó LIGO por primera vez en 2015?',
-      o: ['Ondas gravitacionales de dos agujeros negros fusionándose', 'Señales de radio de otro planeta', 'La luz del Big Bang'],
-      f: 'Dos agujeros negros a unos 1.300 millones de años luz giraron uno alrededor del otro hasta fundirse. Las ondulaciones del espacio que emitieron llegaron a la Tierra el 14 de septiembre de 2015, y los brazos láser de LIGO, de 4 kilómetros cada uno, se estiraron y encogieron menos que el ancho de un protón. Einstein había predicho estas ondas un siglo antes.' } },
+      o: ['Ondas gravitacionales de agujeros negros', 'Señales de radio de otro planeta', 'La luz del Big Bang'],
+      f: 'Dos agujeros negros a unos 1.300 millones de años luz se fundieron y enviaron ondas por el espacio, como predijo Einstein. En 2015 estiraron los brazos de 4 km de LIGO menos que el ancho de un protón.' } },
   { id: 'ant', img: 'img/ant.jpg', fit: 'cover', credit: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration; acknowledgement: B. Whitmore (STScI) and J. Long (ESA/Hubble)', lic: 'by', src: 'https://esahubble.org/images/heic0615a/',
     en: { name: 'Colliding galaxies', where: 'Antennae Galaxies (NGC 4038 and NGC 4039) · Hubble Space Telescope', q: 'When two galaxies collide, what happens to their stars?',
-      o: ['Almost none collide: there is a lot of space between them', 'They all explode', 'They merge into one giant star'],
-      f: 'These two spiral galaxies started to merge about 500 million years ago. Their stars slip past each other, but their clouds of gas crash together and light up billions of new stars: the bright blue and pink knots. The Milky Way and Andromeda could do the same one day.' },
+      o: ['Almost none hit each other', 'They all explode', 'They merge into one giant star'],
+      f: 'These two galaxies began to merge about 500 million years ago. Their stars slip past each other, but their gas clouds crash and light up billions of new stars: the blue and pink knots.' },
     es: { name: 'Galaxias en choque', where: 'Galaxias Antena (NGC 4038 y NGC 4039) · telescopio Hubble', q: 'Cuando chocan dos galaxias, ¿qué pasa con sus estrellas?',
-      o: ['Casi ninguna choca: hay muchísimo espacio entre ellas', 'Explotan todas', 'Se funden en una estrella gigante'],
-      f: 'Estas dos galaxias espirales empezaron a fusionarse hace unos 500 millones de años. Sus estrellas pasan unas junto a otras, pero sus nubes de gas chocan y encienden miles de millones de estrellas nuevas: los nudos azules y rosas. La Vía Láctea y Andrómeda podrían hacer lo mismo algún día.' } },
+      o: ['Casi ninguna choca con otra', 'Explotan todas', 'Se funden en una estrella gigante'],
+      f: 'Estas dos galaxias empezaron a fusionarse hace unos 500 millones de años. Sus estrellas pasan de largo, pero sus nubes de gas chocan y encienden miles de millones de estrellas nuevas: los nudos azules y rosas.' } },
   { id: 'm31', img: 'img/andromeda.jpg', fit: 'cover', pan: true, credit: 'NASA, ESA, B. Williams (University of Washington)', lic: 'by', src: 'https://esahubble.org/images/heic2501a/',
     en: { name: 'Andromeda', where: 'Andromeda Galaxy (M31) · Hubble Space Telescope', q: 'Why does Andromeda’s light look bluer?',
-      o: ['Because it is moving towards us', 'Because it is younger than the Milky Way', 'Because it is made of ice'],
-      f: 'Almost every galaxy is moving away from us, so its light is stretched towards red. Andromeda is coming closer, so its light is squeezed towards blue. The change is so small that only instruments can measure it: the game exaggerates it. It lies 2.5 million light-years away and can be seen with the naked eye on dark nights.' },
+      o: ['Because it is moving towards us', 'Because it is younger than ours', 'Because it is made of ice'],
+      f: 'Almost every galaxy moves away from us, so its light stretches towards red; Andromeda comes closer, so its light squeezes towards blue. The real change is tiny: the game exaggerates it.' },
     es: { name: 'Andrómeda', where: 'Galaxia de Andrómeda (M31) · telescopio Hubble', q: '¿Por qué la luz de Andrómeda se ve más azul?',
-      o: ['Porque se acerca a nosotros', 'Porque es más joven que la Vía Láctea', 'Porque está hecha de hielo'],
-      f: 'Casi todas las galaxias se alejan de nosotros, y su luz se estira hacia el rojo. Andrómeda se acerca, y su luz se comprime hacia el azul. El cambio es tan pequeño que solo lo miden los instrumentos: en el juego lo exageramos. Está a 2,5 millones de años luz y en noches oscuras se ve a simple vista.' } },
+      o: ['Porque se acerca a nosotros', 'Porque es más joven que la nuestra', 'Porque está hecha de hielo'],
+      f: 'Casi todas las galaxias se alejan, y su luz se estira hacia el rojo; Andrómeda se acerca, y su luz se comprime hacia el azul. El cambio real es diminuto: en el juego lo exageramos.' } },
   { id: 'sgra', img: 'img/sgra.jpg', fit: 'contain', credit: 'EHT Collaboration', lic: 'by', src: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
     en: { name: 'Sagittarius A*', where: 'Black hole at the centre of the Milky Way · Event Horizon Telescope', q: 'What lies at the centre of our galaxy?',
-      o: ['A black hole of about 4 million suns', 'A giant star that lights everything up', 'Nothing: the centre is empty'],
-      f: 'The first image of Sagittarius A*, unveiled in 2022. The Event Horizon Telescope linked radio observatories across the planet into one virtual telescope the size of Earth. The ring is glowing gas; the dark centre is the shadow of the black hole.' },
+      o: ['A black hole of about 4 million suns', 'A single giant star', 'Nothing: the centre is empty'],
+      f: 'The first image of Sagittarius A*, from 2022, made by linking radio telescopes across the planet to work as one as big as Earth. The ring is glowing gas; the dark centre is the black hole’s shadow.' },
     es: { name: 'Sagitario A*', where: 'Agujero negro del centro de la Vía Láctea · Event Horizon Telescope', q: '¿Qué hay en el centro de nuestra galaxia?',
-      o: ['Un agujero negro de unos 4 millones de soles', 'Una estrella gigante que lo ilumina todo', 'Nada: el centro está vacío'],
-      f: 'La primera imagen de Sagitario A*, presentada en 2022. El Event Horizon Telescope unió radiotelescopios de todo el planeta en un único telescopio virtual del tamaño de la Tierra. El anillo es gas brillante; el centro oscuro, la sombra del agujero negro.' } },
+      o: ['Un agujero negro de unos 4 millones de soles', 'Una sola estrella gigante', 'Nada: el centro está vacío'],
+      f: 'La primera imagen de Sagitario A*, de 2022, hecha uniendo radiotelescopios de todo el planeta para que funcionen como uno del tamaño de la Tierra. El anillo es gas brillante; el centro oscuro, la sombra del agujero negro.' } },
   { id: 'pillars', img: 'img/pillars.jpg', fit: 'cover', credit: 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)', lic: 'by', src: 'https://esawebb.org/images/weic2216b/',
-    en: { name: 'Pillars of Creation', where: 'Eagle Nebula (M16) · James Webb Space Telescope', q: 'What is happening inside the Pillars of Creation?',
+    en: { name: 'Pillars of Creation', where: 'Eagle Nebula (M16) · James Webb Space Telescope · infrared, colours assigned', q: 'What is happening inside the Pillars of Creation?',
       o: ['New stars are being born', 'A galaxy is dying', 'A black hole is forming'],
-      f: 'Columns of gas and dust in the Eagle Nebula, 6,500 light-years away. The red dots along the edges are newborn stars, only a few hundred thousand years old. The Sun was born in a cloud like this 4.6 billion years ago. Webb sees infrared light, so the colours are assigned to make it visible.' },
-    es: { name: 'Pilares de la Creación', where: 'Nebulosa del Águila (M16) · telescopio James Webb', q: '¿Qué está pasando dentro de los Pilares de la Creación?',
+      f: 'The red dots along the edges of these dust columns are newborn stars, only a few hundred thousand years old. The Sun was born in a cloud like this 4.6 billion years ago.' },
+    es: { name: 'Pilares de la Creación', where: 'Nebulosa del Águila (M16) · telescopio James Webb · infrarrojo, colores asignados', q: '¿Qué está pasando dentro de los Pilares de la Creación?',
       o: ['Están naciendo estrellas', 'Está muriendo una galaxia', 'Se está formando un agujero negro'],
-      f: 'Columnas de gas y polvo en la Nebulosa del Águila, a 6.500 años luz. Los puntos rojos de los bordes son estrellas recién nacidas, de apenas unos cientos de miles de años. El Sol nació en una nube así hace 4.600 millones de años. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+      f: 'Los puntos rojos en los bordes de estas columnas de polvo son estrellas recién nacidas, de apenas unos cientos de miles de años. El Sol nació en una nube así hace 4.600 millones de años.' } },
   { id: 'exo', img: 'img/exo.jpg', fit: 'contain', credit: 'NASA, ESA, CSA, STScI, W. Balmer (JHU), L. Pueyo (STScI), M. Perrin (STScI)', lic: 'by', src: 'https://esawebb.org/images/weic2504a/',
-    en: { name: 'Planets of another star', where: 'HR 8799 and its four giant planets · James Webb Space Telescope', q: 'How have most exoplanets been found?',
-      o: ['By the tiny dip in starlight when a planet passes in front', 'By photographing their cities at night', 'By radio messages from their inhabitants'],
-      f: 'More than 6,000 planets around other stars have been confirmed, most of them with the transit method you just used. Photographing them directly is much harder: here Webb blocked the light of the star (the symbol in the centre) to reveal four giant planets, 130 light-years away. The colours are assigned to infrared light.' },
-    es: { name: 'Planetas de otra estrella', where: 'HR 8799 y sus cuatro planetas gigantes · telescopio James Webb', q: '¿Cómo se han encontrado la mayoría de los exoplanetas?',
-      o: ['Por la pequeña bajada de luz cuando un planeta pasa por delante', 'Fotografiando sus ciudades de noche', 'Por mensajes de radio de sus habitantes'],
-      f: 'Ya se han confirmado más de 6.000 planetas alrededor de otras estrellas, la mayoría con el método del tránsito que acabas de usar. Fotografiarlos directamente es mucho más difícil: aquí el Webb tapó la luz de la estrella (el símbolo del centro) para ver cuatro planetas gigantes a 130 años luz. Los colores se asignan a luz infrarroja.' } },
+    en: { name: 'Planets of another star', where: 'HR 8799 and its four giant planets · James Webb Space Telescope · infrared, colours assigned', q: 'How have most exoplanets been found?',
+      o: ['By the starlight they block', 'By photographing their cities', 'By radio messages from aliens'],
+      f: 'More than 6,000 exoplanets are confirmed, and counting, most with the transit method you just used. Photographing them is much harder: here Webb hid the star (centre symbol) to see four giants.' },
+    es: { name: 'Planetas de otra estrella', where: 'HR 8799 y sus cuatro planetas gigantes · telescopio James Webb · infrarrojo, colores asignados', q: '¿Cómo se han encontrado la mayoría de los exoplanetas?',
+      o: ['Por la luz de su estrella que tapan', 'Fotografiando sus ciudades', 'Por mensajes de radio de alienígenas'],
+      f: 'Ya se han confirmado más de 6.000 exoplanetas, y siguen sumando; la mayoría con el método del tránsito que acabas de usar. Fotografiarlos es mucho más difícil: aquí el Webb tapó la estrella (símbolo central) para ver cuatro gigantes.' } },
   { id: 'crab', img: 'img/crab.jpg', fit: 'cover', credit: 'NASA, ESA, J. Hester and A. Loll (Arizona State University); acknowledgement: D. De Martin (ESA/Hubble)', lic: 'by', src: 'https://esahubble.org/images/heic0515a/',
     en: { name: 'The Crab Nebula', where: 'Messier 1 · Hubble Space Telescope', q: 'What is spinning at the heart of the Crab Nebula?',
       o: ['A neutron star, about 30 times per second', 'A planet with rings', 'A black hole swallowing the nebula'],
-      f: 'The remains of a supernova seen from Earth in 1054: for weeks it was visible even in daylight. At its centre spins a pulsar, a neutron star about 20 kilometres across. A teaspoon of its matter would weigh billions of tonnes. It lies 6,500 light-years away.' },
+      f: 'This cloud is left from a supernova seen in 1054, even by day. At its centre spins a pulsar: a neutron star about 20 km wide, what is left of the star’s core. A teaspoon of it would weigh billions of tonnes.' },
     es: { name: 'La Nebulosa del Cangrejo', where: 'Messier 1 · telescopio Hubble', q: '¿Qué gira en el corazón de la Nebulosa del Cangrejo?',
       o: ['Una estrella de neutrones, unas 30 veces por segundo', 'Un planeta con anillos', 'Un agujero negro que se traga la nebulosa'],
-      f: 'Los restos de una supernova que se vio desde la Tierra en el año 1054: durante semanas se veía incluso de día. En su centro gira un púlsar, una estrella de neutrones de unos 20 kilómetros. Una cucharadita de su materia pesaría miles de millones de toneladas. Está a 6.500 años luz.' } },
+      f: 'Esta nube quedó de una supernova vista en 1054, incluso de día. En su centro gira un púlsar: una estrella de neutrones de unos 20 km, lo que queda del núcleo de la estrella. Una cucharadita pesaría miles de millones de toneladas.' } },
   { id: 'hltau', img: 'img/hltau.jpg', fit: 'contain', credit: 'ALMA (ESO/NAOJ/NRAO)', lic: 'by', src: 'https://www.eso.org/public/images/eso1436a/',
-    en: { name: 'A solar system being born', where: 'HL Tauri · ALMA observatory', q: 'How did Earth form?',
-      o: ['Dust and rock around the young Sun stuck together', 'It broke off the Sun', 'It arrived from another galaxy'],
-      f: 'HL Tauri is a star less than a million years old, 450 light-years away. The dark rings in its disc are gaps, probably cleared by planets that are forming. Our solar system looked like this 4.6 billion years ago. ALMA sees millimetre-wave light, so the colours are assigned.' },
-    es: { name: 'Un sistema solar naciendo', where: 'HL Tauri · observatorio ALMA', q: '¿Cómo se formó la Tierra?',
-      o: ['Se pegaron polvo y rocas alrededor del Sol joven', 'Se desprendió del Sol', 'Llegó desde otra galaxia'],
-      f: 'HL Tauri es una estrella de menos de un millón de años, a 450 años luz. Los anillos oscuros de su disco son huecos, probablemente abiertos por planetas que se están formando. Nuestro sistema solar era así hace 4.600 millones de años. ALMA ve luz de ondas milimétricas: los colores se asignan para poder verla.' } },
+    en: { name: 'A solar system being born', where: 'HL Tauri · ALMA observatory · millimetre waves, colours assigned', q: 'How did Earth form?',
+      o: ['Dust and rock stuck together', 'It broke off the Sun', 'It arrived from another galaxy'],
+      f: 'A star less than a million years old, 450 light-years away. The dark rings in its disc are gaps, probably cleared by growing planets: our solar system looked like this 4.6 billion years ago.' },
+    es: { name: 'Un sistema solar naciendo', where: 'HL Tauri · observatorio ALMA · ondas milimétricas, colores asignados', q: '¿Cómo se formó la Tierra?',
+      o: ['Se fueron pegando polvo y rocas', 'Se desprendió del Sol', 'Llegó desde otra galaxia'],
+      f: 'Una estrella de menos de un millón de años, a 450 años luz. Los anillos oscuros de su disco son huecos, probablemente abiertos por planetas que crecen: así era nuestro sistema solar hace 4.600 millones de años.' } },
   { id: 'moon', img: 'img/moon.jpg', fit: 'contain', credit: 'NASA (Apollo 8, photo by William Anders)', lic: 'pd', src: 'https://images.nasa.gov/details/as08-14-2383',
     en: { name: 'Earthrise', where: 'Earth rising over the Moon · Apollo 8, 24 December 1968', q: 'How did the Moon most likely form?',
-      o: ['From the debris of a giant impact with the young Earth', 'It was captured as it passed by', 'It broke off the Sun'],
-      f: 'Astronauts orbiting the Moon took this photo of Earth rising above its horizon. The Moon was probably born from the debris of a collision between the young Earth and a Mars-sized world called Theia. It is still moving away from us, about 3.8 centimetres a year, measured with lasers bounced off mirrors left by the Apollo astronauts.' },
+      o: ['From debris of a giant impact', 'Earth captured it passing by', 'It broke off the Sun'],
+      f: 'The Moon was probably born from the debris of a crash between the young Earth and Theia, a Mars-sized world. It still drifts away from us, about 3.8 cm a year.' },
     es: { name: 'Salida de la Tierra', where: 'La Tierra asomando sobre la Luna · Apolo 8, 24 de diciembre de 1968', q: '¿Cómo se formó probablemente la Luna?',
-      o: ['Con los restos de un gran choque contra la Tierra joven', 'Fue capturada al pasar cerca', 'Se desprendió del Sol'],
-      f: 'Los astronautas que orbitaban la Luna tomaron esta foto de la Tierra apareciendo sobre su horizonte. La Luna nació probablemente de los restos del choque entre la Tierra joven y un mundo del tamaño de Marte llamado Theia. Todavía se aleja de nosotros, unos 3,8 centímetros al año: se mide con láseres que rebotan en espejos que dejaron los astronautas del Apolo.' } },
+      o: ['Con los restos de un gran choque', 'Fue capturada al pasar cerca', 'Se desprendió del Sol'],
+      f: 'La Luna nació probablemente de los restos del choque entre la Tierra joven y Theia, un mundo del tamaño de Marte. Todavía se aleja de nosotros, unos 3,8 cm al año.' } },
   { id: 'ring', img: 'img/ring.jpg', fit: 'cover', credit: 'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson', lic: 'by', src: 'https://esawebb.org/images/weic2320b/',
-    en: { name: 'The Ring Nebula', where: 'Messier 57 · James Webb Space Telescope', q: 'What will happen to the Sun in about 5 billion years?',
-      o: ['It will swell into a red giant and end as a white dwarf', 'It will explode as a supernova', 'It will turn into a black hole'],
-      f: 'This is how stars like the Sun end. When the fuel runs out, the star swells, then gently sheds its outer layers, making a glowing cloud like this one, 2,500 light-years away. What remains at the centre is a white dwarf, about the size of Earth. Webb sees infrared light, so the colours are assigned.' },
-    es: { name: 'La Nebulosa del Anillo', where: 'Messier 57 · telescopio James Webb', q: '¿Qué le pasará al Sol dentro de unos 5.000 millones de años?',
-      o: ['Se hinchará como gigante roja y acabará como enana blanca', 'Explotará como supernova', 'Se convertirá en un agujero negro'],
-      f: 'Así terminan las estrellas como el Sol. Cuando se acaba el combustible, la estrella se hincha y después suelta con suavidad sus capas externas, formando una nube brillante como esta, a 2.500 años luz. En el centro queda una enana blanca, más o menos del tamaño de la Tierra. El Webb ve luz infrarroja: los colores se asignan para poder verla.' } },
+    en: { name: 'The Ring Nebula', where: 'Messier 57 · James Webb Space Telescope · infrared, colours assigned', q: 'What will the Sun become in about 5 billion years?',
+      o: ['A red giant, then a white dwarf', 'A supernova explosion', 'A black hole'],
+      f: 'This is how stars like the Sun end: they swell, then gently shed their outer layers as a glowing cloud like this one, 2,500 light-years away. Left at the centre is a white dwarf, a hot core about the size of Earth.' },
+    es: { name: 'La Nebulosa del Anillo', where: 'Messier 57 · telescopio James Webb · infrarrojo, colores asignados', q: '¿En qué se convertirá el Sol dentro de unos 5.000 millones de años?',
+      o: ['En gigante roja y luego enana blanca', 'En una explosión de supernova', 'En un agujero negro'],
+      f: 'Así terminan las estrellas como el Sol: se hinchan y luego sueltan con suavidad sus capas externas en una nube brillante como esta, a 2.500 años luz. En el centro queda una enana blanca, un núcleo caliente del tamaño de la Tierra.' } },
   { id: 'mars', img: 'img/mars.jpg', fit: 'contain', credit: 'NASA/JPL-Caltech/MSSS', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA24542',
     en: { name: 'Perseverance on Mars', where: 'Selfie with the Ingenuity helicopter · Jezero crater, 6 April 2021', q: 'What is Perseverance looking for in Jezero crater?',
-      o: ['Signs of ancient life in an old dried-up lake', 'Lakes of liquid water on the surface today', 'Oil and gas'],
-      f: 'Jezero crater held a lake billions of years ago, fed by a river that left a delta. Perseverance studies its rocks for signs of ancient microbial life and stores samples in tubes. This selfie is stitched together from 62 images taken with a camera on its robotic arm; the little helicopter beside it went on to make 72 flights.' },
+      o: ['Signs of ancient life', 'Lakes of liquid water today', 'Oil and gas'],
+      f: 'Billions of years ago Jezero crater held a lake, fed by a river. Perseverance searches its rocks for signs of ancient microbes; the little helicopter beside it went on to make 72 flights.' },
     es: { name: 'Perseverance en Marte', where: 'Selfi con el helicóptero Ingenuity · cráter Jezero, 6 de abril de 2021', q: '¿Qué busca Perseverance en el cráter Jezero?',
-      o: ['Señales de vida antigua en un lago ya seco', 'Lagos de agua líquida en la superficie actual', 'Petróleo y gas'],
-      f: 'El cráter Jezero tuvo un lago hace miles de millones de años, alimentado por un río que dejó un delta. Perseverance estudia sus rocas buscando rastros de vida microbiana antigua y guarda muestras en tubos. Este selfi se montó con 62 fotos tomadas con una cámara en su brazo robótico; el pequeño helicóptero de al lado llegó a hacer 72 vuelos.' } },
+      o: ['Rastros de vida antigua', 'Lagos de agua líquida hoy', 'Petróleo y gas'],
+      f: 'Hace miles de millones de años, el cráter Jezero era un lago alimentado por un río. Perseverance busca en sus rocas rastros de microbios antiguos; el pequeño helicóptero de al lado llegó a hacer 72 vuelos.' } },
   { id: 'earth', img: 'img/paleblue.jpg', fit: 'cover', poi: [.5, .5], credit: 'NASA/JPL-Caltech', lic: 'pd', src: 'https://photojournal.jpl.nasa.gov/catalog/PIA23645',
     en: { name: 'A pale blue dot', where: 'Earth seen by Voyager 1 · NASA', q: 'How long does sunlight take to reach Earth?',
       o: ['About 8 minutes', 'About 8 seconds', 'About 8 hours'],
-      f: 'Voyager 1 took this photo on 14 February 1990, about 6 billion kilometres from the Sun. Earth is the tiny blue dot inside the ray of light, about one pixel across. Going home meant coming back to that dot.' },
+      f: 'Voyager 1 took this photo in 1990, about 6 billion km from the Sun. Earth is the tiny blue dot in the ray of light: going home meant coming back to that dot.' },
     es: { name: 'Un punto azul pálido', where: 'La Tierra vista por la Voyager 1 · NASA', q: '¿Cuánto tarda la luz del Sol en llegar a la Tierra?',
       o: ['Unos 8 minutos', 'Unos 8 segundos', 'Unas 8 horas'],
-      f: 'La Voyager 1 tomó esta foto el 14 de febrero de 1990, a unos 6.000 millones de kilómetros del Sol. La Tierra es el puntito azul dentro del rayo de luz: ocupa más o menos un píxel. Volver a casa era volver a ese punto.' } },
+      f: 'La Voyager 1 tomó esta foto en 1990, a unos 6.000 millones de km del Sol. La Tierra es el puntito azul del rayo de luz: volver a casa era volver a ese punto.' } },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 const N = CARDS.length, FINAL = 11;
@@ -629,48 +638,49 @@ function ttTarget(id) {
 
 // ---------------------------------------------------------------- language
 const TX = {
-  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth: decode the signals on the way and collect real space photos.',
+  en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth and collect real space photos.',
     sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
     routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
     tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS', press: 'PRESS START', stage: 'STAGE', ready: 'READY?', gogo: 'GO!', newhs: 'NEW HIGH SCORE!', scoreK: 'SCORE',
-    flipH: 'TAP OR DRAG TO TURN THE CARD', ptsL: ['SIGNAL', 'NO HITS', 'NO HINTS', 'SPEED', 'TOTAL'], fcAge: 'AGE', fcDist: 'DIST',
-    dop: ['Light ahead turns bluer and behind you redder: the Doppler effect. Here it is exaggerated thousands of times; at real speeds you would need to fly close to the speed of light.', 'DOPPLER · EXAGGERATED'],
-    s2: ['The star S2 circles the black hole every 16 years and swings within about 20 billion km of it. Following it for decades revealed its mass: about 4 million Suns.', 'STAR S2'],
+    flipH: 'TAP OR DRAG TO TURN THE CARD', ctlK: 'Keyboard: arrows or WASD to steer · Space to boost · F or Ctrl to scan on Mars · Esc to exit.',
+    gwqPlay: n => `Play recording ${n}`, gwqPick: n => `It's ${n}`, ptsL: ['SIGNAL', 'NO HITS', 'NO HINTS', 'SPEED', 'TOTAL'], fcAge: 'AGE', fcDist: 'DIST',
+    dop: ['Light ahead turns bluer, behind you redder. For real, you’d only see it near light speed.', 'DOPPLER · EXAGGERATED'],
+    s2: ['Star S2 circles the black hole every 16 years. Its orbit reveals the mass: about 4 million Suns.', 'STAR S2'],
     tdk: 'YOUR CLOCK vs EARTH · EXAGGERATED',
-    shockw: ['The shock wave pushes you! It races out at thousands of km per second, spreading the new elements through space.', 'SHOCK WAVE'],
-    beam: ['The pulsar\'s beams sweep space like a lighthouse. The real one turns 30 times a second; here it is slowed about 80 times. Slip through between pulses.', 'LIGHTHOUSE BEAM'],
+    shockw: ['The shock wave pushes you! It spreads the new elements through space.', 'SHOCK WAVE'],
+    beam: ['The pulsar’s beams sweep like a lighthouse. Slip through between pulses.', 'LIGHTHOUSE BEAM · SLOWED ABOUT 80×'],
     dip: (d, r) => `dip ${d} % → radius ${r}× the star's`,
-    gwqT: 'Before seeing it, hear it. LIGO hunts for this «chirp» hidden in noise. Which recording has it?', gwqK: 'WHICH ONE HAS THE CHIRP?',
-    gwqOk: ['There it is: a tone that rises faster and faster as two black holes merge. The real one lasts a fraction of a second; here it is slowed down so you can hear it.', 'CHIRP FOUND'],
+    gwqT: 'LIGO listens for a «chirp» hidden in noise. Which recording has it?', gwqK: 'WHICH ONE HAS THE CHIRP?',
+    gwqOk: ['Found it: a rising tone as two black holes merge.', 'CHIRP FOUND · SLOWED DOWN'],
     gwqNo: ['That one is only detector noise. Listen to the others.', 'NOISE'],
-    facts: ['Sunlight takes about 8 minutes to reach Earth.', 'Andromeda is the most distant object you can see with the naked eye.', 'The Moon moves about 3.8 cm further from Earth every year.', 'A day on Venus lasts longer than its year.', 'Saturn is less dense than water.', 'Webb sees infrared light, which passes through dust.', 'A light-year is about 9.46 trillion km.', 'Jupiter\'s Great Red Spot is bigger than Earth.'],
+    facts: ['Sunlight takes about 8 minutes to reach Earth.', 'Andromeda is the most distant thing you can easily see with the naked eye.', 'The Moon moves about 3.8 cm further from Earth every year.', 'A day on Venus lasts longer than its year.', 'Saturn is less dense than water.', 'Webb sees infrared light, which passes through dust.', 'A light-year is about 9.46 trillion km.', 'Jupiter\'s Great Red Spot is bigger than Earth.'],
     tlH: 'Timeline', tlY: 'The young universe · its age', tlM: 'Billions of years later', tlN: 'Today, 13.8 billion years · distance home', tlT: 'Trips to the past and the future', quit: 'Exit', quitQ: 'Exit? Tap again',
     ptsParts: p => `Signal ${p[0]} · No hits ${p[1]} · No hints ${p[2]} · Speed ${p[3]}`,
-    lostTT: 'You can travel back to this stop from the album and win the card.',
+    lostTT: 'Travel back to this stop from the album to win the card.',
     ttgo: (p, n) => `Time travel · stop ${p}/${n}`, ttage: (a, r) => `${r} · universe age ${a}`,
-    tthint: 'Tap a card to travel back in time to its stop. Bronze, silver or gold depends on your points.',
+    tthint: 'Tap a card to travel back to its stop. Your points decide bronze, silver or gold.',
     tlFrom: p => `time from stop ${p}`,
     shareF: (t, c, n, p) => `I flew home to Earth in ${t} from stop ${p} · ${c}/${n} space cards · FIND EARTH`, noen: ['Out of energy: this stop starts again.', 'NO ENERGY'], nextR: 'Intermediate route',
     soonB: 'Intermediate route unlocked: 16 stops, about 40 minutes. Expert (90 min): coming soon.', soonM: 'Expert route (90 min): coming soon.',
     ligoL: 'LIGO image use policy',
-    binary: 'BLACK HOLES', ogw1: 'Two black holes orbit each other. Get close and listen', gw1: ['Every turn they lose energy as ripples in space: they spiral closer and faster.', 'INSPIRAL'],
+    binary: 'BLACK HOLES', ogw1: 'Get close to the two black holes and listen', gw1: ['They lose energy as ripples in space and spiral in faster.', 'INSPIRAL'],
     ogw2: 'Listen to the chirp: they are about to merge', gw2: ['Merger! One black hole, and a burst of gravitational waves.', 'MERGER'], ogw3: 'Fly down to the grid and let 3 waves pass through you',
     plane: 'GRID', gwbh: ['Too close to the black hole.', 'GRAVITY WARNING'],
-    gwc: [['Space itself stretched and squeezed as the wave went through.', 'WAVE 1/3'], ['By the time they reach Earth, these waves change distances by less than a proton.', 'WAVE 2/3'], ['In 2015, LIGO picked up waves like these for the first time.', 'WAVE 3/3']],
-    oant: 'Fly into the collision: collect 5 bursts of new stars. Avoid the hot gas (red)', knot: 'NEW STARS', nocol: ['Stars almost never hit each other: there is too much empty space between them.', 'NO CRASH'],
+    gwc: [['Space itself stretched and squeezed as the wave went through.', 'WAVE 1/3'], ['At Earth, these waves change distances by less than a proton.', 'WAVE 2/3'], ['In 2015, LIGO picked up waves like these for the first time.', 'WAVE 3/3']],
+    oant: 'Collect 5 bursts of new stars. Avoid the hot red gas', knot: 'NEW STARS', nocol: ['Stars almost never hit each other: there is too much empty space between them.', 'NO CRASH'],
     kn: ['Crashing gas clouds collapse into a cluster of new stars.', 'STARBURST'], shock: ['Gas heated by the collision: millions of degrees.', '−20 ENERGY'],
-    oexo: 'Hunt planets by their shadow: move until one passes in front of the star', star2: 'STAR', edge: 'EDGE-ON', lck: 'LIGHT CURVE', lcl: 'brightness', lcr: 'time →',
-    tr: [['Transit! The light dipped: a planet passed in front of its star.', 'TRANSIT 1/3'], ['The dip repeats every orbit: its rhythm gives the planet’s year.', 'TRANSIT 2/3'], ['How deep the dip is tells you how big the planet is.', 'TRANSIT 3/3']],
+    oexo: 'Move until a planet passes in front of the star', star2: 'STAR', edge: 'EDGE-ON', lck: 'LIGHT CURVE', lcl: 'brightness', lcr: 'time →',
+    tr: [['Transit! The light dipped: a planet passed in front of its star.', 'TRANSIT 1/3'], ['The dip repeats every orbit: the time between dips is the planet’s year.', 'TRANSIT 2/3'], ['How deep the dip is tells you how big the planet is.', 'TRANSIT 3/3']],
     exoh: ['Hint: transits are only seen edge-on. Get level with the orbits.', 'HELP'], hot2: ['Too close to the star.', '−20 ENERGY'],
-    omoon1: 'A Mars-sized world is heading for the young Earth. Watch from outside the ring', safe: 'SAFE DISTANCE', theia: ['Theia hits the young Earth. Molten rock is flung into orbit.', 'IMPACT'],
-    blast: ['Caught in the blast.', '−30 ENERGY'], omoon2: 'Gather 6 clumps of debris to build the Moon. Avoid the molten pieces (red)', clump: 'DEBRIS', moonk: 'MOON',
+    omoon1: 'Watch from outside the ring: a Mars-sized world is coming', safe: 'SAFE DISTANCE', theia: ['Theia hits the young Earth. Molten rock is flung into orbit.', 'IMPACT'],
+    blast: ['Caught in the blast.', '−30 ENERGY'], omoon2: 'Gather 6 debris clumps to build the Moon. Avoid red ones', clump: 'DEBRIS', moonk: 'MOON',
     mks: ['Debris in orbit starts to clump together.', 'Gravity pulls in more pieces.', 'A small moon is growing.', 'It sweeps up the ring as it orbits.', 'Almost there.', 'The Moon is born, much closer to Earth than today.'],
     molten: ['Molten rock!', '−15 ENERGY'], surface: ['Too close to the surface.', '−20 ENERGY'],
-    ffw: ['Flash-forward: 5 billion years from now.', 'TO THE FUTURE'], ofut1: 'The Sun is swelling into a red giant. Escape: get far away', safek: 'SAFE ZONE',
+    ffw: ['Flash-forward: 5 billion years from now.', 'TO THE FUTURE'], ofut1: 'Escape far away: the Sun is swelling into a red giant', safek: 'SAFE ZONE',
     sw1: ['Mercury is swallowed.', 'RED GIANT'], sw2: ['Venus is swallowed.', 'RED GIANT'], sw3: ['Earth may be swallowed too: astronomers are still not sure.', 'RED GIANT'],
-    burn: ['The red giant’s surface caught you.', '−25 ENERGY'], neb: ['Its outer layers drift away: a planetary nebula. At the centre, a white dwarf.', 'THE END OF THE SUN'],
+    burn: ['The red giant’s surface caught you.', '−25 ENERGY'], neb: ['Its outer layers drift away. Left at the centre: a white dwarf, the hot core.', 'THE END OF THE SUN'],
     ofut2: 'Fly through the glowing shells to the white dwarf', wd: 'WHITE DWARF',
-    omars: 'Fly close to 3 places where water left its mark and fire the scanner. Never touch Mars', scan: 'SCAN', scank: 'SCAN',
+    omars: 'Scan 3 places where water left its mark. Never touch Mars', scan: 'SCAN', scank: 'SCAN',
     mnames: ['NORTH POLAR CAP', 'KASEI VALLES', 'JEZERO CRATER'], inr: 'IN RANGE · FIRE', oor: ['Out of range: get closer to the marker.', 'NO SIGNAL'],
     lowalt: ['Low altitude!', 'PULL UP'], gameover: 'You crashed into Mars', retry: ['Again: fly low, but never touch the surface.', 'RETRY'],
     xcredk: 'OTHER IMAGES', xcred: [['Mars globe', 'Colour: NASA/JPL/USGS, Viking MDIM 2.1 mosaic. Relief: NASA/GSFC, MOLA Science Team. Public domain.', 'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m']],
@@ -678,20 +688,20 @@ const TX = {
     crash: ['Too low! You hit the Martian surface.', '−20 ENERGY'],
 
     stop: 'STOP', resume: (n, t) => `Continue · stop ${n}/${t}`, newg: 'New game',
-    osn1: 'A giant first-generation star is dying. Get close to watch', star: 'GIANT STAR', snb: ['Supernova! For a few weeks it outshines a whole galaxy.', 'THE STAR EXPLODES'],
+    osn1: 'Get close: one of the first giant stars is dying', star: 'GIANT STAR', snb: ['Supernova! For a few weeks it outshines a whole galaxy.', 'THE STAR EXPLODES'],
     osn2: 'Collect the 5 new elements the explosion is scattering',
     el: { Fe: 'Iron: one day it will be in your blood.', C: 'Carbon: the basis of every living thing.', O: 'Oxygen: what you are breathing right now.', Si: 'Silicon: future rocks and sand.', Ca: 'Calcium: future bones and teeth.' },
-    ocl: 'Something invisible is pulling here. Fly through the 3 rings of bent light', mass: 'MASS', pull: ['You feel its pull, but there is nothing to see.', 'GRAVITY'],
+    ocl: 'Fly through the 3 rings of bent light', mass: 'MASS', pull: ['You feel its pull, but there is nothing to see.', 'GRAVITY'],
     m1: ['Nothing visible here, yet its gravity bends the light from behind.', 'MASS 1/3 · INVISIBLE'], m2: ['Bent light makes rings and arcs: gravitational lensing, as Einstein predicted.', 'MASS 2/3 · INVISIBLE'],
     m3: ['Most of the mass in this cluster cannot be seen: dark matter.', 'MASS 3/3 · DARK MATTER'],
-    ocr: 'Find the pulsar by ear: the ticking gets louder and centred when you face it', ocrh: ['Listen: 30 ticks per second. Turn until they sound loud and centred.', 'PULSAR SIGNAL'],
+    ocr: 'Find the pulsar by ear: turn until the ticking is loudest', ocrh: ['Listen: 30 ticks per second. Turn until they sound loud and centred.', 'PULSAR SIGNAL'],
     pulsar: 'PULSAR', crh: ['Hint: the marker now shows the pulsar.', 'HELP'], crg: ['Pulsar found: a dead star spinning 30 times per second.', 'NEUTRON STAR'],
     fb: ['Flashback: 4.6 billion years ago, the Sun is being born.', 'BACK IN TIME'], osun: 'Build Earth: collect 6 rocks inside the frost line', rock: 'ROCK', frost: 'FROST LINE', earthk: 'EARTH',
     rks: ['Dust and rock stick together, collision after collision.', 'Its gravity now pulls in more rock.', 'Halfway: a world the size of the Moon.', 'Heavy iron sinks to the centre: the core.', 'Almost a planet.', 'A rocky planet: the young Earth.'],
     ice: ['Beyond the frost line ice survives: giant planets like Jupiter grew there.', 'ICE'], hot: ['Too hot: rock melts this close to the young Sun.', '−20 ENERGY'],
     restart: ['Too many hits: this stop starts again.', 'RESTART'],
     now: ['Back to the present. The Sun is 4.6 billion years old.', 'TODAY'], jup: ['Jupiter: more than 300 times the mass of Earth.', 'JUPITER'], sat: ['Saturn: its rings are mostly water ice.', 'SATURN'],
- ctl: 'Tilt your phone or drag on the screen to steer. Hold BOOST to speed up. Headphones recommended.',
+ ctl: 'Tilt or drag to steer. Hold BOOST to speed up. Best with headphones.',
     start: 'Start', loading: 'Loading…', mus: 'Music: J. S. Bach (BWV 846, 847, 1079, 565), original synthesized performances. Photos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT, LIGO.',
     musk: 'MUSIC', musNote: 'J. S. Bach. Every piece is our own synthesized performance (organ, synths and 8D audio). The compositions are in the public domain.',
     musList: [['Prelude in C major, BWV 846', 'Original arrangement', ''], ['Fugue No. 2 in C minor, BWV 847', 'Score: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
@@ -701,62 +711,63 @@ const TX = {
     age: 'UNIVERSE AGE', dist: 'DISTANCE TO EARTH', home: 'home',
     p1: 'Everything ends in a single point.', p2: 'And everything begins there.',
     o1: 'Escape the plasma: fly through 3 light gates',
-    g1: ['About 9,000 degrees: a hot soup of particles that traps light.', 'GATE 1/3'], g2: ['About 5,000 degrees: the universe keeps cooling.', 'GATE 2/3'], g3: ['3,000 degrees: the first atoms form and light breaks free.', 'GATE 3/3 · SIGNAL DETECTED'],
-    o2: 'Ignite the first stars: collect 5 hydrogen (H) or helium (He) clouds. Avoid the red elements', ign: 'A star ignites: hydrogen fusing into helium.', metal: ['That element did not exist yet. Stars will forge it later.', '−30 ENERGY'],
+    g1: ['About 8,000 degrees: a hot soup of particles that traps light.', 'GATE 1/3'], g2: ['About 5,000 degrees: the universe keeps cooling.', 'GATE 2/3'], g3: ['3,000 degrees: the first atoms form and light breaks free.', 'GATE 3/3 · SIGNAL DETECTED'],
+    o2: 'Collect 5 hydrogen (H) or helium (He) clouds. Avoid red ones', ign: 'A star ignites: hydrogen fusing into helium.', metal: ['That element did not exist yet. Stars will forge it later.', '−30 ENERGY'],
     o3: 'Find the galaxy coming towards you: its light looks blue', red: ['This one is moving away: its light is stretched towards red.', 'REDSHIFT'], hint3: ['Hint: follow the marker to the blue galaxy.', 'HELP'], m31q: 'BLUE GALAXY',
-    o4a: 'Swing close past Sagittarius A* to gain speed, without falling in', sling: ['Gravity assist: the Voyager probes gained speed this way, using planets.', 'SPEED ×3'],
+    o4a: 'Swing past black hole Sagittarius A* for speed. Don’t fall in', sling: ['Gravity assist: the Voyager probes gained speed this way, using planets.', 'SPEED BOOST'],
     bh: ['Too close to Sagittarius A*: four million suns in one point.', 'GRAVITY WARNING'], o4b: 'Head to the Sagittarius Arm: the Pillars are there', pil: 'PILLARS',
     o5: 'Reach the signal in the Pillars and tune the spectrograph', signal: 'SIGNAL', spk: 'SPECTROGRAPH', spH: 'Find the light of hydrogen (red)', spO: 'Now the light of oxygen (green)', sph: 'tilt or drag',
     specH: ['Hydrogen glows red, at 656 nanometres.', 'LINE LOCKED'], specO: ['Oxygen glows green, at 501 nanometres.', 'LINE LOCKED'],
     o6: 'Final approach: find Earth', gate: 'GATE', earth: 'EARTH',
-    qk: 'SIGNAL INTERCEPTED', qs: 'Pick the right frequency to decode it', got: 'CARD COLLECTED', lost: 'CORRUPTED SIGNAL · CARD LOST', ansk: 'Right answer:', cont: 'Continue', close: 'Close',
+    qk: 'SIGNAL INTERCEPTED', qs: 'Pick the right answer to decode it', got: 'CARD COLLECTED', lost: 'CORRUPTED SIGNAL · CARD LOST', ansk: 'Right answer:', cont: 'Continue', close: 'Close',
     cred: 'Credit', pd: 'public domain', notyet: 'NOT COLLECTED YET', lockedf: 'Answer this stop’s signal correctly to unlock it.', albumk: 'ALBUM', newk: 'NEW',
     fin1: 'STARDUST', fin2: 'THAT LEARNED TO LOOK BACK', found: 'You found Earth', tl: 'time', cl: 'cards this run', al: 'album', soon: 'Intermediate (40 min) and Expert (90 min) routes: coming soon.',
     share: 'Share result', copied: 'Copied', again: 'Play again', album: 'Album', credits: 'Credits', acount: n => `${n} of ${N} space cards collected`,
     credNote: 'Images resized and, in some cases, cropped or rotated for the game. Using images from NASA, ESA, ESO or LIGO does not imply that they, Caltech or MIT endorse this game.',
     shareT: (t, c, n) => `I found Earth in ${t}, starting from the Big Bang · ${c}/${n} space cards · FIND EARTH` },
-  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra: descifra las señales del camino y colecciona fotos reales del espacio.',
+  es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra y colecciona fotos reales del espacio.',
     sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
     routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
     tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS', press: 'PULSA START', stage: 'FASE', ready: '¿LISTO?', gogo: '¡YA!', newhs: '¡NUEVO RÉCORD!', scoreK: 'PUNTUACIÓN',
-    flipH: 'TOCA O ARRASTRA PARA GIRAR LA CARTA', ptsL: ['SEÑAL', 'SIN GOLPES', 'SIN PISTAS', 'RAPIDEZ', 'TOTAL'], fcAge: 'EDAD', fcDist: 'DIST',
-    dop: ['La luz de delante se vuelve más azul y la de detrás más roja: el efecto Doppler. Aquí está exagerado miles de veces; en la realidad tendrías que ir casi a la velocidad de la luz.', 'DOPPLER · EXAGERADO'],
-    s2: ['La estrella S2 da una vuelta al agujero negro cada 16 años y pasa a unos 20.000 millones de km de él. Seguirla durante décadas reveló su masa: unos 4 millones de soles.', 'ESTRELLA S2'],
+    flipH: 'TOCA O ARRASTRA PARA GIRAR LA CARTA', ctlK: 'Teclado: flechas o WASD para dirigir · Espacio para acelerar · F o Ctrl para escanear en Marte · Esc para salir.',
+    gwqPlay: n => `Escuchar grabación ${n}`, gwqPick: n => `Es la ${n}`, ptsL: ['SEÑAL', 'SIN GOLPES', 'SIN PISTAS', 'RAPIDEZ', 'TOTAL'], fcAge: 'EDAD', fcDist: 'DIST',
+    dop: ['Delante la luz se azula; detrás, enrojece. En la realidad solo se notaría casi a la velocidad de la luz.', 'DOPPLER · EXAGERADO'],
+    s2: ['La estrella S2 rodea el agujero negro cada 16 años. Su órbita revela la masa: unos 4 millones de soles.', 'ESTRELLA S2'],
     tdk: 'TU RELOJ vs TIERRA · EXAGERADO',
-    shockw: ['¡La onda de choque te empuja! Sale a miles de km por segundo y reparte los elementos nuevos por el espacio.', 'ONDA DE CHOQUE'],
-    beam: ['Los haces del púlsar barren el espacio como un faro. El real gira 30 veces por segundo; aquí va unas 80 veces más lento. Pasa entre pulso y pulso.', 'HAZ DEL FARO'],
+    shockw: ['¡La onda de choque te empuja! Reparte los elementos nuevos por el espacio.', 'ONDA DE CHOQUE'],
+    beam: ['Los haces del púlsar barren como un faro. Pasa entre pulso y pulso.', 'HAZ DEL FARO · UNAS 80 VECES MÁS LENTO'],
     dip: (d, r) => `bajada del ${d} % → radio ${r} veces el de la estrella`,
-    gwqT: 'Antes de verla, escúchala. LIGO busca este «gorjeo» escondido entre el ruido. ¿Qué grabación lo tiene?', gwqK: '¿CUÁL TIENE EL GORJEO?',
-    gwqOk: ['Ahí está: un tono que sube cada vez más rápido mientras dos agujeros negros se funden. El real dura una fracción de segundo; aquí va más lento para que lo oigas.', 'GORJEO ENCONTRADO'],
+    gwqT: 'LIGO busca un «gorjeo» escondido en el ruido. ¿Qué grabación lo tiene?', gwqK: '¿CUÁL TIENE EL GORJEO?',
+    gwqOk: ['Ahí está: un tono que sube mientras dos agujeros negros se funden.', 'GORJEO ENCONTRADO · RALENTIZADO'],
     gwqNo: ['Esa es solo ruido del detector. Escucha las otras.', 'RUIDO'],
-    facts: ['La luz del Sol tarda unos 8 minutos en llegar a la Tierra.', 'Andrómeda es lo más lejano que puedes ver a simple vista.', 'La Luna se aleja de la Tierra unos 3,8 cm cada año.', 'Un día en Venus dura más que su año.', 'Saturno es menos denso que el agua.', 'Webb ve luz infrarroja, que atraviesa el polvo.', 'Un año luz son unos 9,46 billones de km.', 'La Gran Mancha Roja de Júpiter es más grande que la Tierra.'],
+    facts: ['La luz del Sol tarda unos 8 minutos en llegar a la Tierra.', 'Andrómeda es lo más lejano que se ve fácilmente a simple vista.', 'La Luna se aleja de la Tierra unos 3,8 cm cada año.', 'Un día en Venus dura más que su año.', 'Saturno es menos denso que el agua.', 'Webb ve luz infrarroja, que atraviesa el polvo.', 'Un año luz son unos 9,46 billones de km.', 'La Gran Mancha Roja de Júpiter es más grande que la Tierra.'],
     tlH: 'Línea del tiempo', tlY: 'El universo joven · su edad', tlM: 'Miles de millones de años después', tlN: 'Hoy, 13.800 millones de años · distancia a casa', tlT: 'Viajes al pasado y al futuro', quit: 'Salir', quitQ: '¿Salir? Toca otra vez',
     ptsParts: p => `Señal ${p[0]} · Sin golpes ${p[1]} · Sin pistas ${p[2]} · Rapidez ${p[3]}`,
-    lostTT: 'Puedes volver a esta parada desde el álbum y ganar el cromo.',
+    lostTT: 'Vuelve a esta parada desde el álbum para ganar el cromo.',
     ttgo: (p, n) => `Viajar en el tiempo · parada ${p}/${n}`, ttage: (a, r) => `${r} · el universo tiene ${a}`,
-    tthint: 'Toca un cromo para viajar en el tiempo a su parada. Bronce, plata u oro según tus puntos.',
+    tthint: 'Toca un cromo para volver a su parada. Tus puntos deciden bronce, plata u oro.',
     tlFrom: p => `tiempo desde la parada ${p}`,
     shareF: (t, c, n, p) => `Volví a la Tierra en ${t} desde la parada ${p} · ${c}/${n} cromos del espacio · ENCUENTRA LA TIERRA`, noen: ['Sin energía: la parada vuelve a empezar.', 'SIN ENERGÍA'], nextR: 'Ruta Intermedia',
     soonB: 'Ruta Intermedia desbloqueada: 16 paradas, unos 40 minutos. Experta (90 min): muy pronto.', soonM: 'Ruta Experta (90 min): muy pronto.',
     ligoL: 'política de imágenes de LIGO',
-    binary: 'AGUJEROS NEGROS', ogw1: 'Dos agujeros negros giran uno alrededor del otro. Acércate y escucha', gw1: ['En cada vuelta pierden energía en forma de ondas del espacio: se acercan cada vez más rápido.', 'ESPIRAL'],
+    binary: 'AGUJEROS NEGROS', ogw1: 'Acércate a los dos agujeros negros y escucha', gw1: ['Pierden energía en ondas del espacio y giran cada vez más cerca y más rápido.', 'ESPIRAL'],
     ogw2: 'Escucha el gorjeo: están a punto de fundirse', gw2: ['¡Fusión! Un solo agujero negro y una ráfaga de ondas gravitacionales.', 'FUSIÓN'], ogw3: 'Baja hasta la cuadrícula y deja que 3 ondas te atraviesen',
     plane: 'CUADRÍCULA', gwbh: ['Demasiado cerca del agujero negro.', 'ALERTA DE GRAVEDAD'],
-    gwc: [['El propio espacio se estiró y se encogió al pasar la onda.', 'ONDA 1/3'], ['Cuando llegan a la Tierra, estas ondas cambian las distancias menos que el tamaño de un protón.', 'ONDA 2/3'], ['En 2015, LIGO captó por primera vez ondas como estas.', 'ONDA 3/3']],
-    oant: 'Entra en el choque: recoge 5 estallidos de estrellas nuevas. Evita el gas caliente (rojo)', knot: 'ESTRELLAS NUEVAS', nocol: ['Las estrellas casi nunca chocan: hay demasiado espacio vacío entre ellas.', 'SIN CHOQUES'],
+    gwc: [['El propio espacio se estiró y se encogió al pasar la onda.', 'ONDA 1/3'], ['Al llegar a la Tierra, estas ondas cambian las distancias menos que un protón.', 'ONDA 2/3'], ['En 2015, LIGO captó por primera vez ondas como estas.', 'ONDA 3/3']],
+    oant: 'Recoge 5 estallidos de estrellas nuevas. Evita el gas caliente rojo', knot: 'ESTRELLAS NUEVAS', nocol: ['Las estrellas casi nunca chocan: hay demasiado espacio vacío entre ellas.', 'SIN CHOQUES'],
     kn: ['Las nubes de gas chocan y se condensan en un cúmulo de estrellas nuevas.', 'ESTALLIDO'], shock: ['Gas calentado por el choque: millones de grados.', '−20 ENERGÍA'],
-    oexo: 'Caza planetas por su sombra: muévete hasta que uno pase por delante de la estrella', star2: 'ESTRELLA', edge: 'DE CANTO', lck: 'CURVA DE LUZ', lcl: 'brillo', lcr: 'tiempo →',
-    tr: [['¡Tránsito! La luz bajó: un planeta pasó por delante de su estrella.', 'TRÁNSITO 1/3'], ['La bajada se repite en cada órbita: su ritmo da el año del planeta.', 'TRÁNSITO 2/3'], ['Lo profunda que es la bajada indica el tamaño del planeta.', 'TRÁNSITO 3/3']],
+    oexo: 'Muévete hasta que un planeta pase por delante de la estrella', star2: 'ESTRELLA', edge: 'DE CANTO', lck: 'CURVA DE LUZ', lcl: 'brillo', lcr: 'tiempo →',
+    tr: [['¡Tránsito! La luz bajó: un planeta pasó por delante de su estrella.', 'TRÁNSITO 1/3'], ['La bajada se repite en cada órbita: el tiempo entre bajadas es el año del planeta.', 'TRÁNSITO 2/3'], ['Lo profunda que es la bajada indica el tamaño del planeta.', 'TRÁNSITO 3/3']],
     exoh: ['Pista: los tránsitos solo se ven de canto. Ponte a la altura de las órbitas.', 'AYUDA'], hot2: ['Demasiado cerca de la estrella.', '−20 ENERGÍA'],
-    omoon1: 'Un mundo del tamaño de Marte va hacia la Tierra joven. Míralo desde fuera del anillo', safe: 'DISTANCIA SEGURA', theia: ['Theia choca con la Tierra joven. Roca fundida sale despedida a la órbita.', 'IMPACTO'],
-    blast: ['Te alcanzó la explosión.', '−30 ENERGÍA'], omoon2: 'Junta 6 trozos de escombros para formar la Luna. Evita los trozos fundidos (rojos)', clump: 'ESCOMBRO', moonk: 'LUNA',
+    omoon1: 'Mira desde fuera del anillo: llega un mundo del tamaño de Marte', safe: 'DISTANCIA SEGURA', theia: ['Theia choca con la Tierra joven. Roca fundida sale despedida a la órbita.', 'IMPACTO'],
+    blast: ['Te alcanzó la explosión.', '−30 ENERGÍA'], omoon2: 'Junta 6 escombros para formar la Luna. Evita los rojos', clump: 'ESCOMBRO', moonk: 'LUNA',
     mks: ['Los escombros en órbita empiezan a juntarse.', 'La gravedad atrae más trozos.', 'Crece una pequeña luna.', 'Barre el anillo mientras orbita.', 'Casi lista.', 'Nace la Luna, mucho más cerca de la Tierra que hoy.'],
     molten: ['¡Roca fundida!', '−15 ENERGÍA'], surface: ['Demasiado cerca de la superficie.', '−20 ENERGÍA'],
-    ffw: ['Viaje al futuro: dentro de 5.000 millones de años.', 'AL FUTURO'], ofut1: 'El Sol se hincha como gigante roja. Escapa: aléjate', safek: 'ZONA SEGURA',
+    ffw: ['Viaje al futuro: dentro de 5.000 millones de años.', 'AL FUTURO'], ofut1: 'Escapa lejos: el Sol se hincha como gigante roja', safek: 'ZONA SEGURA',
     sw1: ['Mercurio es engullido.', 'GIGANTE ROJA'], sw2: ['Venus es engullido.', 'GIGANTE ROJA'], sw3: ['Quizá también engulla la Tierra: los astrónomos aún no lo saben seguro.', 'GIGANTE ROJA'],
-    burn: ['Te alcanzó la superficie de la gigante roja.', '−25 ENERGÍA'], neb: ['Sus capas externas se alejan: una nebulosa planetaria. En el centro, una enana blanca.', 'EL FINAL DEL SOL'],
+    burn: ['Te alcanzó la superficie de la gigante roja.', '−25 ENERGÍA'], neb: ['Sus capas externas se alejan. En el centro queda una enana blanca, el núcleo caliente.', 'EL FINAL DEL SOL'],
     ofut2: 'Atraviesa las capas brillantes hasta la enana blanca', wd: 'ENANA BLANCA',
-    omars: 'Acércate a 3 lugares donde el agua dejó huella y dispara el escáner. No toques nunca Marte', scan: 'ESCANEAR', scank: 'ESCANEO',
+    omars: 'Escanea 3 lugares donde el agua dejó huella. No toques Marte', scan: 'ESCANEAR', scank: 'ESCANEO',
     mnames: ['CASQUETE NORTE', 'KASEI VALLES', 'CRÁTER JEZERO'], inr: 'A TIRO · DISPARA', oor: ['Fuera de alcance: acércate a la marca.', 'SIN SEÑAL'],
     lowalt: ['¡Altitud baja!', 'SUBE'], gameover: 'Te estrellaste contra Marte', retry: ['Otra vez: vuela bajo, pero sin tocar la superficie.', 'REINTENTO'],
     xcredk: 'OTRAS IMÁGENES', xcred: [['Globo de Marte', 'Color: NASA/JPL/USGS, mosaico Viking MDIM 2.1. Relieve: NASA/GSFC, equipo científico de MOLA. Dominio público.', 'https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m']],
@@ -764,20 +775,20 @@ const TX = {
     crash: ['¡Demasiado bajo! Tocaste la superficie de Marte.', '−20 ENERGÍA'],
 
     stop: 'PARADA', resume: (n, t) => `Continuar · parada ${n}/${t}`, newg: 'Nueva partida',
-    osn1: 'Una estrella gigante de las primeras se muere. Acércate a verla', star: 'ESTRELLA GIGANTE', snb: ['¡Supernova! Durante unas semanas brilla más que una galaxia entera.', 'LA ESTRELLA EXPLOTA'],
+    osn1: 'Acércate: una de las primeras estrellas gigantes se muere', star: 'ESTRELLA GIGANTE', snb: ['¡Supernova! Durante unas semanas brilla más que una galaxia entera.', 'LA ESTRELLA EXPLOTA'],
     osn2: 'Recoge los 5 elementos nuevos que esparce la explosión',
     el: { Fe: 'Hierro: algún día estará en tu sangre.', C: 'Carbono: la base de todos los seres vivos.', O: 'Oxígeno: lo que respiras ahora mismo.', Si: 'Silicio: las futuras rocas y la arena.', Ca: 'Calcio: los futuros huesos y dientes.' },
-    ocl: 'Algo invisible tira de ti. Atraviesa los 3 anillos de luz curvada', mass: 'MASA', pull: ['Notas cómo tira de ti, pero no hay nada que ver.', 'GRAVEDAD'],
+    ocl: 'Atraviesa los 3 anillos de luz curvada', mass: 'MASA', pull: ['Notas cómo tira de ti, pero no hay nada que ver.', 'GRAVEDAD'],
     m1: ['Aquí no se ve nada, pero su gravedad curva la luz de lo que hay detrás.', 'MASA 1/3 · INVISIBLE'], m2: ['La luz curvada forma anillos y arcos: lente gravitacional, como predijo Einstein.', 'MASA 2/3 · INVISIBLE'],
     m3: ['La mayor parte de la masa de este cúmulo no se ve: materia oscura.', 'MASA 3/3 · MATERIA OSCURA'],
-    ocr: 'Encuentra el púlsar de oído: el tic-tac suena más fuerte y centrado cuando lo tienes delante', ocrh: ['Escucha: 30 tics por segundo. Gira hasta que suenen fuertes y centrados.', 'SEÑAL DEL PÚLSAR'],
+    ocr: 'Encuentra el púlsar de oído: gira hasta oír el tic-tac más fuerte', ocrh: ['Escucha: 30 tics por segundo. Gira hasta que suenen fuertes y centrados.', 'SEÑAL DEL PÚLSAR'],
     pulsar: 'PÚLSAR', crh: ['Pista: la marca ya señala el púlsar.', 'AYUDA'], crg: ['Púlsar encontrado: una estrella muerta que gira 30 veces por segundo.', 'ESTRELLA DE NEUTRONES'],
     fb: ['Viaje al pasado: hace 4.600 millones de años, el Sol está naciendo.', 'ATRÁS EN EL TIEMPO'], osun: 'Construye la Tierra: recoge 6 rocas dentro de la línea de hielo', rock: 'ROCA', frost: 'LÍNEA DE HIELO', earthk: 'TIERRA',
     rks: ['El polvo y la roca se pegan, choque tras choque.', 'Su gravedad ya atrae más roca.', 'A medio camino: un mundo del tamaño de la Luna.', 'El hierro, más pesado, se hunde al centro: el núcleo.', 'Casi un planeta.', 'Un planeta rocoso: la Tierra joven.'],
     ice: ['Más allá de la línea de hielo, el hielo sobrevive: allí crecieron gigantes como Júpiter.', 'HIELO'], hot: ['Demasiado calor: la roca se funde tan cerca del Sol joven.', '−20 ENERGÍA'],
     restart: ['Demasiados golpes: la parada vuelve a empezar.', 'REINICIO'],
     now: ['De vuelta al presente. El Sol tiene 4.600 millones de años.', 'HOY'], jup: ['Júpiter: más de 300 veces la masa de la Tierra.', 'JÚPITER'], sat: ['Saturno: sus anillos son sobre todo hielo de agua.', 'SATURNO'],
- ctl: 'Inclina el móvil o arrastra en la pantalla para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
+ ctl: 'Inclina o arrastra para pilotar. Mantén BOOST para acelerar. Mejor con auriculares.',
     start: 'Empezar', loading: 'Cargando…', mus: 'Música: J. S. Bach (BWV 846, 847, 1079, 565), interpretaciones sintetizadas propias. Fotos: NASA, ESA, CSA, STScI, ESO, ALMA, CXC, EHT, LIGO.',
     musk: 'MÚSICA', musNote: 'J. S. Bach. Todas las piezas son interpretaciones sintetizadas propias (órgano, sintes y audio 8D). Las obras son de dominio público.',
     musList: [['Preludio en do mayor, BWV 846', 'Arreglo original', ''], ['Fuga nº 2 en do menor, BWV 847', 'Partitura: Mutopia Project (CC BY-SA 4.0)', 'https://www.mutopiaproject.org/'],
@@ -787,15 +798,15 @@ const TX = {
     age: 'EDAD DEL UNIVERSO', dist: 'DISTANCIA A LA TIERRA', home: 'en casa',
     p1: 'Todo termina en un único punto.', p2: 'Y ahí empieza todo.',
     o1: 'Escapa del plasma: atraviesa 3 puertas de luz',
-    g1: ['Unos 9.000 grados: una sopa caliente de partículas que atrapa la luz.', 'PUERTA 1/3'], g2: ['Unos 5.000 grados: el universo se sigue enfriando.', 'PUERTA 2/3'], g3: ['3.000 grados: se forman los primeros átomos y la luz queda libre.', 'PUERTA 3/3 · SEÑAL DETECTADA'],
-    o2: 'Enciende las primeras estrellas: recoge 5 nubes de hidrógeno (H) o helio (He). Evita los elementos rojos', ign: 'Se enciende una estrella: el hidrógeno se fusiona en helio.', metal: ['Ese elemento aún no existía. Lo fabricarán las estrellas más adelante.', '−30 ENERGÍA'],
+    g1: ['Unos 8.000 grados: una sopa caliente de partículas que atrapa la luz.', 'PUERTA 1/3'], g2: ['Unos 5.000 grados: el universo se sigue enfriando.', 'PUERTA 2/3'], g3: ['3.000 grados: se forman los primeros átomos y la luz queda libre.', 'PUERTA 3/3 · SEÑAL DETECTADA'],
+    o2: 'Recoge 5 nubes de hidrógeno (H) o helio (He). Evita las rojas', ign: 'Se enciende una estrella: el hidrógeno se fusiona en helio.', metal: ['Ese elemento aún no existía. Lo fabricarán las estrellas más adelante.', '−30 ENERGÍA'],
     o3: 'Encuentra la galaxia que se acerca: su luz se ve azul', red: ['Esta se aleja: su luz se estira hacia el rojo.', 'CORRIMIENTO AL ROJO'], hint3: ['Pista: sigue la marca hasta la galaxia azul.', 'AYUDA'], m31q: 'GALAXIA AZUL',
-    o4a: 'Pasa cerca de Sagitario A* para ganar velocidad, sin caer dentro', sling: ['Asistencia gravitatoria: así ganaron velocidad las sondas Voyager, usando planetas.', 'VELOCIDAD ×3'],
+    o4a: 'Pasa cerca del agujero negro Sagitario A* para acelerar. No caigas', sling: ['Asistencia gravitatoria: así ganaron velocidad las sondas Voyager, usando planetas.', 'IMPULSO'],
     bh: ['Demasiado cerca de Sagitario A*: cuatro millones de soles en un punto.', 'ALERTA DE GRAVEDAD'], o4b: 'Ve al brazo de Sagitario: allí están los Pilares', pil: 'PILARES',
     o5: 'Llega a la señal de los Pilares y ajusta el espectrógrafo', signal: 'SEÑAL', spk: 'ESPECTRÓGRAFO', spH: 'Busca la luz del hidrógeno (rojo)', spO: 'Ahora la del oxígeno (verde)', sph: 'inclina o arrastra',
     specH: ['El hidrógeno brilla en rojo, a 656 nanómetros.', 'LÍNEA FIJADA'], specO: ['El oxígeno brilla en verde, a 501 nanómetros.', 'LÍNEA FIJADA'],
     o6: 'Aproximación final: encuentra la Tierra', gate: 'PUERTA', earth: 'TIERRA',
-    qk: 'SEÑAL INTERCEPTADA', qs: 'Elige la frecuencia correcta para descifrarla', got: 'CROMO CONSEGUIDO', lost: 'SEÑAL CORRUPTA · CROMO PERDIDO', ansk: 'Respuesta correcta:', cont: 'Continuar', close: 'Cerrar',
+    qk: 'SEÑAL INTERCEPTADA', qs: 'Elige la respuesta correcta para descifrarla', got: 'CROMO CONSEGUIDO', lost: 'SEÑAL CORRUPTA · CROMO PERDIDO', ansk: 'Respuesta correcta:', cont: 'Continuar', close: 'Cerrar',
     cred: 'Crédito', pd: 'dominio público', notyet: 'AÚN NO CONSEGUIDO', lockedf: 'Responde bien la señal de esta parada para conseguirlo.', albumk: 'ÁLBUM', newk: 'NUEVO',
     fin1: 'POLVO DE ESTRELLAS', fin2: 'QUE APRENDIÓ A MIRAR ATRÁS', found: 'Encontraste la Tierra', tl: 'tiempo', cl: 'cromos', al: 'álbum', soon: 'Rutas intermedia (40 min) y experta (90 min): muy pronto.',
     share: 'Compartir resultado', copied: 'Copiado', again: 'Jugar otra vez', album: 'Álbum', credits: 'Créditos', acount: n => `${n} de ${N} cromos del espacio conseguidos`,
@@ -815,7 +826,8 @@ function renderRoutes() { try { const hb = hsBest(selRoute); $('t-hs').textConte
 }
 function applyLang() {
   $('l-en').setAttribute('aria-pressed', lang === 'en'); $('l-es').setAttribute('aria-pressed', lang === 'es');
-  $('t-h1').textContent = T('h1'); $('t-sub').textContent = T('sub'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = T('ctl'); $('t-mus').textContent = T('mus');
+  document.documentElement.lang = lang;
+  $('t-h1').textContent = T('h1'); $('t-sub').textContent = T('sub'); $('t-tag').textContent = T('tag'); $('t-ctl').textContent = matchMedia('(pointer: fine)').matches ? `${T('ctl')} ${T('ctlK')}` : T('ctl'); $('t-mus').textContent = T('mus');
   $('t-routes').setAttribute('aria-label', T('route')); renderRoutes();
   $('t-new').textContent = T('newg'); goLabel(); $('e-next').textContent = T('nextR');
   $('obj-k').textContent = stopLabel(); $('rc').textContent = T('rc'); quitLabel(); $('age-k').textContent = T('age'); $('dist-k').textContent = T('dist');
@@ -1246,7 +1258,7 @@ function gwQuiz(done) {
   const order = [0, 1, 2].sort(() => rnd() - .5), box = $('gwq'); box.hidden = false; $('gwq-t').textContent = T('gwqT'); $('gwq-k').textContent = T('gwqK');
   const play = j => { try { if (gwSrc) gwSrc.stop(); } catch (e) {} const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = .9; s.buffer = gwBufs[order[j]]; s.connect(g).connect(actx.destination); s.start(); gwSrc = s; };
   ['A', 'B', 'C'].forEach((n, j) => {
-    const pb = $(`gwq-p${j}`), cb = $(`gwq-c${j}`); pb.textContent = `▶ ${n}`; cb.textContent = n; pb.onclick = () => play(j);
+    const pb = $(`gwq-p${j}`), cb = $(`gwq-c${j}`); pb.textContent = `▶ ${n}`; pb.setAttribute('aria-label', T('gwqPlay')(n)); cb.textContent = T('gwqPick')(n); pb.onclick = () => play(j);
     cb.onclick = () => { if (order[j] === 0) { try { if (gwSrc) gwSrc.stop(); } catch (e) {} box.hidden = true; chime(); toast(T('gwqOk')); done(); } else { sfx(160, .4, 'square', .05); toast(T('gwqNo')); } };
   });
   return true;
@@ -1255,7 +1267,9 @@ function chirpOff() { if (!chirp) return; const c = chirp, n = actx.currentTime;
 
 // ---------------------------------------------------------------- HUD helpers
 let toastT = 0;
-function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const s = document.createElement('small'); s.textContent = pair[1]; el.append(s); el.style.opacity = 1; toastT = 4.6; logMsg(pair); }
+function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[0]); const words = el.textContent.trim().split(/\s+/).length;
+  const s = document.createElement('small'); s.textContent = pair[1]; if (/EXAGG|EXAGER|SLOW|LENT|×/i.test(pair[1] || '')) s.className = 'ex'; el.append(s);
+  el.style.opacity = 1; toastT = Math.max(3, Math.min(7, 1.8 + .32 * words)); logMsg(pair); }
 // the messages of the stop pile up under the objective (last 4, newest at the bottom) so they can be read calmly;
 // warnings and damage do not, and a message that repeats with a new counter (1/5, 2/5...) updates its line
 const WARN = ['metal', 'bh', 'gwbh', 'shock', 'hot', 'hot2', 'molten', 'burn', 'oor', 'lowalt', 'surface', 'blast', 'restart', 'noen', 'retry'];
@@ -1364,7 +1378,7 @@ function answer(id, k, b, box) {
   if (ok) { chime(); streak++; const bonus = streak >= 2 ? 5 * streak : 0; lastScore.bonus = bonus; runScore += sc.pts + bonus; pop(`+${sc.pts}`, 'ok'); if (bonus) pop(`COMBO x${streak} +${bonus}`, 'mg', 450); }
   else { sfx(90, .7, 'sawtooth', .08, .7); streak = 0; lastScore.bonus = 0; }
   scoreHud();
-  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? 'got' : 'lost', 'game'); }, ok ? 800 : 1500);
+  setTimeout(() => { $('quiz').hidden = true; reveal(id, ok ? 'got' : 'lost', 'game'); }, ok ? 800 : 2200);
 }
 function placePoi(c) {
   const m = $('rv-poi'), im = $('rv-img');
