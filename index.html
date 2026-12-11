@@ -299,8 +299,10 @@ a{color:var(--cy)}
   <div id="q-o"></div>
 </div></div>
 <div id="reveal" hidden>
-  <div id="rv-wrap"><div id="fc-h"><span class="px" id="fc-no"></span><i id="fc-gem"></i></div><img id="rv-img" alt="">
+  <div id="rv-wrap"><div id="fc"><div class="fc-face" id="fc-f"><div id="fc-h"><span class="px" id="fc-no"></span><i id="fc-gem"></i></div><img id="rv-img" alt="">
     <div id="fc-n"></div><div id="fc-st"><div><span id="fc-ak">AGE</span><b id="fc-age"></b></div><div><span id="fc-dk">DIST</span><b id="fc-dist"></b></div><div><span>PTS</span><b id="fc-pts"></b></div></div><div id="fc-c"></div><i id="rv-poi" hidden></i><div id="rv-scan"></div><div id="rv-corrupt" hidden></div></div>
+    <div class="fc-face" id="fc-b"><img id="fc-bimg" alt=""><div class="px" id="fc-bno"></div><div id="fc-bc"></div></div></div></div>
+  <div class="px" id="fc-hint"></div>
   <div id="rv-panel"><div>
     <div class="mono" id="rv-badge"></div>
     <div class="mono" id="rv-pts" hidden></div>
@@ -357,6 +359,17 @@ button.ghost{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
 #reveal{display:flex;flex-direction:column;align-items:center;overflow-y:auto;background:radial-gradient(circle at 50% 28%,#0b1d38,#000 72%)}
 #rv-wrap{--fc:#6ecdff;--fcg:rgba(110,205,255,.35);position:relative;flex:none;inset:auto;top:auto;height:auto;width:min(80vw,calc(54vh * .714),360px);aspect-ratio:5/7;margin:max(16px,env(safe-area-inset-top)) auto 0;border-radius:14px;border:6px solid var(--fc);background:#04070e;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 0 34px var(--fcg);transform:perspective(900px) rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .15s}
 #reveal.in #rv-wrap{animation:flip .75s var(--snap) both}
+#rv-wrap{border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;perspective:1100px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#rv-wrap:active{cursor:grabbing}
+#fc{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.fc-face{position:absolute;inset:0;border-radius:14px;border:6px solid var(--fc);background:#04070e;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 0 34px var(--fcg)}
+#fc-b{transform:rotateY(180deg);background:#000}
+#fc-bimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#rv-img{pointer-events:none;-webkit-user-drag:none}
+#fc-bno{position:absolute;left:10px;top:9px;font-size:9px;color:var(--fc);text-shadow:0 0 6px #000}
+#fc-bc{position:absolute;left:8px;right:8px;bottom:6px;font-size:9px;color:var(--ink);opacity:.8;text-align:center;text-shadow:0 1px 4px #000}
+#fc-hint{flex:none;margin:12px 0 0;font-size:8.5px;color:var(--dim);letter-spacing:.06em;text-align:center}
+#fc-hint[hidden]{display:none}
 @keyframes flip{from{transform:perspective(900px) rotateY(180deg) scale(.6);opacity:0}60%{opacity:1}to{transform:perspective(900px) rotateY(0) scale(1);opacity:1}}
 #reveal.tier-g #rv-wrap{--fc:var(--au);--fcg:rgba(255,211,106,.6)}#reveal.tier-s #rv-wrap{--fc:var(--ag);--fcg:rgba(213,222,232,.45)}#reveal.tier-b #rv-wrap{--fc:var(--cu);--fcg:rgba(208,138,82,.45)}
 #reveal.st-lost #rv-wrap,#reveal.st-locked #rv-wrap{--fc:#3a4250;--fcg:rgba(255,84,104,.25)}
@@ -370,11 +383,6 @@ button.ghost{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
 #fc-st span{display:block;font:400 7px/1.2 'Press Start 2P',monospace;color:var(--fc);margin-bottom:4px}
 #fc-st b{display:block;font:semi-condensed 700 11px/1.15 Archivo,sans-serif}
 #fc-c{position:absolute;left:8px;right:8px;bottom:2.2%;font-size:8.5px;color:var(--dim);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3}
-#rv-wrap::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.2) 47%,transparent 60%);background-size:260% 260%;background-position:var(--mx,0%) var(--my,0%);animation:sheen 6s linear infinite}
-@keyframes sheen{from{background-position:120% 120%}to{background-position:-20% -20%}}
-#reveal.tier-g #rv-wrap::before{content:'';position:absolute;inset:-50%;z-index:2;pointer-events:none;background:conic-gradient(#ff4fd8,#3ff0ff,#5be38a,#ffd36a,#ff4fd8);mix-blend-mode:color-dodge;opacity:.22;animation:spin 8s linear infinite}
-#reveal.tier-s #rv-wrap::before{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(135deg,transparent 20%,rgba(213,222,232,.22) 50%,transparent 80%);mix-blend-mode:screen}
-@keyframes spin{to{transform:rotate(1turn)}}
 #rv-name{display:none}
 #rv-panel{position:static;max-height:none;overflow:visible;width:100%;padding:14px 20px max(18px,env(safe-area-inset-bottom));background:none}
 #rv-badge{font:400 11px/1.4 'Press Start 2P',monospace;letter-spacing:.05em}
@@ -405,7 +413,6 @@ button.ghost{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
 #hs-t{width:100%;max-width:320px;margin:8px auto 12px;border-collapse:collapse;font:400 10px/1.9 'Press Start 2P',monospace;color:var(--cy)}
 #hs-t td{padding:0 4px}#hs-t td:last-child{text-align:right;color:var(--am)}#hs-t tr.me td{color:var(--mg)}
 #hs-h{font:400 10px/1 'Press Start 2P',monospace;color:var(--neon);margin:14px 0 4px}
-@media (prefers-reduced-motion:reduce){#rv-wrap{transform:none!important}}
 </style>
 <div id="big"></div>
 <div id="fl"></div>
@@ -626,7 +633,7 @@ const TX = {
     sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
     routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
     tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS', press: 'PRESS START', stage: 'STAGE', ready: 'READY?', gogo: 'GO!', newhs: 'NEW HIGH SCORE!', scoreK: 'SCORE',
-    ptsL: ['SIGNAL', 'NO HITS', 'NO HINTS', 'SPEED', 'TOTAL'], fcAge: 'AGE', fcDist: 'DIST',
+    flipH: 'TAP OR DRAG TO TURN THE CARD', ptsL: ['SIGNAL', 'NO HITS', 'NO HINTS', 'SPEED', 'TOTAL'], fcAge: 'AGE', fcDist: 'DIST',
     dop: ['Light ahead turns bluer and behind you redder: the Doppler effect. Here it is exaggerated thousands of times; at real speeds you would need to fly close to the speed of light.', 'DOPPLER · EXAGGERATED'],
     s2: ['The star S2 circles the black hole every 16 years and swings within about 20 billion km of it. Following it for decades revealed its mass: about 4 million Suns.', 'STAR S2'],
     tdk: 'YOUR CLOCK vs EARTH · EXAGGERATED',
@@ -712,7 +719,7 @@ const TX = {
     sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
     routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
     tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS', press: 'PULSA START', stage: 'FASE', ready: '¿LISTO?', gogo: '¡YA!', newhs: '¡NUEVO RÉCORD!', scoreK: 'PUNTUACIÓN',
-    ptsL: ['SEÑAL', 'SIN GOLPES', 'SIN PISTAS', 'RAPIDEZ', 'TOTAL'], fcAge: 'EDAD', fcDist: 'DIST',
+    flipH: 'TOCA O ARRASTRA PARA GIRAR LA CARTA', ptsL: ['SEÑAL', 'SIN GOLPES', 'SIN PISTAS', 'RAPIDEZ', 'TOTAL'], fcAge: 'EDAD', fcDist: 'DIST',
     dop: ['La luz de delante se vuelve más azul y la de detrás más roja: el efecto Doppler. Aquí está exagerado miles de veces; en la realidad tendrías que ir casi a la velocidad de la luz.', 'DOPPLER · EXAGERADO'],
     s2: ['La estrella S2 da una vuelta al agujero negro cada 16 años y pasa a unos 20.000 millones de km de él. Seguirla durante décadas reveló su masa: unos 4 millones de soles.', 'ESTRELLA S2'],
     tdk: 'TU RELOJ vs TIERRA · EXAGERADO',
@@ -1385,6 +1392,8 @@ function reveal(id, state, mode) {
   $('fc-dist').textContent = TLD[id] !== undefined ? tlCap(id) : '—';
   $('fc-pts').textContent = got ? lastScore.pts : best[id] || '—';
   $('fc-c').textContent = `${c.credit}`;
+  $('fc-bimg').src = c.img; $('fc-bimg').alt = q.name; $('fc-bno').textContent = $('fc-no').textContent; $('fc-bc').textContent = `${q.name} · ${c.credit}`;
+  $('fc-hint').textContent = T('flipH'); FC.reset(state !== 'lost' && state !== 'locked');
   // arcade count-up of the stop's points, line by line, then the medal stamp
   const P = $('rv-pts');
   if (got) { P.innerHTML = '';
@@ -1406,9 +1415,34 @@ function reveal(id, state, mode) {
   if (got || state === 'view') { setTimeout(() => placePoi(c), 60); if (got) fanfare(); }
 }
 $('rv-go').onclick = () => { $('reveal').hidden = true; if (revealMode === 'game') { if (lastWon) showTimeline(lastWon); else afterDecode(); } };
-(() => { const w = $('rv-wrap'); const mv = e => { const r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  w.style.setProperty('--rx', `${(x - .5) * 18}deg`); w.style.setProperty('--ry', `${(.5 - y) * 18}deg`); w.style.setProperty('--mx', `${x * 100}%`); w.style.setProperty('--my', `${y * 100}%`); };
-  w.addEventListener('pointermove', mv); w.addEventListener('pointerleave', () => { ['--rx', '--ry'].forEach(k => w.style.setProperty(k, '0deg')); }); })();
+const FC = (() => {
+  // time-based physics so it feels the same at any frame rate: free spin with friction, then a spring to the nearest face
+  const w = $('rv-wrap'), fc = $('fc'); let ry = 0, rx = 0, v = 0, tgt = null, drag = null, raf = 0, last = 0, on = true;
+  const draw = () => { fc.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`; };
+  const near = () => Math.round(ry / 180) * 180;
+  const loop = now => {
+    raf = 0; if (drag) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (tgt === null) { ry += v * dt; v *= Math.exp(-3.2 * dt); if (Math.abs(v) < 140) tgt = near(); }
+    else { const d = tgt - ry; v += (170 * d - 20 * v) * dt; ry += v * dt; if (Math.abs(d) < .1 && Math.abs(v) < 2) { ry = tgt; v = 0; } }
+    rx *= Math.exp(-8 * dt); if (Math.abs(rx) < .05) rx = 0; draw();
+    if (v !== 0 || rx !== 0 || (tgt !== null && ry !== tgt)) raf = requestAnimationFrame(loop);
+  };
+  const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  w.addEventListener('pointerdown', e => { if (!on) return; drag = { x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), moved: false }; v = 0; tgt = null; try { w.setPointerCapture(e.pointerId); } catch (er) {} });
+  w.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), el = Math.max(8, now - drag.t);
+    if (Math.abs(e.clientX - drag.x0) > 6) drag.moved = true;
+    ry += dx * .55; rx = Math.max(-18, Math.min(18, rx - dy * .25));
+    const vi = dx * .55 / el * 1000; v = Math.max(-1600, Math.min(1600, v * .4 + vi * .6));
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now; draw(); });
+  const up = () => { if (!drag) return; const m = drag.moved, idle = performance.now() - drag.t; drag = null;
+    if (idle > 160) v = 0;   // finger held still before release: no flick
+    if (!m) { tgt = near() + 180; v = 0; SND.tick(); } else if (Math.abs(v) < 250) { tgt = near(); } else tgt = null;
+    kick(); };
+  w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+  w.addEventListener('keydown', e => { if (on && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tgt = near() + 180; v = 0; kick(); } });
+  return { reset(enabled) { on = enabled; ry = rx = v = 0; tgt = null; drag = null; draw(); w.tabIndex = enabled ? 0 : -1; $('fc-hint').hidden = !enabled; w.style.cursor = enabled ? '' : 'default'; },
+           back() { return Math.round(ry / 180) % 2 !== 0; }, turn() { if (on) { tgt = near() + 180; v = 0; kick(); } } };
+})();
 $('rv-tt').onclick = () => { const tt = ttCur; if (!tt) return; $('reveal').hidden = true; start(false, tt); };
 function afterDecode() {
   const a = decodeAfter; decodeAfter = null; duck(1);
