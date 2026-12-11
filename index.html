@@ -159,6 +159,11 @@ a{color:var(--cy)}
 #tmr{position:absolute;right:14px;top:max(12px,env(safe-area-inset-top));font:semi-condensed 700 18px/1 Archivo,sans-serif}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(88vw,460px);text-align:center;font:600 clamp(16px,4.4vw,21px)/1.3 Archivo,sans-serif;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s}
 #toast small{display:block;font:semi-condensed 400 12px/1.4 Archivo,sans-serif;color:var(--cy);margin-top:6px}
+#tdil{position:absolute;right:14px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 190px);text-align:right;pointer-events:none;font-size:11px}
+#tdil span{display:block;color:var(--cy);font-size:9.5px;letter-spacing:.08em}#tdil b{font-size:18px;color:#ffb48a}
+#gwq{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);transform:translateX(-50%);width:min(92vw,440px);background:rgba(4,10,20,.92);border:1px solid rgba(110,205,255,.35);border-radius:16px;padding:14px 16px;text-align:center;z-index:6;pointer-events:auto}
+#gwq p{margin:0 0 10px;font-size:14px;line-height:1.35}#gwq .mono{font-size:11px;color:var(--cy);margin:12px 0 8px}
+#gwq .row{display:flex;gap:8px;justify-content:center}#gwq button{flex:1;min-height:42px;padding:0 8px}
 #intro{position:fixed;left:0;top:0;width:min(86vw,520px);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 14px #000;transform-origin:0 0;opacity:0}
 #intro b{display:block;font:semi-condensed 700 13px/1.3 Archivo,sans-serif;color:var(--am);letter-spacing:.1em;margin-bottom:8px}
 #intro span{display:block;font:semi-expanded 800 clamp(20px,5.6vw,30px)/1.22 Archivo,sans-serif;text-wrap:balance}
@@ -255,6 +260,9 @@ a{color:var(--cy)}
   </div>
   <div id="intro" hidden><b class="mono" id="in-k"></b><span id="in-t"></span></div>
   <div id="tmr">0:00</div>
+  <div class="cos mono" id="tdil" hidden></div>
+  <div id="gwq" hidden><p id="gwq-t"></p><div class="row"><button id="gwq-p0"></button><button id="gwq-p1"></button><button id="gwq-p2"></button></div>
+    <p class="mono" id="gwq-k"></p><div class="row"><button id="gwq-c0"></button><button id="gwq-c1"></button><button id="gwq-c2"></button></div></div>
   <button id="rc" class="mono">Recenter</button>
   <button id="quit" class="mono">Exit</button>
   <div id="toast"></div>
@@ -504,7 +512,18 @@ const TX = {
   en: { h1: 'FIND EARTH', tag: 'You are a signal born in the Big Bang. Fly home to Earth: decode the signals on the way and collect real space photos.',
     sub: '13.8 BILLION YEARS TO GET HOME', route: 'Route',
     routes: [['Beginner', '20 min'], ['Intermediate', '40 min'], ['Expert', '90 min · soon']], lockT: 'finish Beginner',
-    tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS', tlH: 'Timeline', tlY: 'The young universe · its age', tlM: 'Billions of years later', tlN: 'Today, 13.8 billion years · distance home', tlT: 'Trips to the past and the future', quit: 'Exit', quitQ: 'Exit? Tap again',
+    tierN: { b: 'BRONZE CARD', s: 'SILVER CARD', g: 'GOLD CARD' }, tierS: { b: 'bronze', s: 'silver', g: 'gold' }, ptsk: 'PTS',
+    dop: ['Light ahead turns bluer and behind you redder: the Doppler effect. Here it is exaggerated thousands of times; at real speeds you would need to fly close to the speed of light.', 'DOPPLER · EXAGGERATED'],
+    s2: ['The star S2 circles the black hole every 16 years and swings within about 20 billion km of it. Following it for decades revealed its mass: about 4 million Suns.', 'STAR S2'],
+    tdk: 'YOUR CLOCK vs EARTH · EXAGGERATED',
+    shockw: ['The shock wave pushes you! It races out at thousands of km per second, spreading the new elements through space.', 'SHOCK WAVE'],
+    beam: ['The pulsar\'s beams sweep space like a lighthouse. The real one turns 30 times a second; here it is slowed about 80 times. Slip through between pulses.', 'LIGHTHOUSE BEAM'],
+    dip: (d, r) => `dip ${d} % → radius ${r}× the star's`,
+    gwqT: 'Before seeing it, hear it. LIGO hunts for this «chirp» hidden in noise. Which recording has it?', gwqK: 'WHICH ONE HAS THE CHIRP?',
+    gwqOk: ['There it is: a tone that rises faster and faster as two black holes merge. The real one lasts a fraction of a second; here it is slowed down so you can hear it.', 'CHIRP FOUND'],
+    gwqNo: ['That one is only detector noise. Listen to the others.', 'NOISE'],
+    facts: ['Sunlight takes about 8 minutes to reach Earth.', 'Andromeda is the most distant object you can see with the naked eye.', 'The Moon moves about 3.8 cm further from Earth every year.', 'A day on Venus lasts longer than its year.', 'Saturn is less dense than water.', 'Webb sees infrared light, which passes through dust.', 'A light-year is about 9.46 trillion km.', 'Jupiter\'s Great Red Spot is bigger than Earth.'],
+    tlH: 'Timeline', tlY: 'The young universe · its age', tlM: 'Billions of years later', tlN: 'Today, 13.8 billion years · distance home', tlT: 'Trips to the past and the future', quit: 'Exit', quitQ: 'Exit? Tap again',
     ptsParts: p => `Signal ${p[0]} · No hits ${p[1]} · No hints ${p[2]} · Speed ${p[3]}`,
     lostTT: 'You can travel back to this stop from the album and win the card.',
     ttgo: (p, n) => `Time travel · stop ${p}/${n}`, ttage: (a, r) => `${r} · universe age ${a}`,
@@ -578,7 +597,18 @@ const TX = {
   es: { h1: 'ENCUENTRA LA TIERRA', tag: 'Eres una señal nacida en el Big Bang. Vuelve a la Tierra: descifra las señales del camino y colecciona fotos reales del espacio.',
     sub: '13.800 MILLONES DE AÑOS HASTA CASA', route: 'Ruta',
     routes: [['Principiante', '20 min'], ['Intermedio', '40 min'], ['Experto', '90 min · pronto']], lockT: 'termina Principiante',
-    tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS', tlH: 'Línea del tiempo', tlY: 'El universo joven · su edad', tlM: 'Miles de millones de años después', tlN: 'Hoy, 13.800 millones de años · distancia a casa', tlT: 'Viajes al pasado y al futuro', quit: 'Salir', quitQ: '¿Salir? Toca otra vez',
+    tierN: { b: 'CROMO DE BRONCE', s: 'CROMO DE PLATA', g: 'CROMO DE ORO' }, tierS: { b: 'bronce', s: 'plata', g: 'oro' }, ptsk: 'PTS',
+    dop: ['La luz de delante se vuelve más azul y la de detrás más roja: el efecto Doppler. Aquí está exagerado miles de veces; en la realidad tendrías que ir casi a la velocidad de la luz.', 'DOPPLER · EXAGERADO'],
+    s2: ['La estrella S2 da una vuelta al agujero negro cada 16 años y pasa a unos 20.000 millones de km de él. Seguirla durante décadas reveló su masa: unos 4 millones de soles.', 'ESTRELLA S2'],
+    tdk: 'TU RELOJ vs TIERRA · EXAGERADO',
+    shockw: ['¡La onda de choque te empuja! Sale a miles de km por segundo y reparte los elementos nuevos por el espacio.', 'ONDA DE CHOQUE'],
+    beam: ['Los haces del púlsar barren el espacio como un faro. El real gira 30 veces por segundo; aquí va unas 80 veces más lento. Pasa entre pulso y pulso.', 'HAZ DEL FARO'],
+    dip: (d, r) => `bajada del ${d} % → radio ${r} veces el de la estrella`,
+    gwqT: 'Antes de verla, escúchala. LIGO busca este «gorjeo» escondido entre el ruido. ¿Qué grabación lo tiene?', gwqK: '¿CUÁL TIENE EL GORJEO?',
+    gwqOk: ['Ahí está: un tono que sube cada vez más rápido mientras dos agujeros negros se funden. El real dura una fracción de segundo; aquí va más lento para que lo oigas.', 'GORJEO ENCONTRADO'],
+    gwqNo: ['Esa es solo ruido del detector. Escucha las otras.', 'RUIDO'],
+    facts: ['La luz del Sol tarda unos 8 minutos en llegar a la Tierra.', 'Andrómeda es lo más lejano que puedes ver a simple vista.', 'La Luna se aleja de la Tierra unos 3,8 cm cada año.', 'Un día en Venus dura más que su año.', 'Saturno es menos denso que el agua.', 'Webb ve luz infrarroja, que atraviesa el polvo.', 'Un año luz son unos 9,46 billones de km.', 'La Gran Mancha Roja de Júpiter es más grande que la Tierra.'],
+    tlH: 'Línea del tiempo', tlY: 'El universo joven · su edad', tlM: 'Miles de millones de años después', tlN: 'Hoy, 13.800 millones de años · distancia a casa', tlT: 'Viajes al pasado y al futuro', quit: 'Salir', quitQ: '¿Salir? Toca otra vez',
     ptsParts: p => `Señal ${p[0]} · Sin golpes ${p[1]} · Sin pistas ${p[2]} · Rapidez ${p[3]}`,
     lostTT: 'Puedes volver a esta parada desde el álbum y ganar el cromo.',
     ttgo: (p, n) => `Viajar en el tiempo · parada ${p}/${n}`, ttage: (a, r) => `${r} · el universo tiene ${a}`,
@@ -710,12 +740,73 @@ function tickCos(dt) {
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('c');
-const R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const PR = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(PR);
+const R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+const PR = Math.min(devicePixelRatio || 1, 2); let curPR = PR; R.setPixelRatio(PR);
+const GU = { uS: { value: 1 }, uV: { value: new THREE.Vector3() }, uDk: { value: 0 } };   // shared: point scale when resolution drops; Doppler (ship velocity)
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(70, 1, 0.1, 6000);
-function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix(); }
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : 62; cam.updateProjectionMatrix(); if (window.__post) postSize(); }
 addEventListener('resize', resize); resize();
+// ---------------------------------------------------------------- post-processing: bloom, chromatic aberration with speed, gravitational lenses,
+// plasma fog (early universe), gravitational redshift tint, vignette and grain. One half-resolution blur chain keeps it light on phones
+let POST = true;
+const PQ = new THREE.Scene(), PC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), PM = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); PQ.add(PM);
+const rtOpt = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true };
+const rtS = new THREE.WebGLRenderTarget(4, 4, rtOpt), rtA = new THREE.WebGLRenderTarget(4, 4, rtOpt), rtB = new THREE.WebGLRenderTarget(4, 4, rtOpt);
+const PV = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
+const brightM = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, vertexShader: PV, depthTest: false, depthWrite: false,
+  fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.55,1.,l),1.); }' });
+const blurM = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, d: { value: new THREE.Vector2() } }, vertexShader: PV, depthTest: false, depthWrite: false,
+  fragmentShader: 'uniform sampler2D t; uniform vec2 d; varying vec2 vUv; void main(){ vec3 c=texture2D(t,vUv).rgb*.227; c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.316; c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.07; gl_FragColor=vec4(c,1.); }' });
+const compM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: PV,
+  uniforms: { tS: { value: null }, tB: { value: null }, uT: { value: 0 }, uCA: { value: 0 }, uFog: { value: 0 }, uAsp: { value: 1 }, uL0: { value: new THREE.Vector4() }, uL1: { value: new THREE.Vector4() }, uTint: { value: new THREE.Vector3(1, 1, 1) } },
+  fragmentShader: `uniform sampler2D tS,tB; uniform float uT,uCA,uFog,uAsp; uniform vec4 uL0,uL1; uniform vec3 uTint; varying vec2 vUv;
+    vec2 lens(vec2 uv, vec4 L){ if(L.z<=0.) return uv; vec2 d=uv-L.xy; d.x*=uAsp; float r=max(length(d),1e-4); float s=min(L.z/r, r*.92); vec2 o=d/r*s; o.x/=uAsp; return uv-o; }
+    float hole(vec2 uv, vec4 L){ if(L.w<=0.) return 1.; vec2 d=uv-L.xy; d.x*=uAsp; return smoothstep(L.w*.75, L.w, length(d)); }
+    void main(){ vec2 uv=lens(lens(vUv,uL0),uL1); vec2 c=uv-.5; float ca=uCA*dot(c,c);
+      vec3 col=vec3(texture2D(tS,uv+c*ca).r, texture2D(tS,uv).g, texture2D(tS,uv-c*ca).b);
+      col+=texture2D(tB,uv).rgb*.85; col*=hole(vUv,uL0)*hole(vUv,uL1);
+      col=mix(col, vec3(1.,.55,.26)*.75+col*.35, uFog); col*=uTint;
+      vec2 v=(vUv-.5)*vec2(min(uAsp,1.6),1.); col*=mix(.62,1.,smoothstep(.85,.25,length(v)));
+      float g=fract(sin(dot(vUv*vec2(1453.,977.)+uT,vec2(12.9898,78.233)))*43758.5453); col+=(g-.5)*.03;
+      gl_FragColor=vec4(col,1.); }` });
+function postSize() {
+  const w = Math.max(4, Math.round(innerWidth * curPR)), h = Math.max(4, Math.round(innerHeight * curPR));
+  rtS.setSize(w, h); rtA.setSize(w >> 2, h >> 2); rtB.setSize(w >> 2, h >> 2); compM.uniforms.uAsp.value = innerWidth / innerHeight;
+}
+postSize(); window.__post = true;
+const quad = (m, target) => { PM.material = m; R.setRenderTarget(target); R.render(PQ, PC); };
+function render() {
+  if (!POST) { R.setRenderTarget(null); R.render(scene, cam); return; }
+  R.setRenderTarget(rtS); R.render(scene, cam);
+  brightM.uniforms.t.value = rtS.texture; quad(brightM, rtA);
+  blurM.uniforms.t.value = rtA.texture; blurM.uniforms.d.value.set(1 / rtA.width, 0); quad(blurM, rtB);
+  blurM.uniforms.t.value = rtB.texture; blurM.uniforms.d.value.set(0, 1 / rtA.height); quad(blurM, rtA);
+  compM.uniforms.tS.value = rtS.texture; compM.uniforms.tB.value = rtA.texture; compM.uniforms.uT.value = (performance.now() % 1e5) * .001; quad(compM, null);
+}
+// gravitational lenses: up to two masses of the current stop bend the image around them (black holes also cast a shadow)
+const _lp = new THREE.Vector3();
+function setLenses(list) {
+  const U = [compM.uniforms.uL0.value, compM.uniforms.uL1.value]; U[0].set(0, 0, 0, 0); U[1].set(0, 0, 0, 0);
+  if (!list || !list.length) return;
+  list.map(l => [l, l.p.distanceTo(cam.position)]).sort((a, b) => a[1] - b[1]).slice(0, 2).forEach(([l, d], i) => {
+    _lp.copy(l.p).project(cam); if (_lp.z > 1 || Math.abs(_lp.x) > 1.6 || Math.abs(_lp.y) > 1.6) return;
+    const k = Math.min(.03, l.m / Math.max(d, 12)) * (l.on === undefined ? 1 : l.on);
+    U[i].set(_lp.x * .5 + .5, _lp.y * .5 + .5, k, l.bh ? Math.min(.12, l.bh / Math.max(d, 12)) : 0);
+  });
+}
+// automatic quality: every 2 s look at the frame rate; drop resolution when it struggles, raise it again when there is room
+let fpsN = 0, fpsT = 0, fpsGood = 0;
+function tuneQuality(dt) {
+  fpsN++; fpsT += dt; if (fpsT < 2) return;
+  const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
+  if (fps < 47 && curPR > 1) { curPR = Math.max(1, curPR - .25); fpsGood = 0; }
+  else if (fps < 34 && POST) POST = false;
+  else if (fps > 57) { if (++fpsGood >= 3 && curPR < PR) { curPR = Math.min(PR, curPR + .25); fpsGood = 0; } else return; }
+  else return;
+  R.setPixelRatio(curPR); R.setSize(innerWidth, innerHeight, false); GU.uS.value = curPR / PR; postSize();
+}
+document.addEventListener('visibilitychange', () => { try { if (actx) document.hidden ? actx.suspend() : actx.resume(); } catch (e) {} last = performance.now(); });
 const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 function glowTex(stops) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(([o, s]) => gr.addColorStop(o, s)); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 const GLOW = glowTex([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,245,230,.8)'], [.45, 'rgba(160,190,255,.16)'], [1, 'rgba(0,0,0,0)']]);
@@ -739,8 +830,12 @@ function galTex(spiral) { const c = document.createElement('canvas'); c.width = 
   return new THREE.CanvasTexture(c); }
 const FRAG = `varying vec3 vC; varying float vA; void main(){ vec2 q=gl_PointCoord-.5; float a=exp(-dot(q,q)*14.)*vA; if(a<.02) discard; gl_FragColor=vec4(vC,a); }`;
 function pointsMat(size = 2.4, sizeAtt = 1) {
-  return new THREE.ShaderMaterial({ ...ADD, uniforms: { uPx: { value: PR * size }, uA: { value: 1 }, uAtt: { value: sizeAtt } },
-    vertexShader: `uniform float uPx,uA,uAtt; attribute vec3 color; varying vec3 vC; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float d=-mv.z; vC=color; vA=uA; gl_Position=projectionMatrix*mv; gl_PointSize=uPx*clamp(mix(1.,60./max(d,1.),uAtt),1.,6.); }`, fragmentShader: FRAG });
+  return new THREE.ShaderMaterial({ ...ADD, uniforms: { uPx: { value: PR * size }, uA: { value: 1 }, uAtt: { value: sizeAtt }, uS: GU.uS, uV: GU.uV, uDk: GU.uDk },
+    vertexShader: `uniform float uPx,uA,uAtt,uS,uDk; uniform vec3 uV; attribute vec3 color; varying vec3 vC; varying float vA;
+      void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); float d=-mv.z; vC=color;
+        if(uDk>0.){ vec3 wp=(modelMatrix*vec4(position,1.)).xyz; float b=clamp(dot(uV,normalize(wp-cameraPosition))*uDk,-1.,1.);
+          vC*= b>0. ? vec3(1.-.55*b,1.-.1*b,1.+.7*b) : vec3(1.-.7*b,1.+.2*b,1.+.6*b); }
+        vA=uA; gl_Position=projectionMatrix*mv; gl_PointSize=uS*uPx*clamp(mix(1.,60./max(d,1.),uAtt),1.,6.); }`, fragmentShader: FRAG });
 }
 // Andromeda (M31) in particles: bulge, two-armed disk, its star-forming ring with dark dust lanes, pink and blue knots, and its
 // satellites M32 and M110. Tilted about 72° as we see it, and bluish: it is coming towards us (blueshift), unlike the other galaxies
@@ -865,8 +960,8 @@ let skyPts;
 { const P = [], Cc = []; for (let i = 0; i < 4500; i++) { const d = runit().multiplyScalar(2500); P.push(d.x, d.y, d.z); const b = .25 + .75 * Math.pow(rnd(), 3); const w = rnd(); Cc.push(b * (w < .2 ? 1 : .85), b * .9, b * (w > .8 ? 1 : .85)); } skyPts = cloud(P, Cc, 2.2, 0); sky.add(skyPts); }
 // dust field around the camera (speed sense)
 const DB = 160, dustGeo = new THREE.BufferGeometry(); { const P = []; for (let i = 0; i < 5000; i++) P.push(rnd() * DB, rnd() * DB, rnd() * DB); dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); }
-const dustMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uCam: { value: V3(0, 0, 0) }, uC: { value: new THREE.Color(.5, .7, 1) }, uA: { value: .6 }, uPx: { value: PR } },
-  vertexShader: `uniform vec3 uCam,uC; uniform float uA,uPx; varying vec3 vC; varying float vA; void main(){ vec3 p=mod(position-uCam,${DB}.)-${DB / 2}.+uCam; vec4 mv=modelViewMatrix*vec4(p,1.); float d=length(p-uCam); vC=uC; vA=uA*(1.-smoothstep(${DB * .3}.,${DB * .5}.,d)); gl_Position=projectionMatrix*mv; gl_PointSize=uPx*clamp(40./max(-mv.z,1.),1.,5.); }`, fragmentShader: FRAG });
+const dustMat = new THREE.ShaderMaterial({ ...ADD, uniforms: { uCam: { value: V3(0, 0, 0) }, uC: { value: new THREE.Color(.5, .7, 1) }, uA: { value: .6 }, uPx: { value: PR }, uS: GU.uS },
+  vertexShader: `uniform vec3 uCam,uC; uniform float uA,uPx,uS; varying vec3 vC; varying float vA; void main(){ vec3 p=mod(position-uCam,${DB}.)-${DB / 2}.+uCam; vec4 mv=modelViewMatrix*vec4(p,1.); float d=length(p-uCam); vC=uC; vA=uA*(1.-smoothstep(${DB * .3}.,${DB * .5}.,d)); gl_Position=projectionMatrix*mv; gl_PointSize=uS*uPx*clamp(40./max(-mv.z,1.),1.,5.); }`, fragmentShader: FRAG });
 const dust = new THREE.Points(dustGeo, dustMat); dust.frustumCulled = false; scene.add(dust);
 
 // ---------------------------------------------------------------- ship
@@ -883,6 +978,10 @@ const NT = 70, trailPos = new Float32Array(NT * 3), trailCol = new Float32Array(
 const trailGeo = new THREE.BufferGeometry(); trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3)); trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3));
 const trail = new THREE.Points(trailGeo, pointsMat(3, 1)); trail.frustumCulled = false; scene.add(trail);
 let yaw = 0, pitch = 0, speed = 18, energy = 100, cap = 99, steer = true, boostT = 0;
+// the ship has momentum: its velocity follows where it points with a short lag (drift in turns), and gravity adds to it
+const vel = new THREE.Vector3(), acc = new THREE.Vector3(), _eu = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+let dopTold = false, camIntro = 0, camFrom = new THREE.Vector3();
+const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };   // Android only; iOS Safari has no vibration
 const fwd = new THREE.Vector3();
 
 // ---------------------------------------------------------------- input: gyro + stick + keys
@@ -982,7 +1081,7 @@ function sfx(f, dur = .9, type = 'sine', vol = .16, glide = 1) {
   o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(f * glide, n + dur); g.gain.setValueAtTime(.0001, n); g.gain.exponentialRampToValueAtTime(vol, n + .01); g.gain.exponentialRampToValueAtTime(.0001, n + dur);
   o.connect(g).connect(actx.destination); o.start(n); o.stop(n + dur + .05);
 }
-const chime = () => { sfx(1046, 1.2); setTimeout(() => sfx(1568, 1.0, 'sine', .1), 90); };
+const chime = () => { buzz(18); sfx(1046, 1.2); setTimeout(() => sfx(1568, 1.0, 'sine', .1), 90); };
 const fanfare = () => { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => sfx(f, 1.4, 'sine', .11), i * 110)); };
 const glitch = () => { for (let i = 0; i < 6; i++) setTimeout(() => sfx(200 + Math.random() * 1600, .07, 'square', .03), i * 55); };
 // Crab pulsar: one click per turn, 30 turns per second; louder and centred when the ship faces it
@@ -991,15 +1090,44 @@ function pulsarOn() {
   if (!actx || pulsar) return; const sr = actx.sampleRate, b = actx.createBuffer(1, Math.round(sr / 29.9), sr), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * .0016)) + .6 * Math.sin(i / sr * 6.283 * 1400) * Math.exp(-i / (sr * .003));
   const s = actx.createBufferSource(); s.buffer = b; s.loop = true; const g = actx.createGain(); g.gain.value = 0; s.connect(g);
-  let p = null; try { p = actx.createStereoPanner(); g.connect(p).connect(actx.destination); } catch (e) { g.connect(actx.destination); }
-  s.start(); pulsar = { s, g, p };
+  let p = null, h = null;
+  try { h = new PannerNode(actx, { panningModel: 'HRTF', distanceModel: 'linear', refDistance: 1, maxDistance: 1e4, rolloffFactor: 0 }); g.connect(h).connect(actx.destination); }
+  catch (e) { h = null; try { p = actx.createStereoPanner(); g.connect(p).connect(actx.destination); } catch (e2) { g.connect(actx.destination); } }
+  s.start(); pulsar = { s, g, p, h };
 }
-function pulsarSet(v, pan) { if (!pulsar) return; const n = actx.currentTime; pulsar.g.gain.setTargetAtTime(v, n, .06); if (pulsar.p) pulsar.p.pan.setTargetAtTime(pan, n, .06); }
+function pulsarSet(v, pan) {
+  if (!pulsar) return; const n = actx.currentTime; pulsar.g.gain.setTargetAtTime(v, n, .06);
+  if (pulsar.h) { const z = -Math.sqrt(Math.max(0, 1 - pan * pan)); try { pulsar.h.positionX.setTargetAtTime(pan * 2, n, .06); pulsar.h.positionZ.setTargetAtTime(z * 2, n, .06); } catch (e) { pulsar.h.setPosition(pan * 2, 0, z * 2); } }
+  else if (pulsar.p) pulsar.p.pan.setTargetAtTime(pan, n, .06);
+}
 function pulsarOff() { if (!pulsar) return; try { pulsar.s.stop(); } catch (e) {} pulsar = null; }
 // black-hole chirp: a rising tone, like LIGO's sound of a merger
 let chirp = null;
 function chirpOn() { if (!actx || chirp) return; const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = 110; g.gain.value = 0; o.connect(g).connect(actx.destination); o.start(); chirp = { o, g }; }
 function chirpSet(f, v) { if (!chirp) return; const n = actx.currentTime; chirp.o.frequency.setTargetAtTime(f, n, .05); chirp.g.gain.setTargetAtTime(v, n, .08); }
+let gwBufs = null, gwSrc = null;
+function gwClips() {
+  const sr = actx.sampleRate, n = Math.round(sr * 2.6), out = [];
+  for (let c = 0; c < 3; c++) {
+    const b = actx.createBuffer(1, n, sr), x = b.getChannelData(0); let l1 = 0, l2 = 0, ph = 0, mx = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l1 += .09 * (w - l1); l2 += .006 * (l1 - l2); x[i] = (l1 - l2) * 3.2; }
+    if (c === 0) for (let i = 0; i < n; i++) { const t = i / sr; if (t > 2.1) break; const f = Math.min(320, 35 * Math.pow(Math.max(.02, 1 - t / 2.12), -3 / 8)); ph += 6.2832 * f / sr; x[i] += .3 * Math.pow(f / 35, .55) * Math.sin(ph) * Math.min(1, t * 3); }
+    for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(x[i])); for (let i = 0; i < n; i++) x[i] *= .8 / mx;
+    out.push(b);
+  }
+  return out;
+}
+function gwQuiz(done) {
+  if (!actx) return false;
+  if (!gwBufs) gwBufs = gwClips();
+  const order = [0, 1, 2].sort(() => rnd() - .5), box = $('gwq'); box.hidden = false; $('gwq-t').textContent = T('gwqT'); $('gwq-k').textContent = T('gwqK');
+  const play = j => { try { if (gwSrc) gwSrc.stop(); } catch (e) {} const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = .9; s.buffer = gwBufs[order[j]]; s.connect(g).connect(actx.destination); s.start(); gwSrc = s; };
+  ['A', 'B', 'C'].forEach((n, j) => {
+    const pb = $(`gwq-p${j}`), cb = $(`gwq-c${j}`); pb.textContent = `▶ ${n}`; cb.textContent = n; pb.onclick = () => play(j);
+    cb.onclick = () => { if (order[j] === 0) { try { if (gwSrc) gwSrc.stop(); } catch (e) {} box.hidden = true; chime(); toast(T('gwqOk')); done(); } else { sfx(160, .4, 'square', .05); toast(T('gwqNo')); } };
+  });
+  return true;
+}
 function chirpOff() { if (!chirp) return; const c = chirp, n = actx.currentTime; chirp = null; c.g.gain.setTargetAtTime(0, n, .04); try { c.o.stop(n + .4); } catch (e) {} }
 
 // ---------------------------------------------------------------- HUD helpers
@@ -1009,7 +1137,7 @@ function toast(pair) { const el = $('toast'); el.innerHTML = ''; el.append(pair[
 // warnings and damage do not, and a message that repeats with a new counter (1/5, 2/5...) updates its line
 const WARN = ['metal', 'bh', 'gwbh', 'shock', 'hot', 'hot2', 'molten', 'burn', 'oor', 'lowalt', 'surface', 'blast', 'restart', 'noen', 'retry'];
 function logMsg(pair) {
-  if (WARN.some(k => TX.en[k] === pair || TX.es[k] === pair)) return;
+  if (WARN.some(k => TX.en[k] === pair || TX.es[k] === pair || T(k)[1] === pair[1])) return;
   const lg = $('log'), txt = String(pair[0]), lab = pair[1] ? String(pair[1]) : '';
   let d = [...lg.children].find(x => x.dataset.t === txt);
   if (d) d.remove(); else { d = document.createElement('div'); d.dataset.t = txt; }
@@ -1028,7 +1156,7 @@ function quitPress() {
 // back to the title screen; the run stays saved at the start of the current stop, so «Continue» picks it up there
 function quitToTitle() {
   hideIntro(); marker(null); hideSpec(); pulsarOff(); chirpOff(); stopTracks(); try { if (src) src.stop(); } catch (e) {} src = null;
-  ['quiz', 'reveal', 'tl', 'lc', 'fire'].forEach(id => { $(id).hidden = true; }); toastT = 0; $('toast').style.opacity = 0; $('big').style.opacity = 0; flash = 0; shake = 0;
+  ['quiz', 'reveal', 'tl', 'lc', 'fire', 'gwq', 'tdil'].forEach(id => { $(id).hidden = true; }); try { if (gwSrc) gwSrc.stop(); } catch (e) {} toastT = 0; $('toast').style.opacity = 0; $('big').style.opacity = 0; flash = 0; shake = 0;
   phase = 'title'; lvl = null; lvlIdx = -1; clearWorld(); ship.visible = false; warpLines.material.opacity = 0; scene.background = null; sky.visible = true;
   $('hud').style.display = 'none'; if (save) selRoute = save.route;
   applyLang(); $('title').hidden = false;
@@ -1058,11 +1186,11 @@ function showIntro() {
 function setObj(k) { $('obj-t').textContent = T(k); }
 // after a hit, put the ship outside the hazard, pointing away, so it cannot fall straight back in
 function pushOut(c, r) { const d = ship.position.clone().sub(c); if (d.lengthSq() < 1e-6) d.set(0, 0, 1); d.normalize();   // read the direction before moving the ship
-  ship.position.copy(c).addScaledVector(d, r); yaw = Math.atan2(-d.x, -d.z); pitch = clamp(Math.asin(d.y), -1.2, 1.2); boostT = Math.max(boostT, 1.2); }
+  ship.position.copy(c).addScaledVector(d, r); yaw = Math.atan2(-d.x, -d.z); pitch = clamp(Math.asin(d.y), -1.2, 1.2); boostT = Math.max(boostT, 1.2); vel.copy(d).multiplyScalar(40); buzz(60); }
 // three hits on the same hazard within 10 s: the stop starts again
 // damage: on the Intermediate route, running out of energy restarts the stop; any hit also costs the gold card
 let stopHits = 0, assisted = false, noEnergy = false;
-function damage(n) { energy = Math.max(0, energy - n); stopHits++; if (MID() && energy <= 0) noEnergy = true; }
+function damage(n) { energy = Math.max(0, energy - n); stopHits++; buzz(70); if (MID() && energy <= 0) noEnergy = true; }
 function drawLC(hist, n) { const cv = $('lc-c'), g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
   g.strokeStyle = 'rgba(110,205,255,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 14); g.lineTo(W, 14); g.stroke();
   g.strokeStyle = '#ffc478'; g.lineWidth = 2.5; g.beginPath(); hist.forEach((b, i) => { const x = W - (hist.length - 1 - i) * (W / 240), y = Math.min(H - 4, 14 + (1 - b) * (H - 20) * 2.4); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
@@ -1232,7 +1360,7 @@ function makeEarth(r) {
 let lvl = null, lvlIdx = -1, lvlT = 0, runT = 0, phase = 'title', warpT = 0, warpDur = 1.4, warpShow = null, flash = 0, shake = 0;
 const world = new THREE.Group(); scene.add(world);
 function clearWorld() { while (world.children.length) { const o = world.children.pop(); o.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); } }
-function placeShip() { ship.position.set(0, 0, 0); yaw = 0; pitch = 0; speed = 18; for (let i = 0; i < NT; i++) trailPos.set([0, 0, 0], i * 3); }
+function placeShip() { ship.position.set(0, 0, 0); yaw = 0; pitch = 0; speed = 18; vel.set(0, 0, -18); for (let i = 0; i < NT; i++) trailPos.set([0, 0, 0], i * 3); }
 // what the cosmic clock does on the way into each level
 const META = { 2: { age: 2e8, warp: 2.4, show: 'age' }, 3: { age: 2.05e8, warp: 1.6, show: 'age' }, 4: { age: 1.01e10, warp: 3, show: 'age' }, 5: { age: 13.8e9, warp: 2.4, show: 'age' },
   6: { dist: 26000, warp: 2.2, show: 'dist' }, 7: { dist: 6500, warp: 2, show: 'dist' }, 8: { dist: 6500, warp: 1.8, show: 'dist' },
@@ -1358,7 +1486,7 @@ const LEVELS = [
         L.ex += dt; const Rr = 30 + 24 * L.ex, a = L.shell.geometry.attributes.position;
         L.V.forEach((v, i) => a.setXYZ(i, L.S.x + v.x * Rr, L.S.y + v.y * Rr, L.S.z + v.z * Rr)); a.needsUpdate = true;
         L.shell.material.uniforms.uA.value = Math.max(.22, 1 - L.ex / 16);
-        if (!L.hit && Rr * .9 > d) { L.hit = true; shake = 1.4; flash = Math.max(flash, .4); sfx(80, .8, 'sawtooth', .07, .5); }
+        if (!L.hit && Rr * .9 > d) { L.hit = true; shake = 1.4; flash = Math.max(flash, .4); sfx(80, .8, 'sawtooth', .07, .5); vel.addScaledVector(ship.position.clone().sub(L.S).normalize(), 34); buzz(120); toast(T('shockw')); }
         L.rem.material.opacity = Math.sin(t * 20) > 0 ? 1 : .4;
         let near = null, nd = 1e9;
         L.orbs.forEach(o => { if (o.got) { o.g.scale.multiplyScalar(.9); return; }
@@ -1379,6 +1507,7 @@ const LEVELS = [
           const sz = i === 0 ? 64 : 12 + 22 * rnd(); s.scale.set(sz, sz * (.6 + .3 * rnd()), 1); s.material.rotation = rnd() * 3; s.position.copy(c0); if (i) s.position.add(V3(gauss() * 55, gauss() * 40, gauss() * 55)); world.add(s); }
         const gas = glow(0xff5ab4, 280, .14, SOFT); gas.position.copy(c0).lerp(V3(0, 0, -370), .5); world.add(gas); });
       const pts = [V3(0, 0, -120), V3(-36, 14, -235), V3(30, -10, -345)]; let prev = V3(0, 0, 0);
+      L.lens = pts.map(p => ({ p, m: .35 }));   // the invisible masses really bend the view (gravitational lensing)
       pts.forEach(p => { const g = new THREE.Group(), P = [], Cc = [];
         for (let k = 0; k < 4; k++) { const a0 = k * 1.571 + rnd() * .5, len = .8 + rnd() * .5;
           for (let i = 0; i < 300; i++) { const u = rnd(), w = Math.sin(u * Math.PI), a = a0 + u * len, r = 9 + gauss() * .18 * w; P.push(r * Math.cos(a), r * Math.sin(a), gauss() * .12); Cc.push(.35 * w + .05, .5 * w + .08, .85 * w + .15); } }
@@ -1438,11 +1567,24 @@ const LEVELS = [
       const aT = Math.log(210 / r0) / b; L.T = V3(L.C.x + 210 * Math.cos(aT), L.C.y + 2, L.C.z + 210 * Math.sin(aT));
       L.tg = glow(0xff9ac0, 40, .35, SOFT); L.tg.position.copy(L.T); L.tc = glow(0xffc478, 6); L.tc.position.copy(L.T); world.add(L.tg, L.tc);
       ship.position.set(0, 60, 140); yaw = 0; pitch = -.25;
+      // the star S2: a 16-year ellipse that passes very close to the black hole (how its mass was measured)
+      L.s2a = 50; L.s2e = .88; const op = []; for (let k = 0; k <= 160; k++) { const E = k / 160 * 6.2832, x = L.s2a * (Math.cos(E) - L.s2e), z = L.s2a * Math.sqrt(1 - L.s2e * L.s2e) * Math.sin(E); op.push(V3(x, 0, z)); }
+      L.orb = new THREE.Group(); L.orb.position.copy(L.C); L.orb.rotation.set(.5, .3, .2); world.add(L.orb);
+      L.orb.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(op), new THREE.LineBasicMaterial({ color: 0x9fd2ff, ...ADD, opacity: .35 })));
+      L.s2 = glow(0xdbe9ff, 5); L.orb.add(L.s2); L.M = 0;
+      L.lens = [{ p: L.C, m: .5, bh: 1.2 }];
       dustMat.uniforms.uC.value.setRGB(.8, .85, 1); dustMat.uniforms.uA.value = .35;
       setObj('o4a'); return L; },
     update(L, dt, t) {
       L.disk.rotation.y += dt * .4; L.ring.rotation.z += dt * .2; L.tc.scale.setScalar(5 + 1.5 * Math.sin(t * 4));
       const toC = L.C.clone().sub(ship.position), d = toC.length();
+      L.M += dt * .5; let E = L.M; for (let k = 0; k < 6; k++) E = L.M + L.s2e * Math.sin(E);   // Kepler: fast near the hole, slow far away
+      L.s2.position.set(L.s2a * (Math.cos(E) - L.s2e), 0, L.s2a * Math.sqrt(1 - L.s2e * L.s2e) * Math.sin(E));
+      if (!L.s2told && d < 150) { L.s2told = true; toast(T('s2')); }
+      // your clock against Earth's (gravitational time dilation, exaggerated) and the light reddening near the hole
+      const f = Math.sqrt(clamp(1 - 16 / Math.max(d, 17), .05, 1)), td = $('tdil'); td.hidden = d > 150;
+      if (!td.hidden) td.innerHTML = `<span>${T('tdk')}</span><b>${f.toFixed(2).replace('.', lang === 'es' ? ',' : '.')}×</b>`;
+      compM.uniforms.uTint.value.set(1, lerp(1, .72, 1 - f), lerp(1, .55, 1 - f));
       if (L.stage === 0 && d < 150) ship.position.addScaledVector(toC.clone().normalize(), 30 * GRAV() * Math.pow(1 - d / 150, 2) * dt);
       if (d < 22) { pushOut(L.C, 36); damage(25); shake = 1; flash = Math.max(flash, .3); if (t - L.warned > 6) { toast(T('bh')); L.warned = t; } sfx(90, .6, 'sawtooth', .08, .5); if (hazard(t)) return 'restart'; }
       if (L.stage === 0) { marker(L.C, 'SGR A*'); if (d < 44) { L.stage = 1; boostT = 11; energy = 100; flash = Math.max(flash, .5); sfx(140, 1.4, 'sawtooth', .07, 5); toast(T('sling')); L.ring.visible = false; L.wait = 1.4; } }
@@ -1507,6 +1649,10 @@ const LEVELS = [
     update(L, dt, t) {
       L.tt += dt; L.spin.rotation.y += dt * 2.4; L.puls.material.opacity = Math.sin(t * 187.9) > .2 ? 1 : .15;
       const to = L.P.clone().sub(ship.position), d = to.length(); to.normalize();
+      // the beam axis (cones along the tilted local Y): if it sweeps over the ship, it hits; slip through between pulses
+      const ax = V3(0, 1, 0).applyEuler(new THREE.Euler(0, 0, .55)).applyAxisAngle(V3(0, 1, 0), L.spin.rotation.y);
+      L.bcd = (L.bcd || 0) - dt;
+      if (!L.done && d < 200 && d > 16 && Math.abs(ax.dot(to)) > .9975 && L.bcd <= 0) { L.bcd = 1.6; damage(8); flash = Math.max(flash, .6); shake = .8; sfx(1800, .25, 'square', .05); if (!L.btold) { L.btold = true; toast(T('beam')); } }
       const al = (fwd.dot(to) + 1) / 2, right = V3(1, 0, 0).applyQuaternion(ship.quaternion);
       if (L.done) { pulsarSet(0, 0); L.wait -= dt; if (L.wait <= 0) { pulsarOff(); decode('crab', 'warp'); } return; }
       pulsarSet(.03 + .6 * Math.pow(al, 6) * (.45 + .55 * clamp(1 - d / 260)), clamp(right.dot(to) * 1.3, -1, 1));
@@ -1616,7 +1762,9 @@ const LEVELS = [
         L.h1.position.set(L.B.x + c, L.B.y, L.B.z + sn); L.h2.position.set(L.B.x - c, L.B.y, L.B.z - sn);
         L.emitT -= dt; if (L.emitT <= 0) { L.emitT = Math.PI / w; wave(.3); }
       }
-      if (L.st === 0) { marker(L.B, T('binary')); if (d < 160) { L.st = 1; marker(null); setObj('ogw2'); chirpOn(); duck(.4); toast(T('gw1')); } }
+      if (L.st === 0) { marker(L.B, T('binary')); if (d < 160) { marker(null); const go = () => { L.st = 1; cap = 99; steer = true; setObj('ogw2'); chirpOn(); duck(.4); toast(T('gw1')); };
+        if (gwQuiz(go)) { L.st = .5; cap = 0; steer = false; } else go(); } }
+      else if (L.st === .5) { cap = 0; }
       else if (L.st === 1) {
         L.sep = Math.max(3, L.sep - dt * (1.2 + (34 - L.sep) * .2));
         const x = 1 - (L.sep - 3) / 31; chirpSet(110 + 520 * x * x * x, .04 + .22 * clamp(1 - d / 260));
@@ -1626,6 +1774,7 @@ const LEVELS = [
         const dy = Math.abs(ship.position.y - L.B.y);
         if (!L.done) marker(dy > 5 ? V3(ship.position.x + fwd.x * 30, L.B.y, ship.position.z + fwd.z * 30) : null, T('plane'));
       }
+      L.lens = [{ p: L.st >= 2 ? L.B : L.h1.position, m: .14, bh: .4 }, { p: L.st >= 2 ? L.B : L.h2.position, m: L.st >= 2 ? 0 : .14, bh: L.st >= 2 ? 0 : .4 }];
       if (d < 15) { pushOut(L.B, 30); damage(25); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('gwbh')); } if (hazard(t)) return 'restart'; }
       // waves spread out at a fixed speed; a strong one counts when it passes the ship inside the grid plane
       const rs = Math.hypot(ship.position.x - L.B.x, ship.position.z - L.B.z), inPlane = Math.abs(ship.position.y - L.B.y) < 5;
@@ -1684,7 +1833,7 @@ const LEVELS = [
       const th = Math.atan(10 / dS); let depth = 0;
       L.pl.forEach((p, k) => { const toP = p.m.position.clone().sub(ship.position), dP = toP.length(); let on = false;
         if (dP < dS) { const sep = Math.acos(clamp(toP.dot(toS) / dP, -1, 1)), tp = Math.atan(p.R / dP); if (sep < th + tp * .5) { on = true; depth = Math.max(depth, Math.min(.35, 1.5 * (tp / th) * (tp / th) + .04)); } }
-        if (on && !L.inT[k] && !L.done) { L.n++; chime(); toast(T('tr')[Math.min(L.n, 3) - 1]); }
+        if (on && !L.inT[k] && !L.done) { L.n++; chime(); const tr = T('tr')[Math.min(L.n, 3) - 1], q = p.R / 10; toast([tr[0], `${tr[1]} · ${T('dip')(Math.round(q * q * 100), q.toFixed(2).replace('.', lang === 'es' ? ',' : '.'))}`]); }
         L.inT[k] = on; });
       L.hist.push(1 - depth); if (L.hist.length > 240) L.hist.shift(); drawLC(L.hist, Math.min(L.n, 3));
       if (dS < 26) { pushOut(L.S, 42); damage(20); shake = 1; if (t - L.warn > 3) { L.warn = t; toast(T('hot2')); } if (hazard(t)) return 'restart'; }
@@ -1849,7 +1998,7 @@ function enter(i) {
   if (restarting) { stopAcc.hits += stopHits; stopAcc.hint = stopAcc.hint || assisted; stopAcc.t += lvlT; } else stopAcc = { hits: 0, hint: false, t: 0 };
   restarting = false;
   clearWorld(); lvlIdx = i; lvlT = 0; cap = 99; steer = true; boostT = 0; hits = []; stopHits = 0; assisted = false; noEnergy = false;
-  $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true; clearLog();
+  $('toast').style.opacity = toastT > 0 ? 1 : 0; hideSpec(); pulsarOff(); chirpOff(); $('lc').hidden = true; $('gwq').hidden = true; $('tdil').hidden = true; clearLog();
   const fly = i >= 1 && i !== FINAL, R = ROUTES[route];
   if (fly) { gRef = null; $('big').style.opacity = 0; $('obj').style.opacity = 1; $('obj-k').textContent = stopLabel(); duck(1); }
   if (i === 1) { setAge(1e4); cos.dist = -1; }
@@ -1858,12 +2007,16 @@ function enter(i) {
   $('fire').hidden = true; fireReq = false;
   if (fly) { ship.visible = true; placeShip(); fadeTo(musFor(pos)); preCard(LVCARD[i]); preCard(LVCARD[R[pos + 1]]); warmTrack(pos + 1 < R.length - 1 ? musFor(pos + 1) : 'quaerendo'); }
   lvl = LEVELS[i].build();
-  if (fly && !again) showIntro();   // the objective of a new stop is presented in the centre first
+  if (fly && !again) { showIntro(); camIntro = 2.8; }   // the objective of a new stop is presented in the centre first, with an arrival shot
+  if (fly) { const G = GMASS[i]; L0(G); }
   if (fly) { save = { v: 3, route, pos, lvl: i, from: runFrom, runT, runCards, newCards, energy: Math.round(energy), age: cos.ad ? cos.a1 : cos.age, dist: cos.dd ? cos.d1 : cos.dist };
     try { localStorage.setItem('fe_save', JSON.stringify(save)); } catch (e) {}
     if (!cps[route][i]) { cps[route][i] = 1; saveCps(); } }
 }
-function restartStop(k) { energy = 100; flash = 1.4; restarting = true; enter(lvlIdx); toast(T(k)); }
+function restartStop(k) { energy = 100; flash = 1.4; restarting = true; enter(lvlIdx); const f = T('facts'); toast([`${T(k)[0]} ${f[(rnd() * f.length) | 0]}`, T(k)[1]]); }   // failing is cheap: you get a new fact
+// masses that pull the ship at each stop (always on, besides the scripted pulls): [property of the stop, GM, softening]
+const GMASS = { 9: [['C', 9000, 30]], 10: [['C', 9000, 30]], 12: [['B', 14000, 25]], 14: [['S', 6000, 25]], 15: [['E', 5000, 20]], 16: [['C', 16000, 60]] };
+function L0(G) { if (!lvl) return; lvl.grav = (G || []).filter(([k]) => lvl[k]).map(([k, gm, e]) => [lvl[k], gm, e]); }
 function startWarp() {
   phase = 'warp'; warpT = 0; marker(null); sfx(180, 1.3, 'sawtooth', .05, 4);
   const m = META[ROUTES[route][pos + 1]] || {}; warpDur = m.warp || 1.4; warpShow = m.show || null;
@@ -1882,7 +2035,8 @@ const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2,
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (phase === 'title' || phase === 'end') { cam.rotation.y += dt * .02; R.render(scene, cam); return; }
+  tuneQuality(dt);
+  if (phase === 'title' || phase === 'end') { cam.rotation.y += dt * .02; setLenses(null); compM.uniforms.uFog.value = 0; compM.uniforms.uTint.value.set(1, 1, 1); render(); return; }
   lvlT += dt;
   const clockT = actx && src && actx.state === 'running' ? actx.currentTime - tStart : lvlT;
   readInput(); tickCos(dt);
@@ -1894,17 +2048,32 @@ function frame(now) {
     const tgt = !ctl ? 2 : boostT > 0 ? 60 : wantBoost ? 46 : 18;
     speed = lerp(speed, Math.min(cap, tgt), 1 - Math.exp(-dt * 2.5));
     yaw -= ix * 1.5 * dt; pitch = clamp(pitch + iy * 1.1 * dt, -1.35, 1.35);
-    ship.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
+    _eu.set(pitch, yaw, 0); ship.quaternion.setFromEuler(_eu);
     fwd.set(0, 0, -1).applyQuaternion(ship.quaternion);
-    ship.position.addScaledVector(fwd, speed * dt);
+    // momentum + gravity of the stop's masses (25 / 50 / 100 % by route, like the other pulls)
+    acc.set(0, 0, 0);
+    if (lvl && lvl.grav && ctl) lvl.grav.forEach(([c, gm, e]) => { _v.copy(c).sub(ship.position); const r2 = _v.lengthSq() + e * e; acc.addScaledVector(_v, GRAV() * gm / (r2 * Math.sqrt(r2))); });
+    _w.copy(fwd).multiplyScalar(speed); vel.lerp(_w, 1 - Math.exp(-dt * 3.2)); vel.addScaledVector(acc, dt);
+    ship.position.addScaledVector(vel, dt);
+    GU.uV.value.copy(vel); GU.uDk.value = clamp((speed - 20) / 26) / 55;
+    if (GU.uDk.value > .012 && !dopTold && ctl) { dopTold = true; toast(T('dop')); }
     hull.rotation.z = lerp(hull.rotation.z, -ix * .7, .1); hull.rotation.x = lerp(hull.rotation.x, iy * .25, .1);
     const fast = wantBoost || boostT > 0;
     hull.userData.eng.scale.setScalar(1.4 + (fast ? 1.6 : 0) + .2 * Math.sin(now * .05));
     // chase camera
-    const off = V3(0, 1.7, 7.2).applyQuaternion(ship.quaternion), want = ship.position.clone().add(off);
-    cam.position.lerp(want, 1 - Math.exp(-dt * 7)); cam.up.set(0, 1, 0); cam.lookAt(ship.position.clone().addScaledVector(fwd, 10));
+    _v.set(0, 1.7, 7.2).applyQuaternion(ship.quaternion).add(ship.position);
+    if (camIntro > 0) {   // arrival shot: the camera swings from in front and to the side of the ship back to the chase position
+      camIntro = Math.max(0, camIntro - dt); const u = 1 - camIntro / 2.8, e = u * u * (3 - 2 * u);
+      _w.set(14, 5, -16).applyQuaternion(ship.quaternion).add(ship.position); cam.position.copy(_w).lerp(_v, e);
+    } else cam.position.lerp(_v, 1 - Math.exp(-dt * 7));
+    cam.up.set(0, 1, 0); _w.copy(ship.position).addScaledVector(fwd, 10); cam.lookAt(_w);
     cam.fov = lerp(cam.fov, (cam.aspect < 1 ? 78 : 62) + (fast ? 10 : 0), .06); cam.updateProjectionMatrix();
     $('en-i').style.width = energy + '%'; $('tmr').textContent = fmt(runT);
+    compM.uniforms.uCA.value = fast ? .02 : lerp(compM.uniforms.uCA.value, 0, .1);
+    // speed streaks while boosting
+    if (fast && ctl) { warpLines.material.opacity = lerp(warpLines.material.opacity, .22, .1); warpLines.position.copy(cam.position); warpLines.quaternion.copy(cam.quaternion);
+      WS.forEach(([a, r, p], k) => { const z = -((p + now * .0011) % 1) * 300; wsPos.set([Math.cos(a) * r, Math.sin(a) * r, z, Math.cos(a) * r, Math.sin(a) * r, z - 18], k * 6); }); wsGeo.attributes.position.needsUpdate = true; }
+    else if (phase !== 'warp') warpLines.material.opacity = lerp(warpLines.material.opacity, 0, .15);
     // trail
     trailPos.copyWithin(3, 0, (NT - 1) * 3); const tp = ship.position.clone().addScaledVector(fwd, -1.3); trailPos.set([tp.x, tp.y, tp.z], 0);
     for (let i = 0; i < NT; i++) { const k = Math.pow(1 - i / NT, 2) * (fast ? 1 : .6); trailCol.set([.55 * k, .85 * k, k], i * 3); }
@@ -1936,8 +2105,11 @@ function frame(now) {
   dustMat.uniforms.uCam.value.copy(cam.position);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0; }
   flash *= Math.exp(-dt * 6); $('fl').style.opacity = clamp(flash * .7, 0, 1);
-  if (shake > .01) { cam.position.x += (Math.random() - .5) * shake; cam.position.y += (Math.random() - .5) * shake; shake *= Math.exp(-dt * 6); }
-  R.render(scene, cam);
+  if (shake > .01) { const q = now * .001; cam.position.x += (Math.sin(q * 61) + .5 * Math.sin(q * 137)) * .4 * shake; cam.position.y += (Math.sin(q * 53 + 1) + .5 * Math.sin(q * 119)) * .4 * shake; shake *= Math.exp(-dt * 6); }
+  setLenses(lvl && (phase === 'play' || phase === 'decode') ? lvl.lens : null);
+  compM.uniforms.uFog.value = lerp(compM.uniforms.uFog.value, lvlIdx === 1 && phase !== 'warp' ? .62 * (1 - seg(cos.age, 1.2e4, 3.6e5)) : 0, .08);
+  if (!(lvlIdx === 6 && phase === 'play')) compM.uniforms.uTint.value.lerp(_w.set(1, 1, 1), .1);
+  render();
 }
 requestAnimationFrame(frame);
 
