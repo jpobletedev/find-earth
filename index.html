@@ -140,12 +140,12 @@ a{color:var(--cy)}
 </div></section>
 <section class="card" id="alb" hidden style="background:rgba(0,4,10,.96)"><div>
   <h2 id="a-h">Album</h2><p id="a-c"></p><p class="small" id="a-tt"></p>
-  <div class="tl" id="a-grid"></div>
+  <div class="deck" id="a-grid"></div>
   <button id="a-close">Close</button>
 </div></section>
 <section class="card" id="tl" hidden style="background:rgba(0,4,10,.95)"><div>
   <h2 id="tl-h">Timeline</h2><p id="tl-c"></p>
-  <div class="tl static" id="tl-g"></div>
+  <div class="deck" id="tl-g"></div>
   <button id="tl-go">Continue</button>
 </div></section>
 <section class="card" id="cred" hidden style="z-index:9;background:rgba(0,4,10,.97)"><div class="cred">
@@ -423,6 +423,27 @@ button.ghost{box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
 #toast small.ex{color:var(--am);font-size:13px;font-weight:700}
 @media (orientation:portrait){#toast{top:22%}}
 </style>
+<style id="deck">
+/* 3D carousel deck: one card in the centre, neighbours turned to the sides */
+.deck{--cw:min(56vw,230px,calc(46vh * .714));position:relative;margin:6px -16px 10px;user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none}
+.dk-grp{font:semi-condensed 700 11px/1.3 Archivo,sans-serif;color:var(--cy);letter-spacing:.09em;text-transform:uppercase;text-align:center;min-height:15px}
+.dk-stage{position:relative;height:calc(var(--cw) * 1.4 + 46px);perspective:1000px;overflow:hidden;cursor:grab}
+.dk-stage:active{cursor:grabbing}
+.dk-it{position:absolute;left:50%;top:6px;width:var(--cw);margin-left:calc(var(--cw) / -2);transform-style:preserve-3d;will-change:transform,opacity}
+.dk-it .tile{width:100%;aspect-ratio:5/7;pointer-events:none}
+.dk-it .tile span{font-size:13px;padding:22px 6px 8px}
+.dk-it .tile .no{font-size:9px!important;top:8px}
+.dk-it small{display:block;margin-top:8px;font:semi-condensed 600 12px/1.2 Archivo,sans-serif;color:var(--dim);text-align:center;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.dk-it:not(.cur) small{opacity:0}
+.dk-it.off .tile{filter:grayscale(1) brightness(.45);border-color:rgba(110,205,255,.12)!important;box-shadow:none!important}
+.dk-it.off .tile::before{display:none}
+.dk-it.cur:not(.off) .tile{box-shadow:0 0 26px rgba(63,240,255,.35)}
+.dk-end{text-transform:uppercase;width:100%;aspect-ratio:5/7;display:grid;place-items:center;border:3px dashed var(--am);border-radius:8px;background:rgba(255,196,120,.06);color:var(--am);font:400 12px/1.6 'Press Start 2P',monospace;letter-spacing:.05em;text-align:center;padding:10px;pointer-events:none}
+.dk-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px}
+.dk-nav button{min-height:44px;min-width:52px;padding:0;font-size:16px}
+.dk-nav b{font:400 11px/1 'Press Start 2P',monospace;color:var(--am);min-width:64px;text-align:center}
+.dk-play{font:400 10px/1.4 'Press Start 2P',monospace;color:var(--cy);text-align:center;min-height:14px;margin-top:8px}
+</style>
 <div id="big"></div>
 <div id="fl"></div>
 <div id="rg" hidden></div>
@@ -657,8 +678,8 @@ const TX = {
     tlH: 'Timeline', tlY: 'The young universe · its age', tlM: 'Billions of years later', tlN: 'Today, 13.8 billion years · distance home', tlT: 'Trips to the past and the future', quit: 'Exit', quitQ: 'Exit? Tap again',
     ptsParts: p => `Signal ${p[0]} · No hits ${p[1]} · No hints ${p[2]} · Speed ${p[3]}`,
     lostTT: 'Travel back to this stop from the album to win the card.',
-    ttgo: (p, n) => `Time travel · stop ${p}/${n}`, ttage: (a, r) => `${r} · universe age ${a}`,
-    tthint: 'Tap a card to travel back to its stop. Your points decide bronze, silver or gold.',
+    ttgo: (p, n) => `▶ PLAY AGAIN · stop ${p}/${n}`, dkPlay: 'TAP TO SEE · PLAY AGAIN', dkPrev: 'Previous card', dkNext: 'Next card', ttage: (a, r) => `${r} · universe age ${a}`,
+    tthint: 'Swipe the deck. Tap a card to see it and play its stop again.',
     tlFrom: p => `time from stop ${p}`,
     shareF: (t, c, n, p) => `I flew home to Earth in ${t} from stop ${p} · ${c}/${n} space cards · FIND EARTH`, noen: ['Out of energy: this stop starts again.', 'NO ENERGY'], nextR: 'Intermediate route',
     soonB: 'Intermediate route unlocked: 16 stops, about 40 minutes. Expert (90 min): coming soon.', soonM: 'Expert route (90 min): coming soon.',
@@ -744,8 +765,8 @@ const TX = {
     tlH: 'Línea del tiempo', tlY: 'El universo joven · su edad', tlM: 'Miles de millones de años después', tlN: 'Hoy, 13.800 millones de años · distancia a casa', tlT: 'Viajes al pasado y al futuro', quit: 'Salir', quitQ: '¿Salir? Toca otra vez',
     ptsParts: p => `Señal ${p[0]} · Sin golpes ${p[1]} · Sin pistas ${p[2]} · Rapidez ${p[3]}`,
     lostTT: 'Vuelve a esta parada desde el álbum para ganar el cromo.',
-    ttgo: (p, n) => `Viajar en el tiempo · parada ${p}/${n}`, ttage: (a, r) => `${r} · el universo tiene ${a}`,
-    tthint: 'Toca un cromo para volver a su parada. Tus puntos deciden bronce, plata u oro.',
+    ttgo: (p, n) => `▶ JUGAR DE NUEVO · parada ${p}/${n}`, dkPlay: 'TOCA PARA VER · JUGAR DE NUEVO', dkPrev: 'Carta anterior', dkNext: 'Carta siguiente', ttage: (a, r) => `${r} · el universo tiene ${a}`,
+    tthint: 'Desliza el mazo. Toca una carta para verla y volver a jugar su parada.',
     tlFrom: p => `tiempo desde la parada ${p}`,
     shareF: (t, c, n, p) => `Volví a la Tierra en ${t} desde la parada ${p} · ${c}/${n} cromos del espacio · ENCUENTRA LA TIERRA`, noen: ['Sin energía: la parada vuelve a empezar.', 'SIN ENERGÍA'], nextR: 'Ruta Intermedia',
     soonB: 'Ruta Intermedia desbloqueada: 16 paradas, unos 40 minutos. Experta (90 min): muy pronto.', soonM: 'Ruta Experta (90 min): muy pronto.',
@@ -1501,9 +1522,72 @@ function renderAlbum(el, fresh) {   // fresh: the card just won (screen shown du
     el.append(h, row);
   });
 }
+// ---------------------------------------------------------------- 3D deck (album and between stops)
+// opts: { fresh: id just won (run screen), end: label of the last card, onEnd: action }
+function renderDeck(el, opts = {}) {
+  el.innerHTML = ''; const run = opts.fresh !== undefined, ids = TLO, N2 = ids.length + 1;
+  const grpOf = id => TLG.find(g => g[1].includes(id))[0];
+  const grp = document.createElement('div'); grp.className = 'dk-grp';
+  const stage = document.createElement('div'); stage.className = 'dk-stage';
+  const play = document.createElement('div'); play.className = 'dk-play';
+  const nav = document.createElement('div'); nav.className = 'dk-nav';
+  const bl = document.createElement('button'), br = document.createElement('button'), ct = document.createElement('b');
+  bl.textContent = '◀'; br.textContent = '▶'; bl.setAttribute('aria-label', T('dkPrev')); br.setAttribute('aria-label', T('dkNext')); nav.append(bl, ct, br);
+  const freshI = run ? ids.indexOf(opts.fresh) : -1;
+  const items = ids.map((id, i) => {
+    const c = CARD[id], own = !!album[id], tt = !run && ttTarget(id), it = document.createElement('div'), b = document.createElement('div');
+    // disabled: in the album, cards never reached; between stops, everything to the right of the card just won
+    const off = run ? i > freshI : !own && !tt;
+    it.className = `dk-it${off ? ' off' : ''}`; it.dataset.id = id;
+    b.className = `tile${own ? ` t-${album[id]}` : ' dark'}${!own && tt ? ' cp' : ''}${newCards[id] ? ' new' : ''}${id === opts.fresh ? ' fresh' : ''}`; b.dataset.new = T('newk');
+    if (own) { const im = document.createElement('img'); im.src = c.img; im.alt = ''; im.loading = 'lazy'; im.draggable = false; const sp = document.createElement('span'); sp.textContent = c[lang].name; b.append(im, sp); }
+    else { const qq = document.createElement('span'); qq.className = 'q px'; qq.textContent = '??'; b.append(qq); }
+    const no = document.createElement('em'); no.className = 'no'; no.textContent = String(i + 1).padStart(2, '0'); b.append(no);
+    const cap = document.createElement('small'); cap.textContent = tlCap(id); it.append(b, cap);
+    it.setAttribute('aria-label', own ? c[lang].name : T('notyet')); stage.append(it);
+    return { it, id, off, own, tt };
+  });
+  const endIt = document.createElement('div'); endIt.className = 'dk-it end'; const eb = document.createElement('div'); eb.className = 'dk-end'; eb.textContent = opts.end || T('cont');
+  endIt.append(eb); stage.append(endIt); items.push({ it: endIt, end: true });
+  el.append(grp, stage, play, nav); el.tabIndex = 0;
+  let cur = run ? Math.max(0, freshI) : Math.max(0, ids.findIndex(id => album[id] || ttTarget(id))), tgt = cur, v = 0, raf = 0, last = 0, drag = null;
+  const step = () => stage.clientWidth ? Math.min(stage.clientWidth * .36, parseFloat(getComputedStyle(items[0].it).width) * .62) : 120;
+  const label = () => { const k = Math.round(cur), x = items[k]; ct.textContent = `${String(Math.min(k + 1, ids.length)).padStart(2, '0')}/${ids.length}`;
+    grp.textContent = x.end ? '' : T(grpOf(x.id));
+    play.textContent = !run && x && !x.end && !x.off ? T('dkPlay') : ''; bl.disabled = k <= 0; br.disabled = k >= N2 - 1; };
+  const draw = () => { const sx = step();
+    items.forEach((x, i) => { const o = i - cur, a = Math.abs(o), sg = Math.sign(o);
+      const tx = sg * (Math.min(a, 1) * sx + Math.max(0, a - 1) * sx * .42), ry = -Math.max(-1, Math.min(1, o)) * 42, tz = -Math.min(a, 5) * 80;
+      x.it.style.transform = `translateX(${tx.toFixed(1)}px) translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg)`;
+      x.it.style.opacity = a > 4.5 ? 0 : Math.min(1, 1 - Math.max(0, a - 3) * .6); x.it.style.zIndex = 100 - Math.round(a * 10);
+      x.it.classList.toggle('cur', a < .5); });
+    label(); };
+  const loop = now => { raf = 0; if (drag) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    const d = tgt - cur; v += (160 * d - 22 * v) * dt; cur += v * dt; if (Math.abs(d) < .002 && Math.abs(v) < .01) { cur = tgt; v = 0; }
+    draw(); if (cur !== tgt || v) raf = requestAnimationFrame(loop); };
+  const go = k => { tgt = Math.max(0, Math.min(N2 - 1, k)); if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+  const act = k => { const x = items[k]; if (!x) return;
+    if (k !== Math.round(tgt)) { go(k); return; }
+    if (x.end) { opts.onEnd && opts.onEnd(); return; }
+    if (run || x.off) return;
+    SND.tick(); reveal(x.id, x.own ? 'view' : 'locked', 'view'); };
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, x0: e.clientX, c0: cur, t: performance.now(), vx: 0, moved: false }; v = 0; try { stage.setPointerCapture(e.pointerId); } catch (er) {} });
+  stage.addEventListener('pointermove', e => { if (!drag) return; const now = performance.now(), dx = e.clientX - drag.x;
+    if (Math.abs(e.clientX - drag.x0) > 6) drag.moved = true;
+    drag.vx = drag.vx * .4 + (dx / Math.max(8, now - drag.t)) * .6; drag.x = e.clientX; drag.t = now;
+    cur = Math.max(-.4, Math.min(N2 - .6, drag.c0 - (e.clientX - drag.x0) / step())); draw(); });
+  const up = e => { if (!drag) return; const d = drag; drag = null;
+    if (!d.moved) { const el0 = document.elementFromPoint(e.clientX, e.clientY), hit = el0 && el0.closest('.dk-it'); const k = hit ? items.findIndex(x => x.it === hit) : -1; if (k >= 0) act(k); else go(Math.round(cur)); return; }
+    const fling = performance.now() - d.t > 120 ? 0 : -d.vx * 1000 / step() * .18; go(Math.round(cur + fling)); };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  bl.onclick = () => go(Math.round(tgt) - 1); br.onclick = () => go(Math.round(tgt) + 1);
+  el.onkeydown = e => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.round(tgt) - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(tgt) + 1); } else if (e.key === 'Enter') act(Math.round(tgt)); };
+  el.deck = { go, cur: () => Math.round(tgt), act, redraw: draw };
+  requestAnimationFrame(draw); draw();
+}
 let lastWon = null;
 function showTimeline(id) {
-  renderAlbum($('tl-g'), id); $('tl-h').textContent = T('tlH'); $('tl-c').textContent = T('acount')(albumCount()); $('tl-go').textContent = T('cont');
+  renderDeck($('tl-g'), { fresh: id, end: T('cont'), onEnd: () => $('tl-go').click() }); $('tl-h').textContent = T('tlH'); $('tl-c').textContent = T('acount')(albumCount()); $('tl-go').textContent = T('cont');
   $('tl').hidden = false; $('tl').scrollTop = 0;
 }
 $('tl-go').onclick = () => { $('tl').hidden = true; afterDecode(); };
@@ -1519,7 +1603,7 @@ function openCredits() {
   $('c-note').textContent = T('credNote'); $('cred').hidden = false;
 }
 $('t-cred').onclick = openCredits; $('e-cred').onclick = openCredits; $('c-close').onclick = () => { $('cred').hidden = true; };
-$('t-alb').onclick = () => { renderAlbum($('a-grid')); $('a-c').textContent = T('acount')(albumCount()); $('a-tt').textContent = T('tthint'); $('alb').hidden = false; };
+$('t-alb').onclick = () => { $('alb').hidden = false; renderDeck($('a-grid'), { end: T('close'), onEnd: () => $('a-close').click() }); $('a-c').textContent = T('acount')(albumCount()); $('a-tt').textContent = T('tthint'); $('a-grid').focus({ preventScroll: true }); };
 $('a-close').onclick = () => { $('alb').hidden = true; };
 
 // ---------------------------------------------------------------- tesseract (prologue)
