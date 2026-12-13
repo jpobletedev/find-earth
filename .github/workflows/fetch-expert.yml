@@ -1,0 +1,39 @@
+name: Fetch Expert route images
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/fetch-expert.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download images
+        run: |
+          mkdir -p src && cd src
+          UA="find-earth-image-fetch/1.0 (https://github.com/jpobletedev/find-earth)"
+          get() {
+            out="$1"; shift
+            for u in "$@"; do
+              if curl -fsSL --retry 3 -A "$UA" -o "$out" "$u" && file -b --mime-type "$out" | grep -q '^image/'; then echo "OK $out <- $u" | tee -a sources.txt; return 0; fi
+              echo "FAIL $u"; rm -f "$out"
+            done
+            return 1
+          }
+          get web.jpg "https://noirlab.edu/public/media/archives/images/large/noirlab2512y.jpg" "https://noirlab.edu/public/media/archives/images/screen/noirlab2512y.jpg" "https://www.sdss3.org/images/gallery/sdss_pie2.jpg" || true
+          get kn.jpg "https://cdn.esahubble.org/archives/images/large/heic1717a.jpg" "https://cdn.esahubble.org/archives/images/screen/heic1717a.jpg" "https://cdn.eso.org/images/large/eso1733b.jpg" || true
+          get v1.jpg "https://cdn.esahubble.org/archives/images/large/opo1115a.jpg" "https://esahubble.org/media/archives/images/original/opo1115a.jpg" "https://cdn.esahubble.org/archives/images/screen/opo1115a.jpg" || true
+          get mw.jpg "https://cdn.esahubble.org/archives/images/large/heic2508a.jpg" "https://cdn.esahubble.org/archives/images/publicationjpg/heic2508a.jpg" "https://cdn.esahubble.org/archives/images/screen/heic2508a.jpg" || true
+          get fam.jpg "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia00/pia00451/PIA00451.jpg" "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA00451.jpg" "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia00/pia00451/PIA00451.tif" || true
+          ls -la
+          file *
+      - name: Push to assets-expert branch
+        run: |
+          cd src
+          git init -q -b assets-expert
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Source images for the Expert route"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" assets-expert
