@@ -1,0 +1,5 @@
+OK web.jpg <- https://noirlab.edu/public/media/archives/images/large/noirlab2512y.jpg
+OK kn.jpg <- https://cdn.esahubble.org/archives/images/large/heic1717a.jpg
+OK v1.jpg <- https://cdn.esahubble.org/archives/images/large/opo1115a.jpg
+OK mw.jpg <- https://cdn.esahubble.org/archives/images/large/heic2508a.jpg
+OK fam.jpg <- https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia00/pia00451/PIA00451.jpg
